@@ -3235,36 +3235,86 @@
       return;
     }
 
-    // 自由創作畫板 (mode === 'create')
+    // 自由創作畫板 (mode === 'create'：支援對準放置／格線吸附／拖曳移動／調整大小／8 色更換／旋轉)
     if (!Array.isArray(vState.stamps)) {
       vState.stamps = vState.solved
         ? [
-            { shape: 'triangle', fill: '#FB7185', x: 150, y: 78 },
-            { shape: 'square',   fill: '#FDE68A', x: 150, y: 132 },
-            { shape: 'rect',     fill: '#93C5FD', x: 150, y: 150 },
-            { shape: 'circle',   fill: '#FACC15', x: 56,  y: 44 }
+            { id: 'd1', shape: 'triangle', fill: '#FB7185', x: 165, y: 75,  scale: 1.2, rot: 0 },
+            { id: 'd2', shape: 'square',   fill: '#FDE047', x: 165, y: 135, scale: 1.2, rot: 0 },
+            { id: 'd3', shape: 'rect',     fill: '#D97706', x: 165, y: 150, scale: 0.8, rot: 90 },
+            { id: 'd4', shape: 'circle',   fill: '#FDBA74', x: 60,  y: 45,  scale: 0.8, rot: 0 }
           ]
         : [];
     }
     if (!vState.curShape) vState.curShape = 'triangle';
     if (!vState.curColor) vState.curColor = '#FB7185';
+    if (typeof vState.curScale !== 'number') vState.curScale = 1.0;
+    if (typeof vState.curRot !== 'number') vState.curRot = 0;
+    if (vState.gridSnap === undefined) vState.gridSnap = true;
+    if (vState.selectedIdx === undefined) vState.selectedIdx = -1;
+    if (!vState.nextId) vState.nextId = 1;
 
     const shapeOpts = [
-      { id: 'triangle', label: '三角形', defCol: '#FB7185' },
-      { id: 'square',   label: '正方形', defCol: '#FDE68A' },
-      { id: 'rect',     label: '長方形', defCol: '#93C5FD' },
-      { id: 'circle',   label: '圓形',   defCol: '#FACC15' }
+      { id: 'triangle', label: '三角形' },
+      { id: 'square',   label: '正方形' },
+      { id: 'rect',     label: '長方形' },
+      { id: 'circle',   label: '圓形' }
+    ];
+    const colorOpts = [
+      { hex: '#FB7185', name: '粉紅' },
+      { hex: '#FDBA74', name: '橘色' },
+      { hex: '#FDE047', name: '黃色' },
+      { hex: '#4ADE80', name: '綠色' },
+      { hex: '#60A5FA', name: '藍色' },
+      { hex: '#C084FC', name: '紫色' },
+      { hex: '#D97706', name: '棕色' },
+      { hex: '#FFFFFF', name: '白色' }
     ];
     const reqs = cfg.require || ['triangle', 'square', 'rect', 'circle'];
+    const W = 320, H = 204, STEP = 15;
 
-    const renderStampEl = (st) => {
-      if (st.shape === 'square') return `<rect x="${st.x - 24}" y="${st.y - 24}" width="48" height="48" fill="${st.fill}" stroke="#4E290D" stroke-width="2.6"/>`;
-      if (st.shape === 'rect') return `<rect x="${st.x - 30}" y="${st.y - 16}" width="60" height="32" fill="${st.fill}" stroke="#4E290D" stroke-width="2.6"/>`;
-      if (st.shape === 'triangle') return `<polygon points="${st.x},${st.y - 28} ${st.x + 30},${st.y + 22} ${st.x - 30},${st.y + 22}" fill="${st.fill}" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>`;
-      return `<circle cx="${st.x}" cy="${st.y}" r="22" fill="${st.fill}" stroke="#4E290D" stroke-width="2.6"/>`;
+    const snapCoord = (v, minV, maxV) => {
+      const clamped = Math.max(minV, Math.min(maxV, v));
+      return vState.gridSnap ? Math.round(clamped / STEP) * STEP : Math.round(clamped);
     };
 
+    const shapeLocalGeom = (shape, fill, isGhost) => {
+      const stroke = isGhost ? '#D97706' : '#4E290D';
+      const sw = isGhost ? 2.2 : 2.6;
+      const dash = isGhost ? 'stroke-dasharray="5 3" fill-opacity="0.45"' : '';
+      if (shape === 'square') return `<rect x="-24" y="-24" width="48" height="48" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${dash}/>`;
+      if (shape === 'rect') return `<rect x="-32" y="-16" width="64" height="32" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${dash}/>`;
+      if (shape === 'triangle') return `<polygon points="0,-28 30,22 -30,22" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" ${dash}/>`;
+      return `<circle cx="0" cy="0" r="22" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${dash}/>`;
+    };
+
+    const renderStampGroup = (st, idx) => {
+      const sc = st.scale || 1;
+      const rot = st.rot || 0;
+      const isSel = !vState.solved && idx === vState.selectedIdx;
+      return `
+        <g data-stamp-idx="${idx}" transform="translate(${st.x},${st.y}) rotate(${rot}) scale(${sc.toFixed(2)})" style="cursor:${vState.solved ? 'default' : 'grab'}">
+          ${shapeLocalGeom(st.shape, st.fill, false)}
+          ${isSel ? `<rect x="-35" y="-32" width="70" height="62" rx="8" fill="none" stroke="#EA580C" stroke-width="${(2.2 / sc).toFixed(2)}" stroke-dasharray="5 3"/>` : ''}
+        </g>
+      `;
+    };
+
+    // 淡色 30px 對齊格線點
+    let gridLinesSvg = '';
+    for (let gx = 30; gx < W; gx += 30) {
+      gridLinesSvg += `<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="#94A3B8" stroke-width="0.7" stroke-dasharray="2 4" opacity="0.45"/>`;
+    }
+    for (let gy = 30; gy < H; gy += 30) {
+      gridLinesSvg += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#94A3B8" stroke-width="0.7" stroke-dasharray="2 4" opacity="0.45"/>`;
+    }
+
     const draw = () => {
+      if (vState.selectedIdx >= vState.stamps.length) vState.selectedIdx = vState.stamps.length - 1;
+      const selStamp = vState.selectedIdx >= 0 ? vState.stamps[vState.selectedIdx] : null;
+      const activeColor = selStamp ? selStamp.fill : vState.curColor;
+      const activeScale = selStamp ? (selStamp.scale || 1) : vState.curScale;
+
       const counts = { triangle: 0, square: 0, rect: 0, circle: 0 };
       vState.stamps.forEach(s => { if (counts[s.shape] !== undefined) counts[s.shape]++; });
       const labelMap = { triangle: '三角形', square: '正方形', rect: '長方形', circle: '圓形' };
@@ -3281,26 +3331,68 @@
             }).join('')}
           </div>
 
-          <!-- 創作畫布 -->
-          <svg data-craft-canvas viewBox="0 0 300 185" class="w-full max-w-[340px] rounded-2xl border-[2.5px] border-[#C99D63] bg-gradient-to-b from-[#E0F2FE] via-[#F0FDF4] to-[#BBF7D0] select-none" style="cursor:${vState.solved ? 'default' : 'crosshair'};touch-action:manipulation">
-            <rect x="0" y="160" width="300" height="25" fill="#86EFAC"/>
-            ${vState.stamps.map(renderStampEl).join('')}
-            ${!vState.stamps.length ? `<text x="150" y="96" text-anchor="middle" fill="#8A5A32" font-size="14" font-weight="900">👆 選一個圖形，再點畫布自由創作！</text>` : ''}
+          <!-- 互動創作畫布 -->
+          <svg data-craft-canvas viewBox="0 0 ${W} ${H}" class="w-full max-w-[360px] rounded-2xl border-[2.5px] border-[#C99D63] bg-gradient-to-b from-[#E0F2FE] via-[#F0FDF4] to-[#BBF7D0] select-none" style="cursor:${vState.solved ? 'default' : 'crosshair'};touch-action:none">
+            <rect x="0" y="174" width="${W}" height="30" fill="#86EFAC"/>
+            ${vState.gridSnap && !vState.solved ? `<g pointer-events="none">${gridLinesSvg}</g>` : ''}
+            ${selStamp && !vState.solved ? `
+              <g data-sel-guides pointer-events="none" opacity="0.55">
+                <line x1="${selStamp.x}" y1="0" x2="${selStamp.x}" y2="${H}" stroke="#EA580C" stroke-width="1" stroke-dasharray="4 4"/>
+                <line x1="0" y1="${selStamp.y}" x2="${W}" y2="${selStamp.y}" stroke="#EA580C" stroke-width="1" stroke-dasharray="4 4"/>
+              </g>
+            ` : ''}
+            <g data-stamps-layer>
+              ${vState.stamps.map(renderStampGroup).join('')}
+            </g>
+            <g data-ghost-preview pointer-events="none" style="display:none"></g>
+            ${!vState.stamps.length ? `<text x="${W / 2}" y="102" text-anchor="middle" fill="#8A5A32" font-size="13.5" font-weight="900" pointer-events="none">👆 點空白處放圖形・按住圖形可拖曳對準！</text>` : ''}
           </svg>
 
           ${!vState.solved ? `
-            <div class="flex flex-wrap justify-center gap-1.5">
-              ${shapeOpts.map(s => `
-                <button type="button" data-cr-shape="${s.id}"
-                  class="rounded-xl border-2 px-2.5 py-1 flex items-center gap-1 text-xs font-black cursor-pointer ${
-                    vState.curShape === s.id ? 'bg-amber-100 border-[#D97706]' : 'bg-white border-[#DFC59A]'
-                  }">
-                  ${miniShapeSVG(s.id, { fill: s.defCol, size: 22 })}
-                  <span>${s.label}</span>
-                </button>
-              `).join('')}
-              <button type="button" data-cr-undo class="btn-cream px-2.5 py-1 rounded-xl text-xs font-black cursor-pointer">↩️ 退回</button>
-              <button type="button" data-cr-clear class="btn-cream px-2.5 py-1 rounded-xl text-xs font-black cursor-pointer">🗑️ 清空</button>
+            <div class="w-full max-w-[380px] rounded-2xl bg-[#FFF8E6] border-2 border-[#EED29A] p-2 space-y-2">
+              <!-- ① 選圖形 -->
+              <div class="grid grid-cols-4 gap-1.5">
+                ${shapeOpts.map(s => `
+                  <button type="button" data-cr-shape="${s.id}"
+                    class="rounded-xl border-2 py-1 px-1 flex flex-col items-center gap-0.5 text-[11px] sm:text-xs font-black cursor-pointer transition ${
+                      vState.curShape === s.id ? 'bg-amber-100 border-[#D97706] shadow-sm' : 'bg-white border-[#DFC59A]'
+                    }">
+                    ${miniShapeSVG(s.id, { fill: vState.curColor, size: 22 })}
+                    <span>${s.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- ② 更改顏色（8 色蠟筆盤：點色票直接改選中圖形或新圖形顏色） -->
+              <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                <span class="text-xs font-black text-[#7A3B08]">🎨 顏色：</span>
+                ${colorOpts.map(c => {
+                  const isCur = activeColor.toLowerCase() === c.hex.toLowerCase();
+                  return `
+                    <button type="button" data-cr-color="${c.hex}" title="${c.name}" aria-label="${c.name}"
+                      class="w-7 h-7 rounded-full border-2 cursor-pointer transition ${
+                        isCur ? 'border-[#4A2002] scale-110 ring-2 ring-amber-400' : 'border-[#B08A60]'
+                      }"
+                      style="background:${c.hex}"></button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- ③ 調整大小・旋轉・格線對齊・刪除 -->
+              <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                <button type="button" data-cr-size="-0.2" class="btn-cream px-2.5 py-1 rounded-xl text-xs font-black cursor-pointer">➖ 縮小</button>
+                <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5CFA8] text-xs font-black text-[#4A2002] tabular-nums min-w-[46px] text-center">${Math.round(activeScale * 100)}%</span>
+                <button type="button" data-cr-size="0.2" class="btn-cream px-2.5 py-1 rounded-xl text-xs font-black cursor-pointer">➕ 放大</button>
+                <button type="button" data-cr-rot class="btn-cream px-2.5 py-1 rounded-xl text-xs font-black cursor-pointer">🔄 轉角</button>
+                <button type="button" data-cr-grid class="${vState.gridSnap ? 'bg-emerald-100 border-2 border-emerald-400 text-emerald-900' : 'btn-cream'} px-2.5 py-1 rounded-xl text-xs font-black cursor-pointer">🧲 對齊${vState.gridSnap ? '開' : '關'}</button>
+                <button type="button" data-cr-del class="btn-cream px-2.5 py-1 rounded-xl text-xs font-black cursor-pointer">${selStamp ? '🗑️ 刪這個' : '↩️ 退回'}</button>
+                <button type="button" data-cr-clear class="btn-cream px-2.5 py-1 rounded-xl text-xs font-black cursor-pointer">🧹 清空</button>
+              </div>
+              <div class="text-[11px] font-extrabold text-[#8A5A32] text-center">
+                ${selStamp
+                  ? `✨ 已選取「${labelMap[selStamp.shape]}」：可直接拖曳對準位置、改顏色、調整大小或轉角度！`
+                  : '💡 點空白處放新圖形；點已放好的圖形可拖曳對準、換色或改大小！'}
+              </div>
             </div>
           ` : ''}
         </div>
@@ -3308,33 +3400,180 @@
 
       if (vState.solved) return;
 
+      // 選圖形（切換準備新放的圖形；同時取消目前選取避免誤會）
       container.querySelectorAll('[data-cr-shape]').forEach(btn => {
         btn.addEventListener('click', () => {
           MathKit.SoundFX.click();
-          const s = shapeOpts.find(x => x.id === btn.dataset.crShape);
-          if (s) { vState.curShape = s.id; vState.curColor = s.defCol; }
+          vState.curShape = btn.dataset.crShape;
+          vState.selectedIdx = -1;
           draw();
         });
       });
-      container.querySelector('[data-cr-undo]').addEventListener('click', () => {
+
+      // 更改顏色（若有選中畫布圖形，立刻改它的顏色！）
+      container.querySelectorAll('[data-cr-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          const col = btn.dataset.crColor;
+          vState.curColor = col;
+          if (vState.selectedIdx >= 0 && vState.stamps[vState.selectedIdx]) {
+            vState.stamps[vState.selectedIdx].fill = col;
+          }
+          draw();
+        });
+      });
+
+      // 調整大小（0.6x ～ 1.8x）
+      container.querySelectorAll('[data-cr-size]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          const delta = Number(btn.dataset.crSize);
+          const clampScale = (s) => Math.round(Math.max(0.6, Math.min(1.8, s)) * 10) / 10;
+          if (vState.selectedIdx >= 0 && vState.stamps[vState.selectedIdx]) {
+            const nextS = clampScale((vState.stamps[vState.selectedIdx].scale || 1) + delta);
+            vState.stamps[vState.selectedIdx].scale = nextS;
+            vState.curScale = nextS;
+          } else {
+            vState.curScale = clampScale((vState.curScale || 1) + delta);
+          }
+          draw();
+        });
+      });
+
+      // 旋轉 45°
+      container.querySelector('[data-cr-rot]').addEventListener('click', () => {
         MathKit.SoundFX.click();
-        vState.stamps.pop();
+        if (vState.selectedIdx >= 0 && vState.stamps[vState.selectedIdx]) {
+          const st = vState.stamps[vState.selectedIdx];
+          st.rot = ((st.rot || 0) + 45) % 360;
+        } else {
+          vState.curRot = ((vState.curRot || 0) + 45) % 360;
+        }
         draw();
       });
+
+      // 格線對齊開關
+      container.querySelector('[data-cr-grid]').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.gridSnap = !vState.gridSnap;
+        draw();
+      });
+
+      // 刪這個 / 退回
+      container.querySelector('[data-cr-del]').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (vState.selectedIdx >= 0 && vState.stamps[vState.selectedIdx]) {
+          vState.stamps.splice(vState.selectedIdx, 1);
+          vState.selectedIdx = -1;
+        } else {
+          vState.stamps.pop();
+        }
+        draw();
+      });
+
+      // 清空
       container.querySelector('[data-cr-clear]').addEventListener('click', () => {
         MathKit.SoundFX.click();
         vState.stamps = [];
+        vState.selectedIdx = -1;
         draw();
       });
+
+      // 畫布互動：放新圖形 + 選取拖曳對準 + 滑鼠幽靈瞄準預覽
       const cv = container.querySelector('[data-craft-canvas]');
-      cv.addEventListener('click', (e) => {
+      const ghost = cv.querySelector('[data-ghost-preview]');
+      const toSvgXY = (e) => {
         const rect = cv.getBoundingClientRect();
-        const x = Math.max(26, Math.min(274, Math.round(((e.clientX - rect.left) / rect.width) * 300)));
-        const y = Math.max(26, Math.min(160, Math.round(((e.clientY - rect.top) / rect.height) * 185)));
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * W,
+          y: ((e.clientY - rect.top) / rect.height) * H
+        };
+      };
+
+      let dragIdx = -1;
+      let dragOffX = 0, dragOffY = 0;
+      let dragMoved = false;
+
+      cv.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const pt = toSvgXY(e);
+        const hitG = e.target.closest('[data-stamp-idx]');
+        if (hitG) {
+          const idx = Number(hitG.getAttribute('data-stamp-idx'));
+          const st = vState.stamps[idx];
+          if (!st) return;
+          vState.selectedIdx = idx;
+          vState.curColor = st.fill;
+          vState.curScale = st.scale || 1;
+          dragIdx = idx;
+          dragOffX = st.x - pt.x;
+          dragOffY = st.y - pt.y;
+          dragMoved = false;
+          try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+          MathKit.SoundFX.click();
+          if (ghost) ghost.style.display = 'none';
+          return;
+        }
+
+        // 點在空白處：直接在對準的位置放上新圖形並自動選取！
+        const nx = snapCoord(pt.x, 18, W - 18);
+        const ny = snapCoord(pt.y, 18, H - 18);
         MathKit.SoundFX.pop(3);
-        vState.stamps.push({ shape: vState.curShape, fill: vState.curColor, x, y });
+        vState.stamps.push({
+          id: 's' + (vState.nextId++),
+          shape: vState.curShape,
+          fill: vState.curColor,
+          x: nx,
+          y: ny,
+          scale: vState.curScale || 1,
+          rot: vState.curRot || 0
+        });
         if (vState.stamps.length > 24) vState.stamps.shift();
+        vState.selectedIdx = vState.stamps.length - 1;
         draw();
+      });
+
+      cv.addEventListener('pointermove', (e) => {
+        const pt = toSvgXY(e);
+        if (dragIdx >= 0 && vState.stamps[dragIdx]) {
+          dragMoved = true;
+          const st = vState.stamps[dragIdx];
+          st.x = snapCoord(pt.x + dragOffX, 18, W - 18);
+          st.y = snapCoord(pt.y + dragOffY, 18, H - 18);
+          const g = cv.querySelector(`[data-stamp-idx="${dragIdx}"]`);
+          if (g) g.setAttribute('transform', `translate(${st.x},${st.y}) rotate(${st.rot || 0}) scale(${(st.scale || 1).toFixed(2)})`);
+          const guides = cv.querySelector('[data-sel-guides]');
+          if (guides) {
+            const lines = guides.querySelectorAll('line');
+            if (lines[0]) { lines[0].setAttribute('x1', st.x); lines[0].setAttribute('x2', st.x); }
+            if (lines[1]) { lines[1].setAttribute('y1', st.y); lines[1].setAttribute('y2', st.y); }
+          }
+          return;
+        }
+        // 滑鼠懸停空白處時顯示半透明對齊預覽圖形
+        if (e.pointerType === 'mouse' && ghost) {
+          if (e.target.closest('[data-stamp-idx]')) {
+            ghost.style.display = 'none';
+          } else {
+            const gx = snapCoord(pt.x, 18, W - 18);
+            const gy = snapCoord(pt.y, 18, H - 18);
+            ghost.style.display = '';
+            ghost.setAttribute('transform', `translate(${gx},${gy}) rotate(${vState.curRot || 0}) scale(${(vState.curScale || 1).toFixed(2)})`);
+            ghost.innerHTML = shapeLocalGeom(vState.curShape, vState.curColor, true);
+          }
+        }
+      });
+
+      const finishDrag = () => {
+        if (dragIdx >= 0) {
+          dragIdx = -1;
+          draw();
+        }
+      };
+      cv.addEventListener('pointerup', finishDrag);
+      cv.addEventListener('pointercancel', finishDrag);
+      cv.addEventListener('pointerleave', () => {
+        if (ghost) ghost.style.display = 'none';
       });
     };
     draw();
