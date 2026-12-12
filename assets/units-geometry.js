@@ -464,17 +464,6 @@ Object.assign(window.MATH_UNITS, {
         unit: '個積木',
         answer: 13,
         answerText: '13 個小積木（6 ＋ 5 ＋ 2 ＝ 13！）'
-      },
-      {
-        id: 'gl4_6',
-        chapter: '大魔王第 6 關：雙塔大城堡終極挑戰！',
-        prompt: '終極 4 層雙塔大城堡登場！善用轉動看背面、透視拆開和「一棟一棟記在頂樓」秘訣，算出這座城堡一共有幾個小積木？',
-        hint: '三排頂樓數字加總：第 1 排 4＋2＋1＝7，第 2 排 2＋3＋1＝6，第 3 排 1＋1＋1＝3，7＋6＋3 ＝ 16 個！',
-        visual: { kind: 'block_count', grid: [[4, 2, 1], [2, 3, 1], [1, 1, 1]] },
-        inputType: 'number',
-        unit: '個積木',
-        answer: 16,
-        answerText: '16 個小積木（7 ＋ 6 ＋ 3 ＝ 16，你是積木數數大師！）'
       }
     ]
   },
@@ -834,6 +823,159 @@ Object.assign(window.MATH_UNITS, {
         unit: '平方公尺',
         answer: 140,
         answerText: '140 平方公尺（(16 − 2) × 10 ＝ 140）'
+      }
+    ]
+  },
+
+  /* =====================================================================
+     高年級：柱體與錐體大百科（柱錐差異、命名、表格規律、圓柱圓錐慢速展開與側面積）
+     ===================================================================== */
+  'geo-high-2': {
+    id: 'geo-high-2',
+    grade: 'high',
+    gradeLabel: '高年級（5–6 年級）',
+    topic: '柱體與錐體',
+    order: 7,
+    icon: '🏛️',
+    title: '高年級｜柱體與錐體大百科',
+    coverTitle: '柱體與錐體大百科！',
+    coverDesc: '掌握柱體與錐體的差異、命名與頂點／邊／面系統記憶表格，\n慢速觀察圓柱與圓錐側面展開動畫，再算出圓柱側面面積！',
+    subtitle: '柱錐差異、命名、頂點邊面表格、圓柱圓錐慢速展開與側面積',
+    badgeIcon: '🏛️',
+    badgeName: '立體柱錐建築師勳章',
+    summary: '認識柱體與錐體差異、由底面形狀命名、用 3D 動畫與表格掌握頂點／邊／面公式、慢速觀察圓柱（長方形）與圓錐（扇形）展開圖，並計算圓柱側面面積',
+    missions: [
+      {
+        id: 'gh2_1',
+        chapter: '柱體 vs 錐體的差異',
+        prompt: '點上方「🔄 360° 旋轉對照」與「✨ 分開底面與側面」觀察！關於「柱體」和「錐體」的差異，哪一個說法完全正確？',
+        hint: '柱體像柱子一樣，有上下 2 個全等的底面、側面是長方形或正方形；錐體頂端尖尖的，只有 1 個底面、側面全部是三角形！',
+        visual: { kind: 'prism_pyramid_lab', mode: 'compare' },
+        inputType: 'choice',
+        choices: [
+          { label: '柱體有 2 個全等底面、側面是長方形或正方形；錐體只有 1 個底面、側面是三角形', value: 'right' },
+          { label: '柱體只有 1 個底面、側面是三角形；錐體有 2 個全等底面', value: 'swap' },
+          { label: '柱體和錐體都有 2 個全等底面，而且側面都是圓形', value: 'wrong' }
+        ],
+        answer: 'right',
+        answerText: '柱體有 2 個全等底面、側面是長方形或正方形；錐體只有 1 個底面、側面是三角形'
+      },
+      {
+        id: 'gh2_2',
+        chapter: '立體命名規則：由底面形狀決定！',
+        prompt: '柱體和錐體都是依照「底面形狀」來命名的！按「🔍 翻到底面數邊數！」觀察上面這座立體圖形，它的正確名稱是什麼？',
+        hint: '先看頂端聚成一個尖尖的頂點（是錐體），再翻到底面數橘色底邊共有 5 條（五邊形）→ 所以叫做「五角錐」！',
+        visual: { kind: 'prism_pyramid_lab', mode: 'naming', kindType: 'pyramid', sides: 5 },
+        inputType: 'choice',
+        choices: [
+          { label: '五角錐', value: 'py5' },
+          { label: '五角柱', value: 'pr5' },
+          { label: '四角錐', value: 'py4' },
+          { label: '六角錐', value: 'py6' }
+        ],
+        answer: 'py5',
+        answerText: '五角錐（底面是五邊形 ＋ 側面是三角形聚成一頂點）'
+      },
+      {
+        id: 'gh2_3',
+        chapter: '柱體系統記憶：3D 動畫 ＋ 表格實作',
+        prompt: '切換上方「五角柱、六角柱」並點「🔴 頂點／🟠 邊數／🟦 面數」觀察規律！把表格裡 5 個「？」空格填完整（柱體：頂點＝底面×2、邊＝底面×3、面＝底面＋2）：',
+        hint: '五角柱（底面 5）：頂點 5×2＝10、邊 5×3＝15、面 5＋2＝7；六角柱（底面 6）：頂點 6×2＝12、面 6＋2＝8！',
+        visual: {
+          kind: 'prism_pyramid_lab',
+          mode: 'prism_table',
+          rows: [
+            { name: '三角柱', n: 3, v: 6, e: 9, f: 5 },
+            { name: '四角柱', n: 4, v: 8, e: 12, f: 6 },
+            { name: '五角柱', n: 5, v: { key: 'p5v' }, e: { key: 'p5e' }, f: { key: 'p5f' } },
+            { name: '六角柱', n: 6, v: { key: 'p6v' }, e: 18, f: { key: 'p6f' } }
+          ],
+          expected: { p5v: 10, p5e: 15, p5f: 7, p6v: 12, p6f: 8 }
+        },
+        inputType: 'table_fill',
+        answerText: '五角柱（10 頂點、15 邊、7 面）；六角柱（12 頂點、18 邊、8 面）！'
+      },
+      {
+        id: 'gh2_4',
+        chapter: '錐體系統記憶：3D 動畫 ＋ 表格實作',
+        prompt: '切換上方「五角錐、六角錐」並點「🔴 頂點／🟠 邊數／🟦 面數」觀察規律！把表格裡 5 個「？」空格填完整（錐體：頂點＝底面＋1、邊＝底面×2、面＝底面＋1）：',
+        hint: '五角錐（底面 5）：頂點 5＋1＝6、邊 5×2＝10、面 5＋1＝6；六角錐（底面 6）：頂點 6＋1＝7、邊 6×2＝12！',
+        visual: {
+          kind: 'prism_pyramid_lab',
+          mode: 'pyramid_table',
+          rows: [
+            { name: '三角錐', n: 3, v: 4, e: 6, f: 4 },
+            { name: '四角錐', n: 4, v: 5, e: 8, f: 5 },
+            { name: '五角錐', n: 5, v: { key: 'y5v' }, e: { key: 'y5e' }, f: { key: 'y5f' } },
+            { name: '六角錐', n: 6, v: { key: 'y6v' }, e: { key: 'y6e' }, f: 7 }
+          ],
+          expected: { y5v: 6, y5e: 10, y5f: 6, y6v: 7, y6e: 12 }
+        },
+        inputType: 'table_fill',
+        answerText: '五角錐（6 頂點、10 邊、6 面）；六角錐（7 頂點、12 邊、7 面）！'
+      },
+      {
+        id: 'gh2_5',
+        chapter: '系統公式活用：反推角柱面數',
+        prompt: '有一個角柱一共有 24 條邊（提示：柱體的邊數 ＝ 底面邊數 × 3），請問這個角柱一共有幾個「面」？',
+        hint: '先反推底面邊數：24 ÷ 3 ＝ 8，所以這是「八角柱」！八角柱的面數 ＝ 底面邊數 ＋ 2 ＝ 8 ＋ 2 ＝ 10 個面！',
+        visual: { kind: 'prism_pyramid_lab', mode: 'formula_card' },
+        inputType: 'number',
+        unit: '個面',
+        answer: 10,
+        answerText: '10 個面（24 ÷ 3 ＝ 8 為八角柱，面數 ＝ 8 ＋ 2 ＝ 10）'
+      },
+      {
+        id: 'gh2_6',
+        chapter: '圓柱側面展開慢速動畫',
+        prompt: '按下「✂️ 慢速展開圓柱側面！」仔細看這段慢動作（也可以拖動拉桿反覆看）：圓柱的側面展開後是什麼圖形？紅線標出的「長」剛好等於什麼？',
+        hint: '圓柱側面攤平後是一個「長方形」，原本包住底面圓周的那條紅線拉直後，剛好就是長方形的「長 ＝ 底面圓周長」！',
+        visual: { kind: 'prism_pyramid_lab', mode: 'cylinder_unfold' },
+        inputType: 'choice',
+        choices: [
+          { label: '長方形；長方形的「長」等於「底面圓周長」', value: 'rect_circ' },
+          { label: '三角形；底邊等於「底面半徑」', value: 'tri' },
+          { label: '扇形；半徑等於「底面圓周長」', value: 'sector' }
+        ],
+        answer: 'rect_circ',
+        answerText: '長方形；長方形的「長」＝ 底面圓周長（寬 ＝ 柱高）'
+      },
+      {
+        id: 'gh2_7',
+        chapter: '圓錐側面展開慢速動畫',
+        prompt: '按下「✂️ 慢速展開圓錐側面！」仔細看慢動作：圓錐的側面展開後是什麼圖形？紅線標出的彎彎「弧長」剛好等於什麼？',
+        hint: '圓錐側面從頂點剪開攤平後是一個「扇形」，原本緊貼底面圓的紅線邊緣，展開後剛好就是扇形的「弧長 ＝ 底面圓周長」！',
+        visual: { kind: 'prism_pyramid_lab', mode: 'cone_unfold' },
+        inputType: 'choice',
+        choices: [
+          { label: '扇形；扇形的「弧長」等於「底面圓周長」', value: 'sector_circ' },
+          { label: '長方形；長等於「圓錐高度」', value: 'rect' },
+          { label: '正方形；邊長等於「底面直徑」', value: 'sq' }
+        ],
+        answer: 'sector_circ',
+        answerText: '扇形；扇形的「弧長」＝ 底面圓周長'
+      },
+      {
+        id: 'gh2_8',
+        chapter: '圓柱側面面積計算①（動畫觀察）',
+        prompt: '按「✂️ 慢速展開看長方形面積！」看看：這個圓柱的底面圓周長是 20 公分、柱高是 8 公分，請問圓柱的「側面面積」是多少平方公分？',
+        hint: '圓柱側面展開是一個「長 20 公分、寬 8 公分」的長方形，面積 ＝ 底面圓周長 × 柱高 ＝ 20 × 8 ＝ 160 平方公分！',
+        visual: { kind: 'prism_pyramid_lab', mode: 'cylinder_area', circumference: 20, height: 8, unit: '公分' },
+        inputType: 'number',
+        unit: '平方公分',
+        answer: 160,
+        answerText: '160 平方公分（20 × 8 ＝ 160）'
+      },
+      {
+        id: 'gh2_9',
+        chapter: '圓柱側面面積計算②（飲料罐包裝紙）',
+        prompt: '飲料罐側面貼滿一整圈不重疊的包裝紙！已知底面圓周長是 31.4 公分、柱高是 10 公分（可按慢速展開觀察），這張側面包裝紙的面積是多少平方公分？',
+        hint: '包裝紙展開後就是長 31.4 公分、寬 10 公分的長方形：側面面積 ＝ 31.4 × 10 ＝ 314 平方公分！',
+        visual: { kind: 'prism_pyramid_lab', mode: 'cylinder_area', circumference: 31.4, height: 10, unit: '公分' },
+        inputType: 'number',
+        unit: '平方公分',
+        answer: 314,
+        answerText: '314 平方公分（31.4 × 10 ＝ 314）'
       }
     ]
   }

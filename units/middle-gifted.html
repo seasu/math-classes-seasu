@@ -65,7 +65,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.23.1"></script>
+  <script defer src="../assets/site-version.js?v=1.24.0"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -175,8 +175,8 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=1.23.1"></script>
-  <script src="../assets/visuals.js?v=1.23.1"></script>
+  <script src="../assets/shared-kit.js?v=1.24.0"></script>
+  <script src="../assets/visuals.js?v=1.24.0"></script>
   <script>
     /* =====================================================================
        1. CUTE VECTOR CALICO CAT MASCOT (Style D)
@@ -469,7 +469,8 @@
       { id: 'sequence',   num: 5, name: '數字跳跳樂', badgeName: '數列跳跳王', badgeIcon: '🌟', badgeDesc: '看穿 +3、+4、+5、+6、+7 的階梯秘密！', missions: ['seq_next'] },
       { id: 'ages',       num: 6, name: '兄弟時光機', badgeName: '時光旅行家', badgeIcon: '⏰', badgeDesc: '掌握「年齡差永遠不變」的時光法則！', missions: ['age_sum30', 'age_3x', 'age_bro20'] },
       { id: 'three_nums', num: 7, name: '三數密碼鎖', badgeName: '密碼解鎖王', badgeIcon: '👑', badgeDesc: '成功推理出總和為 22 的三個神秘數字（4、6、12）！', missions: ['three_lock'] },
-      { id: 'dice_net',   num: 8, name: '階梯骰子展開圖', badgeName: '骰子展開圖偵探', badgeIcon: '🎲', badgeDesc: '用「正對面相加＝7」破解階梯展開圖的全部點數！', missions: ['dice_stair'] }
+      { id: 'dice_net',   num: 8, name: '階梯骰子展開圖', badgeName: '骰子展開圖偵探', badgeIcon: '🎲', badgeDesc: '用「正對面相加＝7」破解階梯展開圖的全部點數！', missions: ['dice_stair'] },
+      { id: 'block_castle', num: 9, name: '積木城堡計數', badgeName: '積木城堡大師', badgeIcon: '🏰', badgeDesc: '精準數出 4 層雙塔城堡裡的全部 16 個小積木！', missions: ['block_castle'] }
     ];
 
     const ALL_MISSIONS = [
@@ -499,6 +500,17 @@
           blankLabels: { D: '？①', E: '？②', F: '？③' },
           expected: { D: 6, E: 4, F: 2 }
         }
+      },
+      {
+        id: 'block_castle', chapter: 'block_castle', type: 'block_castle',
+        answer: 16, unit: '個',
+        prompt: '數出有幾個積木？',
+        hint: '可以一棟一棟數，把每棟的層數加起來：第 1 排 4＋2＋1＝7，第 2 排 2＋3＋1＝6，第 3 排 1＋1＋1＝3，7＋6＋3 ＝ 16 個！',
+        visual: {
+          kind: 'block_count',
+          grid: [[4, 2, 1], [2, 3, 1], [1, 1, 1]],
+          hideTips: true
+        }
       }
     ];
 
@@ -507,9 +519,9 @@
         unitId: 'low-gifted',
         pill: '低年級・資優動腦',
         title: '低年級資優探險屋！',
-        desc: '觀察圓點排法、2×2 數正方形、年齡差與階梯骰子展開圖！',
+        desc: '觀察圓點排法、2×2 數正方形、年齡差、階梯骰子與數積木城堡！',
         badgeName: '低年級資優動腦勳章',
-        missionIds: ['dots_4', 'dots_5', 'sq_2x2', 'age_bro20', 'dice_stair']
+        missionIds: ['dots_4', 'dots_5', 'sq_2x2', 'age_bro20', 'dice_stair', 'block_castle']
       },
       mid: {
         unitId: 'middle-gifted',
@@ -615,6 +627,7 @@
       if (m.type === 'sequence') state.seqDiffs = !!state.solved[m.id];
       if (m.type === 'ages') { state.ageOffset = 0; state.ageMachineOpen = false; }
       if (m.type === 'dice_stair') { state.diceVisualState = { solved: !!state.solved[m.id] }; }
+      if (m.type === 'block_castle') { state.blockVisualState = { solved: !!state.solved[m.id] }; }
 
       render();
     }
@@ -1533,6 +1546,15 @@
         if (stageEl && window.MathVisuals) {
           state.diceVisualState.solved = !!state.solved[m.id];
           window.MathVisuals.renderVisual(stageEl, m.visual, state.diceVisualState);
+        }
+        return;
+      }
+      if (m.type === 'block_castle') {
+        const stageEl = document.getElementById('visual-stage');
+        if (stageEl && window.MathVisuals) {
+          if (!state.blockVisualState) state.blockVisualState = {};
+          state.blockVisualState.solved = !!state.solved[m.id];
+          window.MathVisuals.renderVisual(stageEl, m.visual, state.blockVisualState);
         }
         return;
       }

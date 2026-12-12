@@ -130,7 +130,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.23.1"></script>
+  <script defer src="../assets/site-version.js?v=1.24.0"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -209,14 +209,14 @@
   </div>
 
   <script src="../assets/shared-kit.js?v=1.20.0"></script>
-  <script src="../assets/zhuyin-low.js?v=1.23.1"></script>
-  <script src="../assets/visuals.js?v=1.23.1"></script>
+  <script src="../assets/zhuyin-low.js?v=1.24.0"></script>
+  <script src="../assets/visuals.js?v=1.24.0"></script>
   <script src="../assets/units-early.js?v=1.21.0"></script>
   <script src="../assets/units-low-arith.js?v=20261210a"></script>
   <script src="../assets/units-ops.js?v=20261207w"></script>
   <script src="../assets/units-fractions.js?v=20261208s"></script>
   <script src="../assets/units-decimals.js?v=20261208t"></script>
-  <script src="../assets/units-geometry.js?v=1.23.1"></script>
+  <script src="../assets/units-geometry.js?v=1.24.0"></script>
   <script src="../assets/units-circles.js?v=20261208b"></script>
   <script>
     (function () {
@@ -417,6 +417,7 @@
 
         state.bearMood = 'cheer';
         state.animateCheer = true;
+        state.vState.solved = true;
         state.feedbackType = 'ok';
         state.feedbackMsg = `答對囉！答案就是 ${m.answerText} 🎉`;
         render();
@@ -525,6 +526,7 @@
           'dec-high-1-1':  'cottage_slate.webp',
           'dec-high-2':    'cottage_terracotta.webp',
           'geo-high-1':    'cottage_belltower.webp',
+          'geo-high-2':    'cottage_slate.webp',
           'circle-high-1': 'cottage_bakery.webp'
         };
         const gradeScenes = {
@@ -706,7 +708,7 @@
 
         if (m.inputType === 'pie_select' || m.inputType === 'egg_select' || m.inputType === 'grid_select' ||
             m.inputType === 'time_order' || m.inputType === 'clock_place' || m.inputType === 'shape_sort' || m.inputType === 'shape_craft' ||
-            m.inputType === 'solid_stack' || m.inputType === 'dice_fill') {
+            m.inputType === 'solid_stack' || m.inputType === 'dice_fill' || m.inputType === 'table_fill') {
           const btnMap = {
             pie_select: '🍰 確認出餐！',
             egg_select: '📦 確認裝盒！',
@@ -716,6 +718,7 @@
             shape_sort: '✅ 確認分類！',
             solid_stack: '🏗️ 確認穩固高塔！',
             dice_fill: '🎲 確認骰子點數！',
+            table_fill: '📊 檢查表格答案！',
             shape_craft: (m.visual && m.visual.mode === 'create') ? '🎨 完成我的作品！' : '🧩 確認拼裝！'
           };
           const btnText = btnMap[m.inputType] || '✅ 確認答案！';
@@ -1048,6 +1051,35 @@
                 markCorrect(m, e.currentTarget);
               } else {
                 markWrong('有問號面的點數不太對喔！點「📦 摺成立體偷看對面！」，記得正對面兩面相加一定要是 7 點！');
+              }
+            });
+          } else if (m.inputType === 'table_fill') {
+            document.getElementById('btn-check-interactive').addEventListener('click', (e) => {
+              const exp = (m.visual && m.visual.expected) || {};
+              const keys = Object.keys(exp);
+              const ans = state.vState.tableAns || {};
+              const emptyKeys = keys.filter(k => !ans[k]);
+              if (emptyKeys.length) {
+                state.vState.activeCell = emptyKeys[0];
+                state.vState.tableWrong = emptyKeys;
+                const stage = document.getElementById('visual-stage');
+                if (stage) MathVisuals.renderVisual(stage, m.visual, state.vState);
+                markWrong('還有「？」空格沒填完喔！全部填完再按下檢查！');
+                return;
+              }
+              const wrongKeys = keys.filter(k => Number(ans[k]) !== exp[k]);
+              if (!wrongKeys.length) {
+                state.vState.tableWrong = [];
+                markCorrect(m, e.currentTarget);
+              } else {
+                state.vState.tableWrong = wrongKeys;
+                state.vState.activeCell = wrongKeys[0];
+                const stage = document.getElementById('visual-stage');
+                if (stage) MathVisuals.renderVisual(stage, m.visual, state.vState);
+                const formulaTip = (m.visual && m.visual.mode === 'prism_table')
+                  ? '柱體規律：頂點＝底面×2、邊＝底面×3、面＝底面＋2！'
+                  : '錐體規律：頂點＝底面＋1、邊＝底面×2、面＝底面＋1！';
+                markWrong(`紅框標出的空格再算一次喔！${formulaTip}`);
               }
             });
           } else if (m.inputType === 'fraction') {

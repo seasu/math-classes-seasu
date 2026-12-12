@@ -5107,7 +5107,10 @@
             <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-3">
               <div class="flex flex-col items-center gap-1.5 shrink-0 select-none">
                 <svg data-ct-svg viewBox="0 0 192 136" class="w-48 h-36 touch-none cursor-grab active:cursor-grabbing">${renderBoxSvg(sp, vState.typeRot, vState.typeRx)}</svg>
-                <button type="button" data-ct-spin class="btn-amber-3d px-3.5 py-1 rounded-full text-xs font-black cursor-pointer">🔄 360° 翻轉看全部的面</button>
+                <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                  <button type="button" data-ct-spin class="btn-amber-3d px-3 py-1 rounded-full text-xs font-black cursor-pointer">🔄 360° 翻轉看全部</button>
+                  <button type="button" data-ct-flip class="btn-cream px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">↕️ 翻看下面</button>
+                </div>
               </div>
               <div class="text-left space-y-1.5">
                 <div class="text-base font-black text-[#4A2002]">${sp.name}</div>
@@ -5121,11 +5124,12 @@
         `;
         const svgEl = container.querySelector('[data-ct-svg]');
         const spinBtn = container.querySelector('[data-ct-spin]');
+        const flipBtn = container.querySelector('[data-ct-flip]');
 
         const stopSpin = () => {
           spinning = false;
           if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = null; }
-          if (spinBtn) spinBtn.textContent = '🔄 360° 翻轉看全部的面';
+          if (spinBtn) spinBtn.textContent = '🔄 360° 翻轉看全部';
         };
 
         const startSpin = () => {
@@ -5135,12 +5139,13 @@
           const startRy = vState.typeRot;
           const startRx = vState.typeRx;
           const t0 = performance.now();
-          const dur = 4200; // 平滑轉完整 360° 並搭配上下仰俯，6 個面全部一覽無遺！
+          const dur = 4800; // 完整 360° 水平旋轉＋上下大角度翻轉（-0.65 到 +1.05 rad），上、下、前、後、左、右 6 個面全部清楚看到！
           const step = (now) => {
             if (!container.isConnected || !spinning) return;
             const u = Math.min(1, (now - t0) / dur);
             vState.typeRot = startRy + u * Math.PI * 2;
-            vState.typeRx = startRx + Math.sin(u * Math.PI * 2) * 0.42;
+            // 前半段抬起翻出「底面」(rx > 0)，後半段再翻回看「頂面」(rx < 0)
+            vState.typeRx = startRx + Math.sin(u * Math.PI * 2) * 1.15;
             svgEl.innerHTML = renderBoxSvg(sp, vState.typeRot, vState.typeRx);
             if (u < 1) {
               spinRaf = requestAnimationFrame(step);
@@ -5153,6 +5158,26 @@
           };
           spinRaf = requestAnimationFrame(step);
         };
+
+        // 一鍵平滑翻到底面／翻回上面，方便靜態仔細看下面的面！
+        flipBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          stopSpin();
+          const fromRx = vState.typeRx;
+          const toRx = fromRx < 0.1 ? 0.92 : -0.45;
+          flipBtn.textContent = toRx > 0 ? '↕️ 翻回上面' : '↕️ 翻看下面';
+          const t0 = performance.now(), dur = 750;
+          const step = (now) => {
+            if (!container.isConnected) return;
+            const u = Math.min(1, (now - t0) / dur);
+            const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+            vState.typeRx = fromRx + (toRx - fromRx) * e;
+            svgEl.innerHTML = renderBoxSvg(sp, vState.typeRot, vState.typeRx);
+            if (u < 1) spinRaf = requestAnimationFrame(step);
+            else spinRaf = null;
+          };
+          spinRaf = requestAnimationFrame(step);
+        });
 
         // 支援手指／滑鼠 360° 自由拖曳翻轉立體形體
         let drag = false, lx = 0, ly = 0;
@@ -6582,12 +6607,13 @@
       rafId = requestAnimationFrame(step);
     };
 
+    const hideTips = !!cfg.hideTips;
     container.innerHTML = `
       <div class="w-full space-y-2 text-center select-none">
         <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2 space-y-1.5">
           <svg data-bc-svg viewBox="0 0 310 228" class="w-full max-w-[330px] h-auto mx-auto rounded-xl touch-none cursor-grab active:cursor-grabbing"></svg>
-          <div data-bc-note class="text-xs font-bold text-[#6E4014]"></div>
-          <div data-bc-sum class="rounded-xl bg-[#FFF8E6] border border-[#EED29A] px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#5C3310] leading-relaxed"></div>
+          ${hideTips ? '' : '<div data-bc-note class="text-xs font-bold text-[#6E4014]"></div>'}
+          ${hideTips ? '' : '<div data-bc-sum class="rounded-xl bg-[#FFF8E6] border border-[#EED29A] px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#5C3310] leading-relaxed"></div>'}
         </div>
         <div class="flex justify-center gap-1.5 flex-wrap">
           <button type="button" data-bc-back class="btn-amber-3d px-3 py-1.5 rounded-full text-xs font-black cursor-pointer">
@@ -6596,9 +6622,7 @@
           <button type="button" data-bc-xray class="btn-cream px-3 py-1.5 rounded-full text-xs font-black cursor-pointer">
             👻 透視拆開看下面
           </button>
-          <button type="button" data-bc-towers class="btn-green-3d px-3 py-1.5 rounded-full text-xs font-black cursor-pointer">
-            🏢 一棟一棟記數字
-          </button>
+          ${hideTips ? '' : '<button type="button" data-bc-towers class="btn-green-3d px-3 py-1.5 rounded-full text-xs font-black cursor-pointer">🏢 一棟一棟記數字</button>'}
           <button type="button" data-bc-clear class="btn-cream px-2.5 py-1.5 rounded-full text-xs font-black cursor-pointer">
             🧹 重數
           </button>
@@ -6647,7 +6671,8 @@
     });
 
     // 按鈕 ③：逐棟動態示範「直向一棟一棟數，把每棟數量記在最上面的積木上」！
-    container.querySelector('[data-bc-towers]').addEventListener('click', () => {
+    const towersBtn = container.querySelector('[data-bc-towers]');
+    if (towersBtn) towersBtn.addEventListener('click', () => {
       stopAnims();
       MathKit.SoundFX.click();
       vState.bcStamped = {};
@@ -6687,6 +6712,921 @@
     });
 
     drawScene();
+  }
+
+  // =========================================================================
+  // 高年級｜柱體與錐體大百科互動實驗室（3D 旋轉對照、頂點/邊/面動畫＋表格、圓柱圓錐慢速展開與側面積）
+  // =========================================================================
+  function renderPrismPyramidLab(container, cfg, vState) {
+    const mode = cfg.mode || 'compare';
+
+    const rot3D = (p, rx, ry) => {
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      const x1 = p[0] * cy + p[2] * sy;
+      const z1 = -p[0] * sy + p[2] * cy;
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      const y2 = p[1] * cx - z1 * sx;
+      const z2 = p[1] * sx + z1 * cx;
+      return [x1, y2, z2];
+    };
+    const proj = (p, cx, cy, scale = 1) => {
+      const d = 420;
+      const f = (d / (d - p[2])) * scale;
+      return [cx + p[0] * f, cy + p[1] * f, p[2]];
+    };
+
+    // 共用：繪製任意 n 邊形柱體／錐體（支援 360° 旋轉、頂點亮燈、邊分色、底面微展開動畫）
+    const drawPolySolid = (opts) => {
+      const { kind, n, yaw, pitch = -0.44, cx, cy, R = 42, H = 64, hl = 'none', explode = 0, highlightBase = false } = opts;
+      const isPrism = kind === 'prism';
+      const yTop = -H / 2;
+      const yBot = H / 2;
+      const expY = explode * 20;
+
+      const botPts = [];
+      const topPts = [];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + Math.PI / n;
+        botPts.push([Math.cos(a) * R, yBot + expY, Math.sin(a) * R]);
+        topPts.push([Math.cos(a) * R, yTop - expY, Math.sin(a) * R]);
+      }
+      const apex = [0, yTop - 6 - expY * 0.4, 0];
+
+      const rBot = botPts.map(p => rot3D(p, pitch, yaw));
+      const rTop = topPts.map(p => rot3D(p, pitch, yaw));
+      const rApex = rot3D(apex, pitch, yaw);
+      const pBot = rBot.map(p => proj(p, cx, cy));
+      const pTop = rTop.map(p => proj(p, cx, cy));
+      const pApex = proj(rApex, cx, cy);
+
+      const faces = [];
+      // 下底面
+      const botZ = rBot.reduce((s, p) => s + p[2], 0) / n;
+      faces.push({
+        pts: pBot, z: botZ,
+        fill: highlightBase ? '#FDE047' : (hl === 'faces' ? '#FDE047' : '#FEF08A'),
+        stroke: highlightBase ? '#CA8A04' : '#7A3B08',
+        sw: highlightBase ? 3 : 2,
+        opacity: hl === 'edges' || hl === 'vertices' ? 0.38 : 0.92
+      });
+
+      if (isPrism) {
+        const topZ = rTop.reduce((s, p) => s + p[2], 0) / n;
+        faces.push({
+          pts: pTop, z: topZ,
+          fill: highlightBase ? '#FDE047' : (hl === 'faces' ? '#FDE047' : '#FEF08A'),
+          stroke: highlightBase ? '#CA8A04' : '#7A3B08',
+          sw: highlightBase ? 3 : 2,
+          opacity: hl === 'edges' || hl === 'vertices' ? 0.38 : 0.94
+        });
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          const pts = [pTop[i], pTop[j], pBot[j], pBot[i]];
+          const z = (rTop[i][2] + rTop[j][2] + rBot[j][2] + rBot[i][2]) / 4;
+          faces.push({
+            pts, z,
+            fill: hl === 'faces' ? (i % 2 === 0 ? '#93C5FD' : '#60A5FA') : (i % 2 === 0 ? '#BAE6FD' : '#7DD3FC'),
+            stroke: '#4E290D', sw: 1.9,
+            opacity: hl === 'edges' || hl === 'vertices' ? 0.24 : 0.86
+          });
+        }
+      } else {
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          const pts = [pApex, pBot[i], pBot[j]];
+          const z = (rApex[2] + rBot[i][2] + rBot[j][2]) / 3;
+          faces.push({
+            pts, z,
+            fill: hl === 'faces' ? (i % 2 === 0 ? '#DDD6FE' : '#C4B5FD') : (i % 2 === 0 ? '#E9D5FF' : '#D8B4FE'),
+            stroke: '#4E290D', sw: 1.9,
+            opacity: hl === 'edges' || hl === 'vertices' ? 0.24 : 0.86
+          });
+        }
+      }
+
+      faces.sort((a, b) => a.z - b.z);
+      let svg = faces.map(f => {
+        const s = f.pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        return `<polygon points="${s}" fill="${f.fill}" fill-opacity="${f.opacity}" stroke="${f.stroke}" stroke-width="${f.sw}" stroke-linejoin="round"/>`;
+      }).join('');
+
+      // 邊數分色高亮模式（柱體 3 色：上底紅＋下底綠＋側邊藍；錐體 2 色：底邊綠＋側邊橘）
+      if (hl === 'edges') {
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          svg += `<line x1="${pBot[i][0].toFixed(1)}" y1="${pBot[i][1].toFixed(1)}" x2="${pBot[j][0].toFixed(1)}" y2="${pBot[j][1].toFixed(1)}" stroke="#059669" stroke-width="3.6" stroke-linecap="round"/>`;
+          if (isPrism) {
+            svg += `<line x1="${pTop[i][0].toFixed(1)}" y1="${pTop[i][1].toFixed(1)}" x2="${pTop[j][0].toFixed(1)}" y2="${pTop[j][1].toFixed(1)}" stroke="#DC2626" stroke-width="3.6" stroke-linecap="round"/>`;
+            svg += `<line x1="${pTop[i][0].toFixed(1)}" y1="${pTop[i][1].toFixed(1)}" x2="${pBot[i][0].toFixed(1)}" y2="${pBot[i][1].toFixed(1)}" stroke="#2563EB" stroke-width="3.6" stroke-linecap="round"/>`;
+          } else {
+            svg += `<line x1="${pApex[0].toFixed(1)}" y1="${pApex[1].toFixed(1)}" x2="${pBot[i][0].toFixed(1)}" y2="${pBot[i][1].toFixed(1)}" stroke="#EA580C" stroke-width="3.6" stroke-linecap="round"/>`;
+          }
+        }
+      }
+
+      // 頂點亮燈模式（柱體：上底紅＋下底藍；錐體：底面藍＋最頂端紅星！）
+      if (hl === 'vertices') {
+        pBot.forEach(p => {
+          svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5.6" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>`;
+        });
+        if (isPrism) {
+          pTop.forEach(p => {
+            svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5.6" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"/>`;
+          });
+        } else {
+          svg += `<circle cx="${pApex[0].toFixed(1)}" cy="${pApex[1].toFixed(1)}" r="7.5" fill="#DC2626" stroke="#FEF08A" stroke-width="2.6"/>`;
+        }
+      }
+
+      // 命名關：標記底面邊數 1..n 幫助學生直接數清楚！
+      if (highlightBase) {
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          svg += `<line x1="${pBot[i][0].toFixed(1)}" y1="${pBot[i][1].toFixed(1)}" x2="${pBot[j][0].toFixed(1)}" y2="${pBot[j][1].toFixed(1)}" stroke="#EA580C" stroke-width="4" stroke-linecap="round"/>`;
+          svg += `<circle cx="${pBot[i][0].toFixed(1)}" cy="${pBot[i][1].toFixed(1)}" r="4.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.6"/>`;
+        }
+      }
+
+      return svg;
+    };
+
+    // ① 柱體 vs 錐體差異對照 (compare)
+    if (mode === 'compare') {
+      let yaw = 0.55;
+      let rafId = null;
+      let spinning = false;
+      let hlBase = false;
+
+      container.innerHTML = `
+        <div class="w-full space-y-2.5 text-center">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-white border-2 border-[#7DD3FC] p-2.5 space-y-1">
+              <div class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-xs font-black">🏛️ 柱體（像柱子）</div>
+              <svg data-pp-prism viewBox="0 0 150 132" class="w-full max-w-[155px] h-auto mx-auto"></svg>
+              <div class="text-xs font-extrabold text-[#4A2002] space-y-0.5 text-left px-1">
+                <div>🟨 <b>2 個</b>上下全等的底面</div>
+                <div>🟦 側面是<b>長方形或正方形</b></div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#C4B5FD] p-2.5 space-y-1">
+              <div class="inline-block px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 text-xs font-black">🔺 錐體（頂端尖尖）</div>
+              <svg data-pp-pyr viewBox="0 0 150 132" class="w-full max-w-[155px] h-auto mx-auto"></svg>
+              <div class="text-xs font-extrabold text-[#4A2002] space-y-0.5 text-left px-1">
+                <div>🟨 只有 <b>1 個</b>底面</div>
+                <div>🟪 側面全部是<b>三角形</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-center gap-2 flex-wrap">
+            <button type="button" data-pp-spin class="btn-amber-3d px-4 py-1.5 rounded-full text-xs font-black cursor-pointer">🔄 360° 旋轉對照</button>
+            <button type="button" data-pp-hl class="btn-cream px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer">✨ 分開底面與側面</button>
+          </div>
+        </div>
+      `;
+
+      const pSvg = container.querySelector('[data-pp-prism]');
+      const ySvg = container.querySelector('[data-pp-pyr]');
+      const spinBtn = container.querySelector('[data-pp-spin]');
+      const hlBtn = container.querySelector('[data-pp-hl]');
+
+      const paint = () => {
+        pSvg.innerHTML = drawPolySolid({ kind: 'prism', n: 4, yaw, cx: 75, cy: 66, R: 34, H: 54, hl: hlBase ? 'faces' : 'none', explode: hlBase ? 0.85 : 0 });
+        ySvg.innerHTML = drawPolySolid({ kind: 'pyramid', n: 4, yaw, cx: 75, cy: 68, R: 38, H: 60, hl: hlBase ? 'faces' : 'none', explode: hlBase ? 0.85 : 0 });
+      };
+      paint();
+
+      spinBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (spinning) {
+          spinning = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          spinBtn.textContent = '🔄 360° 旋轉對照';
+          return;
+        }
+        spinning = true;
+        spinBtn.textContent = '⏸ 暫停旋轉';
+        const sYaw = yaw, t0 = performance.now(), dur = 4200;
+        const step = (now) => {
+          if (!container.isConnected || !spinning) return;
+          const u = Math.min(1, (now - t0) / dur);
+          yaw = sYaw + u * Math.PI * 2;
+          paint();
+          if (u < 1) rafId = requestAnimationFrame(step);
+          else { spinning = false; yaw = sYaw; paint(); spinBtn.textContent = '🔄 360° 旋轉對照'; }
+        };
+        rafId = requestAnimationFrame(step);
+      });
+
+      hlBtn.addEventListener('click', () => {
+        MathKit.SoundFX.pop(2);
+        hlBase = !hlBase;
+        hlBtn.textContent = hlBase ? '🧱 合回原狀' : '✨ 分開底面與側面';
+        paint();
+      });
+      return;
+    }
+
+    // ② 命名規則：由底面形狀決定 (naming)
+    if (mode === 'naming') {
+      let yaw = 0.48, pitch = -0.58;
+      let rafId = null;
+      let showBase = false;
+      const targetKind = cfg.kindType || 'pyramid';
+      const targetN = cfg.sides || 5;
+
+      container.innerHTML = `
+        <div class="w-full space-y-2 text-center select-none">
+          <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-1.5">
+            <div class="inline-block px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-black">
+              🏷️ 命名秘訣：先看「底面形狀」，再看是「柱體」還是「錐體」！
+            </div>
+            <svg data-nm-svg viewBox="0 0 280 164" class="w-full max-w-[300px] h-auto mx-auto touch-none cursor-grab active:cursor-grabbing"></svg>
+            <div class="text-xs font-bold text-[#6E4014]">👆 左右上下滑動可 360° 翻看底面形狀，或點按鈕「翻到底面數邊數」！</div>
+          </div>
+          <div class="flex justify-center gap-2 flex-wrap">
+            <button type="button" data-nm-base class="btn-amber-3d px-4 py-1.5 rounded-full text-xs font-black cursor-pointer">🔍 翻到底面數邊數！</button>
+            <button type="button" data-nm-spin class="btn-cream px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer">🔄 360° 旋轉觀察</button>
+          </div>
+        </div>
+      `;
+
+      const svgEl = container.querySelector('[data-nm-svg]');
+      const baseBtn = container.querySelector('[data-nm-base]');
+      const spinBtn = container.querySelector('[data-nm-spin]');
+
+      const paint = () => {
+        svgEl.innerHTML = drawPolySolid({
+          kind: targetKind, n: targetN, yaw, pitch, cx: 140, cy: 84, R: 52, H: 74, highlightBase: showBase
+        });
+      };
+      paint();
+
+      let drag = false, lx = 0, ly = 0;
+      svgEl.addEventListener('pointerdown', (e) => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        drag = true; lx = e.clientX; ly = e.clientY;
+        try { svgEl.setPointerCapture(e.pointerId); } catch {}
+      });
+      svgEl.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        yaw += (e.clientX - lx) * 0.02;
+        pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.02));
+        lx = e.clientX; ly = e.clientY;
+        paint();
+      });
+      svgEl.addEventListener('pointerup', () => { drag = false; });
+      svgEl.addEventListener('pointercancel', () => { drag = false; });
+
+      baseBtn.addEventListener('click', () => {
+        MathKit.SoundFX.pop(2);
+        if (rafId) cancelAnimationFrame(rafId);
+        showBase = !showBase;
+        const p0 = pitch, p1 = showBase ? 1.18 : -0.58;
+        baseBtn.textContent = showBase ? '↩️ 轉回立體正面' : '🔍 翻到底面數邊數！';
+        const t0 = performance.now(), dur = 750;
+        const step = (now) => {
+          if (!container.isConnected) return;
+          const u = Math.min(1, (now - t0) / dur);
+          const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          pitch = p0 + (p1 - p0) * e;
+          paint();
+          if (u < 1) rafId = requestAnimationFrame(step); else rafId = null;
+        };
+        rafId = requestAnimationFrame(step);
+      });
+
+      spinBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (rafId) cancelAnimationFrame(rafId);
+        const y0 = yaw, t0 = performance.now(), dur = 3600;
+        const step = (now) => {
+          if (!container.isConnected) return;
+          const u = Math.min(1, (now - t0) / dur);
+          yaw = y0 + u * Math.PI * 2;
+          paint();
+          if (u < 1) rafId = requestAnimationFrame(step); else rafId = null;
+        };
+        rafId = requestAnimationFrame(step);
+      });
+      return;
+    }
+
+    // ③ & ④ 柱體／錐體 3D 動畫觀察 ＋ 系統規律互動表格填寫 (prism_table / pyramid_table)
+    if (mode === 'prism_table' || mode === 'pyramid_table') {
+      const isPrism = mode === 'prism_table';
+      const rows = cfg.rows || [];
+      const blankKeys = [];
+      rows.forEach(r => {
+        ['v', 'e', 'f'].forEach(col => {
+          if (r[col] && typeof r[col] === 'object' && r[col].key) blankKeys.push(r[col].key);
+        });
+      });
+
+      if (!vState.ppSides) vState.ppSides = 5;
+      if (!vState.ppHl) vState.ppHl = 'edges';
+      if (typeof vState.ppYaw !== 'number') vState.ppYaw = 0.52;
+      if (!vState.tableAns || typeof vState.tableAns !== 'object') {
+        vState.tableAns = {};
+        if (vState.solved && cfg.expected) {
+          Object.entries(cfg.expected).forEach(([k, val]) => { vState.tableAns[k] = String(val); });
+        }
+      }
+      if (!vState.activeCell && blankKeys.length) vState.activeCell = blankKeys[0];
+      if (!Array.isArray(vState.tableWrong)) vState.tableWrong = [];
+
+      let rafId = null;
+      const shapeNames = { 3: isPrism ? '三角柱' : '三角錐', 4: isPrism ? '四角柱' : '四角錐', 5: isPrism ? '五角柱' : '五角錐', 6: isPrism ? '六角柱' : '六角錐' };
+
+      const hlLegend = () => {
+        const n = vState.ppSides;
+        if (vState.ppHl === 'vertices') {
+          return isPrism
+            ? `🔴 頂點數：上底 ${n} 個（紅）＋ 下底 ${n} 個（藍）＝ 底面頂點 × 2 ＝ ${n * 2} 個`
+            : `🔴 頂點數：底面 ${n} 個（藍）＋ 最頂端 1 個（紅）＝ 底面頂點 ＋ 1 ＝ ${n + 1} 個`;
+        }
+        if (vState.ppHl === 'edges') {
+          return isPrism
+            ? `🟠 邊數：上底 ${n} 條（紅）＋ 下底 ${n} 條（綠）＋ 側邊 ${n} 條（藍）＝ 底面邊數 × 3 ＝ ${n * 3} 條`
+            : `🟠 邊數：底面 ${n} 條（綠）＋ 側邊 ${n} 條（橘）＝ 底面邊數 × 2 ＝ ${n * 2} 條`;
+        }
+        return isPrism
+          ? `🟦 面數：側面 ${n} 個（底面邊數決定）＋ 上下 2 個底面 ＝ ${n} ＋ 2 ＝ ${n + 2} 個面`
+          : `🟦 面數：側面 ${n} 個（底面邊數決定）＋ 下方 1 個底面 ＝ ${n} ＋ 1 ＝ ${n + 1} 個面`;
+      };
+
+      const draw = () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        const n = vState.ppSides;
+        const svgContent = drawPolySolid({
+          kind: isPrism ? 'prism' : 'pyramid',
+          n, yaw: vState.ppYaw, cx: 120, cy: 70, R: 40, H: 60,
+          hl: vState.ppHl, explode: vState.ppHl === 'faces' ? 0.78 : 0
+        });
+
+        const cellHtml = (val) => {
+          if (typeof val !== 'object') {
+            return `<td class="py-1.5 px-1 font-extrabold text-[#5C3310] tabular-nums">${val}</td>`;
+          }
+          const k = val.key;
+          const cur = vState.tableAns[k] || '';
+          const isAct = !vState.solved && vState.activeCell === k;
+          const isBad = vState.tableWrong.includes(k);
+          return `
+            <td class="py-1 px-1">
+              <button type="button" data-tbl-cell="${k}" class="w-11 sm:w-12 h-9 rounded-xl border-2 text-sm sm:text-base font-black tabular-nums cursor-pointer transition ${
+                vState.solved
+                  ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
+                  : isBad
+                    ? 'bg-rose-50 border-rose-500 text-rose-700 ring-2 ring-rose-300'
+                    : isAct
+                      ? 'bg-amber-100 border-[#D97706] text-[#7A3B08] ring-2 ring-amber-300'
+                      : 'bg-white border-[#D9B98A] text-[#4A2002]'
+              }">${cur || '？'}</button>
+            </td>
+          `;
+        };
+
+        container.innerHTML = `
+          <div class="w-full space-y-2.5 text-center select-none">
+            <!-- 上半部：互動 3D 動畫觀察台 -->
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-1.5">
+              <div class="flex justify-center gap-1 flex-wrap">
+                ${[3, 4, 5, 6].map(s => `
+                  <button type="button" data-pp-sides="${s}" class="${n === s ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">${shapeNames[s]}</button>
+                `).join('')}
+              </div>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
+                <svg data-pp-3d viewBox="0 0 240 140" class="w-56 h-32 touch-none cursor-grab active:cursor-grabbing shrink-0">${svgContent}</svg>
+                <div class="flex sm:flex-col justify-center gap-1.5 flex-wrap">
+                  <button type="button" data-pp-hl="vertices" class="${vState.ppHl === 'vertices' ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">🔴 頂點（${isPrism ? '×2' : '+1'}）</button>
+                  <button type="button" data-pp-hl="edges"    class="${vState.ppHl === 'edges'    ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">🟠 邊數（${isPrism ? '×3' : '×2'}）</button>
+                  <button type="button" data-pp-hl="faces"    class="${vState.ppHl === 'faces'    ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">🟦 面數（${isPrism ? '+2' : '+1'}）</button>
+                  <button type="button" data-pp-spin          class="btn-cream px-3 py-1 rounded-full text-xs font-black cursor-pointer">🔄 旋轉 360°</button>
+                </div>
+              </div>
+              <div class="rounded-xl bg-[#FFF8E6] border border-[#EED29A] px-2.5 py-1 text-xs font-black text-[#6E4014]">${hlLegend()}</div>
+            </div>
+
+            <!-- 下半部：系統記憶觀察表格 -->
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2 overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-center border-collapse">
+                <thead>
+                  <tr class="bg-amber-50 text-[#7A3B08] font-black border-b-2 border-[#EED29A]">
+                    <th class="py-1.5 px-1">名稱</th>
+                    <th class="py-1.5 px-1">底面邊數</th>
+                    <th class="py-1.5 px-1">頂點數<div class="text-[10px] text-rose-600">${isPrism ? '底面×2' : '底面+1'}</div></th>
+                    <th class="py-1.5 px-1">邊數<div class="text-[10px] text-amber-700">${isPrism ? '底面×3' : '底面×2'}</div></th>
+                    <th class="py-1.5 px-1">面數<div class="text-[10px] text-sky-700">${isPrism ? '底面+2' : '底面+1'}</div></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#F3E5C8]">
+                  ${rows.map(r => `
+                    <tr>
+                      <td class="py-1.5 px-1 font-black text-[#4A2002] whitespace-nowrap">${r.name}</td>
+                      <td class="py-1.5 px-1 font-black text-amber-800">${r.n}</td>
+                      ${cellHtml(r.v)}
+                      ${cellHtml(r.e)}
+                      ${cellHtml(r.f)}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            ${!vState.solved ? `
+              <div class="bg-[#FFF8E6] border-2 border-[#EED29A] rounded-2xl p-2 space-y-1.5">
+                <div class="text-xs font-extrabold text-[#7A3B08]">👆 先點上面表格的「？」空格，再按下方數字鍵填寫（最多兩位數）：</div>
+                <div class="grid grid-cols-6 gap-1.5 max-w-xs mx-auto">
+                  ${[1,2,3,4,5,6,7,8,9,0].map(d => `
+                    <button type="button" data-tbl-key="${d}" class="btn-cream h-10 rounded-xl text-base font-black cursor-pointer">${d}</button>
+                  `).join('')}
+                  <button type="button" data-tbl-key="back" class="btn-cream h-10 rounded-xl text-sm font-black cursor-pointer">⌫</button>
+                  <button type="button" data-tbl-key="next" class="btn-amber-3d h-10 rounded-xl text-xs font-black cursor-pointer">下一格</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        // 3D 拖曳旋轉
+        const svgEl = container.querySelector('[data-pp-3d]');
+        let drag = false, lx = 0;
+        svgEl.addEventListener('pointerdown', (e) => {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+          drag = true; lx = e.clientX;
+          try { svgEl.setPointerCapture(e.pointerId); } catch {}
+        });
+        svgEl.addEventListener('pointermove', (e) => {
+          if (!drag) return;
+          vState.ppYaw += (e.clientX - lx) * 0.02;
+          lx = e.clientX;
+          svgEl.innerHTML = drawPolySolid({
+            kind: isPrism ? 'prism' : 'pyramid',
+            n: vState.ppSides, yaw: vState.ppYaw, cx: 120, cy: 70, R: 40, H: 60,
+            hl: vState.ppHl, explode: vState.ppHl === 'faces' ? 0.78 : 0
+          });
+        });
+        svgEl.addEventListener('pointerup', () => { drag = false; });
+        svgEl.addEventListener('pointercancel', () => { drag = false; });
+
+        container.querySelectorAll('[data-pp-sides]').forEach(b => b.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.ppSides = Number(b.dataset.ppSides);
+          draw();
+        }));
+        container.querySelectorAll('[data-pp-hl]').forEach(b => b.addEventListener('click', () => {
+          MathKit.SoundFX.pop(2);
+          vState.ppHl = b.dataset.ppHl;
+          draw();
+        }));
+        container.querySelector('[data-pp-spin]').addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (rafId) cancelAnimationFrame(rafId);
+          const y0 = vState.ppYaw, t0 = performance.now(), dur = 3200;
+          const step = (now) => {
+            if (!container.isConnected) return;
+            const u = Math.min(1, (now - t0) / dur);
+            vState.ppYaw = y0 + u * Math.PI * 2;
+            svgEl.innerHTML = drawPolySolid({
+              kind: isPrism ? 'prism' : 'pyramid',
+              n: vState.ppSides, yaw: vState.ppYaw, cx: 120, cy: 70, R: 40, H: 60,
+              hl: vState.ppHl, explode: vState.ppHl === 'faces' ? 0.78 : 0
+            });
+            if (u < 1) rafId = requestAnimationFrame(step); else rafId = null;
+          };
+          rafId = requestAnimationFrame(step);
+        });
+
+        container.querySelectorAll('[data-tbl-cell]').forEach(b => b.addEventListener('click', () => {
+          if (vState.solved) return;
+          MathKit.SoundFX.click();
+          vState.activeCell = b.dataset.tblCell;
+          vState.tableWrong = vState.tableWrong.filter(x => x !== vState.activeCell);
+          draw();
+        }));
+        container.querySelectorAll('[data-tbl-key]').forEach(b => b.addEventListener('click', () => {
+          if (vState.solved || !vState.activeCell) return;
+          const key = b.dataset.tblKey;
+          const k = vState.activeCell;
+          vState.tableWrong = vState.tableWrong.filter(x => x !== k);
+          if (key === 'next') {
+            MathKit.SoundFX.click();
+            const idx = blankKeys.indexOf(k);
+            vState.activeCell = blankKeys[(idx + 1) % blankKeys.length];
+            draw();
+            return;
+          }
+          if (key === 'back') {
+            MathKit.SoundFX.click();
+            vState.tableAns[k] = (vState.tableAns[k] || '').slice(0, -1);
+            draw();
+            return;
+          }
+          MathKit.SoundFX.pop(1);
+          const cur = vState.tableAns[k] || '';
+          vState.tableAns[k] = (cur.length >= 2 ? key : cur + key);
+          draw();
+        }));
+      };
+      draw();
+      return;
+    }
+
+    // ⑤ 柱體與錐體系統記憶對照卡 (formula_card)
+    if (mode === 'formula_card') {
+      container.innerHTML = `
+        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
+          <div class="rounded-2xl bg-sky-50/80 border-2 border-sky-300 p-3 space-y-1.5">
+            <div class="text-sm font-black text-sky-900">🏛️ 柱體公式（設底面有 n 條邊）</div>
+            <div class="text-xs sm:text-sm font-bold text-[#4A2002] space-y-1">
+              <div>🟠 <b>邊數</b> ＝ 底面邊數 × <b>3</b>（上底＋下底＋側邊）</div>
+              <div>🔴 <b>頂點數</b> ＝ 底面頂點 × <b>2</b>（上下兩圈）</div>
+              <div>🟦 <b>面數</b> ＝ 底面邊數 ＋ <b>2</b>（側面＋上下 2 底面）</div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-purple-50/80 border-2 border-purple-300 p-3 space-y-1.5">
+            <div class="text-sm font-black text-purple-900">🔺 錐體公式（設底面有 n 條邊）</div>
+            <div class="text-xs sm:text-sm font-bold text-[#4A2002] space-y-1">
+              <div>🟠 <b>邊數</b> ＝ 底面邊數 × <b>2</b>（底面＋側邊）</div>
+              <div>🔴 <b>頂點數</b> ＝ 底面頂點 ＋ <b>1</b>（最頂端 1 個）</div>
+              <div>🟦 <b>面數</b> ＝ 底面邊數 ＋ <b>1</b>（側面＋下底面）</div>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // ⑥ & ⑧ 圓柱側面慢速展開動畫（4.8 秒超清楚慢速展開：圓柱 → 紅線標記底面圓周長 → 攤平拉直成長方形！）
+    if (mode === 'cylinder_unfold' || mode === 'cylinder_area') {
+      const isArea = mode === 'cylinder_area';
+      const circVal = cfg.circumference || 20;
+      const heightVal = cfg.height || 8;
+      const unitLbl = cfg.unit || '公分';
+      if (typeof vState.cylPct !== 'number') vState.cylPct = 0;
+      let rafId = null;
+      let playing = false;
+
+      const renderCylinderFrame = (pct) => {
+        // pct: 0..100
+        // 0..22: 亮紅線繞底面圓周長一圈；22..42: 上下底圓掀開；42..100: 24 條曲面板平滑攤直成長方形！
+        const pTrace = Math.min(1, pct / 22);
+        const pLid = Math.max(0, Math.min(1, (pct - 22) / 20));
+        const pUnroll = Math.max(0, Math.min(1, (pct - 42) / 58));
+
+        const W = 320, H = 216;
+        const cx = 160, cy = 108;
+        const R0 = 28; // 3D 圓柱底面半徑 → 圓周長 L = 2πR0 ≈ 176 px（展開後剛好是超清楚的長方形寬度！）
+        const L = 2 * Math.PI * R0;
+        const cylH = 70;
+        const pitch = -0.34 * (1 - pUnroll); // 展開時鏡頭平滑轉成正視平面！
+        const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+        // 關鍵幾何：總圓心角 alpha 從 2π 線性降到 0.002，維持弧長 L = 2πR0 恆定不變 → 真實紙張攤平！
+        const alpha = Math.max(0.002, (1 - pUnroll) * Math.PI * 2);
+        const curR = L / alpha;
+        // 保持正中央線 (s = 0) 固定在 z = 0，兩側紙翼向左右優雅展開！
+        const ptOnSheet = (s, y) => {
+          // s ∈ [-0.5, 0.5] 沿圓周長位置
+          const ang = s * alpha;
+          const x = curR * Math.sin(ang);
+          const z = curR * (Math.cos(ang) - 1); // s=0 時 z=0，捲起來時兩側往背面 -z 彎曲圍成圓柱！
+          const py = y * cosP - z * sinP;
+          const pz = y * sinP + z * cosP;
+          return [cx + x, cy + py, pz];
+        };
+
+        const N = 24;
+        const strips = [];
+        for (let i = 0; i < N; i++) {
+          const s0 = -0.5 + i / N;
+          const s1 = -0.5 + (i + 1) / N;
+          const tl = ptOnSheet(s0, -cylH / 2);
+          const tr = ptOnSheet(s1, -cylH / 2);
+          const br = ptOnSheet(s1, cylH / 2);
+          const bl = ptOnSheet(s0, cylH / 2);
+          const zAvg = (tl[2] + tr[2] + br[2] + bl[2]) / 4;
+          const sm = (s0 + s1) / 2;
+          const shade = Math.round(238 - Math.abs(Math.sin(sm * alpha)) * 36 * (1 - pUnroll));
+          const fill = isArea ? `rgb(${Math.min(255, shade + 14)}, ${Math.min(255, shade)}, 170)` : `rgb(186, ${Math.min(242, shade)}, 253)`;
+          strips.push({ pts: [tl, tr, br, bl], z: zAvg, fill, i });
+        }
+        strips.sort((a, b) => a.z - b.z);
+
+        let svg = '';
+        // 上下圓形底面：在未展開時為圓柱頂/底橢圓，隨 pLid 與 pUnroll 平滑翻平貼在長方形上下緣！
+        const baseRy = R0 * (0.34 + 0.66 * pLid);
+        const topBaseY = cy - cylH / 2 - pLid * (R0 - 2);
+        const botBaseY = cy + cylH / 2 + pLid * (R0 - 2);
+        const showTopLid = !isArea;
+
+        // 先畫後方條帶（z < -2）
+        const backStrips = strips.filter(st => st.z < -1.5);
+        const frontStrips = strips.filter(st => st.z >= -1.5);
+
+        backStrips.forEach(st => {
+          const ps = st.pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+          svg += `<polygon points="${ps}" fill="${st.fill}" stroke="#7DD3FC" stroke-width="0.6" opacity="0.72"/>`;
+        });
+
+        // 底面圓（下底面始終顯示；非側面積題目也顯示上底面）
+        if (showTopLid) {
+          svg += `<ellipse cx="${cx}" cy="${topBaseY.toFixed(1)}" rx="${R0}" ry="${baseRy.toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2.2"/>`;
+        } else {
+          svg += `<ellipse cx="${cx}" cy="${(cy - cylH / 2).toFixed(1)}" rx="${R0}" ry="${(R0 * 0.34).toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2" opacity="${(1 - pUnroll).toFixed(2)}"/>`;
+        }
+        svg += `<ellipse cx="${cx}" cy="${botBaseY.toFixed(1)}" rx="${R0}" ry="${baseRy.toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2.2"/>`;
+
+        // 前方條帶
+        frontStrips.forEach(st => {
+          const ps = st.pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+          svg += `<polygon points="${ps}" fill="${st.fill}" stroke="${isArea ? '#F59E0B' : '#38BDF8'}" stroke-width="0.55"/>`;
+        });
+
+        // 外框線（上下兩條邊與左右剪開邊）
+        let topPath = '', botPath = '';
+        for (let i = 0; i <= N; i++) {
+          const s = -0.5 + i / N;
+          const ptT = ptOnSheet(s, -cylH / 2);
+          const ptB = ptOnSheet(s, cylH / 2);
+          topPath += (i === 0 ? 'M' : 'L') + `${ptT[0].toFixed(1)},${ptT[1].toFixed(1)} `;
+          botPath += (i === 0 ? 'M' : 'L') + `${ptB[0].toFixed(1)},${ptB[1].toFixed(1)} `;
+        }
+        svg += `<path d="${topPath}" fill="none" stroke="#4E290D" stroke-width="2.2"/>`;
+        const pL0 = ptOnSheet(-0.5, -cylH / 2), pL1 = ptOnSheet(-0.5, cylH / 2);
+        const pR0 = ptOnSheet(0.5, -cylH / 2), pR1 = ptOnSheet(0.5, cylH / 2);
+        svg += `<line x1="${pL0[0].toFixed(1)}" y1="${pL0[1].toFixed(1)}" x2="${pL1[0].toFixed(1)}" y2="${pL1[1].toFixed(1)}" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round"/>`;
+        svg += `<line x1="${pR0[0].toFixed(1)}" y1="${pR0[1].toFixed(1)}" x2="${pR1[0].toFixed(1)}" y2="${pR1[1].toFixed(1)}" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round"/>`;
+
+        // 亮紅色「底面圓周長 → 長方形的長」追蹤線！
+        const traceSteps = Math.max(1, Math.round(N * pTrace));
+        let redPath = '';
+        for (let i = 0; i <= traceSteps; i++) {
+          const s = -0.5 + i / N;
+          const ptB = ptOnSheet(s, cylH / 2);
+          redPath += (i === 0 ? 'M' : 'L') + `${ptB[0].toFixed(1)},${ptB[1].toFixed(1)} `;
+        }
+        svg += `<path d="${redPath}" fill="none" stroke="#DC2626" stroke-width="4.4" stroke-linecap="round"/>`;
+
+        // 動態文字標註
+        const badgeText = pUnroll > 0.85
+          ? (isArea
+              ? `✨ 展開成長方形：長 ${circVal} ${unitLbl} × 寬 ${heightVal} ${unitLbl} ＝ ${vState.solved ? (circVal * heightVal) + ' 平方' + unitLbl : '？'}`
+              : '✨ 展開完成！側面是「長方形」，紅線的長 ＝ 底面圓周長！')
+          : pUnroll > 0.05
+            ? '✂️ 正在慢慢把側面攤平拉直成長方形…注意紅線長度不變喔！'
+            : pLid > 0.05
+              ? '👀 先把上下兩個圓形底面慢慢掀開…'
+              : '🔴 紅線繞一圈就是「底面圓周長」，藍線是「柱高」！';
+
+        // 數值或概念標籤直接標在紅線與藍線上！
+        const lenLbl = isArea ? `長 ＝ 圓周長 ${circVal} ${unitLbl}` : (pUnroll > 0.7 ? '長 ＝ 底面圓周長' : '底面圓周長');
+        const hLbl = isArea ? `高 ${heightVal}${unitLbl}` : '柱高';
+        const hX = pR0[0] + 6;
+        svg += `
+          <rect x="10" y="6" width="${W - 20}" height="22" rx="11" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+          <text x="${W / 2}" y="21" text-anchor="middle" font-size="10.8" font-weight="900" fill="#7A3B08">${badgeText}</text>
+          <text x="${cx}" y="${(cy + cylH / 2 + (pUnroll > 0.7 ? 16 : 24)).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#DC2626">${lenLbl}</text>
+          <text x="${Math.min(W - 34, hX + 26).toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#1D4ED8">${hLbl}</text>
+        `;
+
+        return svg;
+      };
+
+      const draw = () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; playing = false; }
+        container.innerHTML = `
+          <div class="w-full space-y-2 text-center select-none">
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-2">
+              <svg data-cyl-svg viewBox="0 0 320 216" class="w-full max-w-[340px] h-auto mx-auto rounded-xl bg-gradient-to-b from-[#F8FAFC] to-[#FFFDF7]">
+                ${renderCylinderFrame(vState.cylPct)}
+              </svg>
+              <div class="flex items-center gap-2 max-w-[260px] mx-auto">
+                <span class="text-[11px] font-black text-[#8A5A32]">🥫 圓柱</span>
+                <input data-cyl-slider type="range" min="0" max="100" value="${Math.round(vState.cylPct)}" class="flex-1 accent-[#D97706] cursor-pointer" />
+                <span class="text-[11px] font-black text-[#8A5A32]">▭ 長方形</span>
+              </div>
+            </div>
+            <div class="flex justify-center gap-2 flex-wrap">
+              <button type="button" data-cyl-play class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+                ${vState.cylPct >= 95 ? '🔄 捲回圓柱再慢速看一次！' : (isArea ? '✂️ 慢速展開看長方形面積！' : '✂️ 慢速展開圓柱側面！')}
+              </button>
+            </div>
+          </div>
+        `;
+
+        const svgEl = container.querySelector('[data-cyl-svg]');
+        const slider = container.querySelector('[data-cyl-slider]');
+        const playBtn = container.querySelector('[data-cyl-play]');
+
+        slider.addEventListener('input', () => {
+          playing = false;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+          vState.cylPct = Number(slider.value);
+          svgEl.innerHTML = renderCylinderFrame(vState.cylPct);
+          playBtn.textContent = vState.cylPct >= 95 ? '🔄 捲回圓柱再慢速看一次！' : (isArea ? '✂️ 慢速展開看長方形面積！' : '✂️ 慢速展開圓柱側面！');
+        });
+
+        playBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (playing) {
+            playing = false;
+            if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+            playBtn.textContent = '▶️ 繼續慢速展開';
+            return;
+          }
+          if (vState.cylPct >= 95) vState.cylPct = 0;
+          playing = true;
+          playBtn.textContent = '⏸ 暫停觀察';
+          const from = vState.cylPct;
+          const dur = Math.max(1200, ((100 - from) / 100) * 4800); // 完整播放 4.8 秒超慢速清楚觀察！
+          const t0 = performance.now();
+          const step = (now) => {
+            if (!container.isConnected || !playing) return;
+            const u = Math.min(1, (now - t0) / dur);
+            vState.cylPct = from + (100 - from) * u;
+            slider.value = String(Math.round(vState.cylPct));
+            svgEl.innerHTML = renderCylinderFrame(vState.cylPct);
+            if (u < 1) rafId = requestAnimationFrame(step);
+            else {
+              playing = false; rafId = null;
+              playBtn.textContent = '🔄 捲回圓柱再慢速看一次！';
+              MathKit.SoundFX.pop(3);
+            }
+          };
+          rafId = requestAnimationFrame(step);
+        });
+      };
+      draw();
+      return;
+    }
+
+    // ⑦ 圓錐側面慢速展開動畫（4.8 秒超慢速：圓錐 → 紅線標記底面圓周長 → 像打開摺扇一樣攤平成「扇形」，弧長＝底面圓周長！）
+    if (mode === 'cone_unfold') {
+      if (typeof vState.conePct !== 'number') vState.conePct = 0;
+      let rafId = null;
+      let playing = false;
+
+      const renderConeFrame = (pct) => {
+        const pTrace = Math.min(1, pct / 22);
+        const pBase = Math.max(0, Math.min(1, (pct - 22) / 18));
+        const pFan = Math.max(0, Math.min(1, (pct - 40) / 60));
+
+        const W = 320, H = 224;
+        const cx = 160;
+        const apexX = cx, apexY = 44;
+        const R = 36;           // 底面圓半徑
+        const S = 104;          // 圓錐母線（扇形半徑）
+        const sectorAng = (2 * Math.PI * R) / S; // 精準扇形圓心角 ≈ 2.175 rad (124.6°)
+        const baseY3d = apexY + Math.sqrt(S * S - R * R); // ≈ 141.6
+        const N = 24;
+
+        // 計算第 i 條母線端點：在 3D 圓錐位置與 2D 展開扇形位置之間平滑內插（保留頂點固定在 apex！）
+        const rimPt = (idx) => {
+          const frac = idx / N; // 0..1
+          const theta3d = (frac - 0.5) * Math.PI * 2; // -π .. π（正前方在 frac=0.5, theta=0）
+          const x3 = cx + Math.sin(theta3d) * R;
+          const z3 = Math.cos(theta3d) * R;
+          const y3 = baseY3d + z3 * 0.34;
+
+          const phi2d = (frac - 0.5) * sectorAng; // 展開成對稱朝下的扇形
+          const x2 = apexX + Math.sin(phi2d) * S;
+          const y2 = apexY + Math.cos(phi2d) * S;
+
+          const e = pFan < 0.5 ? 2 * pFan * pFan : 1 - Math.pow(-2 * pFan + 2, 2) / 2;
+          return [
+            x3 + (x2 - x3) * e,
+            y3 + (y2 - y3) * e,
+            z3 * (1 - e)
+          ];
+        };
+
+        const pts = [];
+        for (let i = 0; i <= N; i++) pts.push(rimPt(i));
+
+        const slices = [];
+        for (let i = 0; i < N; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const zAvg = (a[2] + b[2]) / 2;
+          const midF = (i + 0.5) / N - 0.5;
+          const shade = Math.round(238 - Math.abs(Math.sin(midF * Math.PI * 2)) * 34 * (1 - pFan));
+          slices.push({ a, b, z: zAvg, fill: `rgb(${Math.min(255, shade)}, ${Math.max(180, shade - 22)}, 253)` });
+        }
+        slices.sort((a, b) => a.z - b.z);
+
+        let svg = '';
+        // 背面扇片
+        slices.filter(s => s.z < -1.5).forEach(sl => {
+          svg += `<polygon points="${apexX},${apexY} ${sl.a[0].toFixed(1)},${sl.a[1].toFixed(1)} ${sl.b[0].toFixed(1)},${sl.b[1].toFixed(1)}" fill="${sl.fill}" stroke="#C4B5FD" stroke-width="0.6" opacity="0.7"/>`;
+        });
+
+        // 底面圓（先在圓錐底部，隨 pBase 往下翻平貼住扇形底弧中點！）
+        const baseRy = R * (0.34 + 0.66 * pBase);
+        const midRimY = pts[N / 2][1];
+        const circleCy = baseY3d + pBase * (midRimY + R - baseY3d + 2);
+        svg += `<ellipse cx="${cx}" cy="${Math.min(H - R - 4, circleCy).toFixed(1)}" rx="${R}" ry="${baseRy.toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2.2"/>`;
+
+        // 前面扇片
+        slices.filter(s => s.z >= -1.5).forEach(sl => {
+          svg += `<polygon points="${apexX},${apexY} ${sl.a[0].toFixed(1)},${sl.a[1].toFixed(1)} ${sl.b[0].toFixed(1)},${sl.b[1].toFixed(1)}" fill="${sl.fill}" stroke="#A78BFA" stroke-width="0.55"/>`;
+        });
+
+        // 兩條扇形半徑邊（剪開的母線）
+        svg += `<line x1="${apexX}" y1="${apexY}" x2="${pts[0][0].toFixed(1)}" y2="${pts[0][1].toFixed(1)}" stroke="#4E290D" stroke-width="2.4" stroke-linecap="round"/>`;
+        svg += `<line x1="${apexX}" y1="${apexY}" x2="${pts[N][0].toFixed(1)}" y2="${pts[N][1].toFixed(1)}" stroke="#4E290D" stroke-width="2.4" stroke-linecap="round"/>`;
+        svg += `<circle cx="${apexX}" cy="${apexY}" r="4.2" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.5"/>`;
+
+        // 亮紅色「底面圓周長 → 扇形弧長」追蹤弧線！
+        const traceSteps = Math.max(1, Math.round(N * pTrace));
+        let redArc = '';
+        for (let i = 0; i <= traceSteps; i++) {
+          redArc += (i === 0 ? 'M' : 'L') + `${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)} `;
+        }
+        svg += `<path d="${redArc}" fill="none" stroke="#DC2626" stroke-width="4.4" stroke-linecap="round"/>`;
+
+        const badgeText = pFan > 0.85
+          ? '✨ 展開完成！側面是「扇形」，紅線弧長 ＝ 底面圓周長！'
+          : pFan > 0.05
+            ? '✂️ 側面像摺扇一樣慢慢展開成「扇形」…注意紅線弧長！'
+            : pBase > 0.05
+              ? '👀 先把底部的圓形底面慢慢往下掀開…'
+              : '🔴 紅線繞底面一圈就是「底面圓周長」！';
+
+        svg += `
+          <rect x="10" y="6" width="${W - 20}" height="22" rx="11" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.3"/>
+          <text x="${W / 2}" y="21" text-anchor="middle" font-size="10.8" font-weight="900" fill="#5B21B6">${badgeText}</text>
+          <text x="${cx}" y="${(midRimY - 8).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#DC2626">${pFan > 0.7 ? '弧長 ＝ 底面圓周長' : '底面圓周長'}</text>
+        `;
+        return svg;
+      };
+
+      const draw = () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; playing = false; }
+        container.innerHTML = `
+          <div class="w-full space-y-2 text-center select-none">
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-2">
+              <svg data-cone-svg viewBox="0 0 320 224" class="w-full max-w-[340px] h-auto mx-auto rounded-xl bg-gradient-to-b from-[#FAF5FF] to-[#FFFDF7]">
+                ${renderConeFrame(vState.conePct)}
+              </svg>
+              <div class="flex items-center gap-2 max-w-[260px] mx-auto">
+                <span class="text-[11px] font-black text-[#8A5A32]">🍦 圓錐</span>
+                <input data-cone-slider type="range" min="0" max="100" value="${Math.round(vState.conePct)}" class="flex-1 accent-[#7C3AED] cursor-pointer" />
+                <span class="text-[11px] font-black text-[#8A5A32]">🪭 扇形</span>
+              </div>
+            </div>
+            <div class="flex justify-center gap-2 flex-wrap">
+              <button type="button" data-cone-play class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+                ${vState.conePct >= 95 ? '🔄 捲回圓錐再慢速看一次！' : '✂️ 慢速展開圓錐側面！'}
+              </button>
+            </div>
+          </div>
+        `;
+
+        const svgEl = container.querySelector('[data-cone-svg]');
+        const slider = container.querySelector('[data-cone-slider]');
+        const playBtn = container.querySelector('[data-cone-play]');
+
+        slider.addEventListener('input', () => {
+          playing = false;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+          vState.conePct = Number(slider.value);
+          svgEl.innerHTML = renderConeFrame(vState.conePct);
+          playBtn.textContent = vState.conePct >= 95 ? '🔄 捲回圓錐再慢速看一次！' : '✂️ 慢速展開圓錐側面！';
+        });
+
+        playBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (playing) {
+            playing = false;
+            if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+            playBtn.textContent = '▶️ 繼續慢速展開';
+            return;
+          }
+          if (vState.conePct >= 95) vState.conePct = 0;
+          playing = true;
+          playBtn.textContent = '⏸ 暫停觀察';
+          const from = vState.conePct;
+          const dur = Math.max(1200, ((100 - from) / 100) * 4800); // 4.8 秒超慢速清楚觀察！
+          const t0 = performance.now();
+          const step = (now) => {
+            if (!container.isConnected || !playing) return;
+            const u = Math.min(1, (now - t0) / dur);
+            vState.conePct = from + (100 - from) * u;
+            slider.value = String(Math.round(vState.conePct));
+            svgEl.innerHTML = renderConeFrame(vState.conePct);
+            if (u < 1) rafId = requestAnimationFrame(step);
+            else {
+              playing = false; rafId = null;
+              playBtn.textContent = '🔄 捲回圓錐再慢速看一次！';
+              MathKit.SoundFX.pop(3);
+            }
+          };
+          rafId = requestAnimationFrame(step);
+        });
+      };
+      draw();
+      return;
+    }
   }
 
   function renderExprBuilder(container, cfg, vState) {
@@ -9105,6 +10045,7 @@
       case 'solid_sort': return renderSolidSort(container, visualCfg, vState);
       case 'cube_lab': return renderCubeLab(container, visualCfg, vState);
       case 'block_count': return renderBlockCountLab(container, visualCfg, vState);
+      case 'prism_pyramid_lab': return renderPrismPyramidLab(container, visualCfg, vState);
       case 'expr_builder': return renderExprBuilder(container, visualCfg, vState);
       case 'circle_lab': return renderCircleLab(container, visualCfg, vState);
       case 'decimal_div_lab': return renderDecimalDivLab(container, visualCfg, vState);
