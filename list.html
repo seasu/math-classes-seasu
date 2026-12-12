@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/shared.css?v=1.19.0" />
-  <script defer src="./assets/site-version.js?v=1.24.0"></script>
+  <script defer src="./assets/site-version.js?v=1.25.0"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-5">
@@ -126,7 +126,7 @@
   <script src="./assets/shared-kit.js?v=1.20.0"></script>
   <script src="./assets/units-early.js?v=1.21.0"></script>
   <script src="./assets/units-low-arith.js?v=20261210a"></script>
-  <script src="./assets/units-ops.js?v=20261207u"></script>
+  <script src="./assets/units-ops.js?v=1.25.0u"></script>
   <script src="./assets/units-fractions.js?v=20261208s"></script>
   <script src="./assets/units-decimals.js?v=20261208t"></script>
   <script src="./assets/units-geometry.js?v=1.24.0"></script>
@@ -177,6 +177,7 @@
         'dec-high-2':    '小數除法與分裝餘數小數點陷阱',
         'geo-high-1':    '割補拼圖：三角形、平行四邊形與梯形',
         'geo-high-2':    '柱錐差異、命名、頂點邊面表格、圓柱圓錐慢速展開與側面積',
+        'speed-high-1':  '速率定義、三公式意義、基礎練習與同向／相向／追趕動畫',
         'circle-high-1': '圓周率 3.14、割補圓面積、扇形與環形步道應用'
       };
 
@@ -237,7 +238,7 @@
         'frac-low-1', 'frac-low-2', 'dec-low-1', 'low-gifted',
         'geo-mid-2', 'geo-mid-1', 'circle-mid-1', 'frac-mid-1', 'dec-mid-1', 'frac-mid-2',
         'dec-mid-2', 'ops-mid-1', 'middle-gifted',
-        'dec-high-1', 'geo-high-1', 'geo-high-2', 'frac-high-1', 'frac-high-mul', 'dec-high-1-1',
+        'dec-high-1', 'geo-high-1', 'geo-high-2', 'speed-high-1', 'frac-high-1', 'frac-high-mul', 'dec-high-1-1',
         'frac-high-2', 'dec-high-2', 'circle-high-1', 'high-gifted'
       ];
       const difficulty = new Map(difficultyOrder.map((id, rank) => [id, rank]));
@@ -283,6 +284,7 @@
         '正方長方體': 'bg-amber-100 text-amber-800 border-amber-300',
         '數小積木':   'bg-orange-100 text-orange-800 border-orange-300',
         '柱體與錐體': 'bg-violet-100 text-violet-800 border-violet-300',
+        '速率':       'bg-rose-100 text-rose-800 border-rose-300',
         '幾何百科':   'bg-indigo-100 text-indigo-800 border-indigo-300',
         '資優動腦':   'bg-amber-100 text-amber-900 border-amber-400'
       };

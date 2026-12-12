@@ -7629,6 +7629,462 @@
     }
   }
 
+  // =========================================================================
+  // 高年級｜速率大冒險互動動畫實驗室（比快慢、公式三角、基礎軌跡、同向／相向／追趕動畫）
+  // =========================================================================
+  function renderSpeedLab(container, cfg, vState) {
+    const mode = cfg.mode || 'compare_race';
+
+    // ① 認識速率：起跑比較「每 1 秒」移動的距離 (compare_race)
+    if (mode === 'compare_race') {
+      if (typeof vState.raceT !== 'number') vState.raceT = 0; // 0..3 秒
+      let rafId = null;
+      let playing = false;
+
+      const drawFrame = (t) => {
+        // 可可：2 秒跑 12m (6 m/s)；狐狸：3 秒跑 15m (5 m/s)
+        const dA = Math.min(12, t * 6);
+        const dB = Math.min(15, t * 5);
+        const toX = (m) => 38 + (m / 16) * 244;
+        const xA = toX(dA), xB = toX(dB);
+        const x1sA = toX(6), x1sB = toX(5);
+
+        return `
+          <rect x="0" y="0" width="310" height="172" rx="14" fill="#FFFDF7"/>
+          <rect x="10" y="7" width="290" height="22" rx="11" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+          <text x="155" y="21.5" text-anchor="middle" font-size="11" font-weight="900" fill="#7A3B08">⏱️ 目前時間：${t.toFixed(1)} 秒（觀察 t＝1 秒時誰跑得比較遠！）</text>
+
+          <!-- 跑道 A：可可 -->
+          <text x="14" y="54" font-size="11" font-weight="900" fill="#B45309">可可</text>
+          <line x1="38" y1="62" x2="286" y2="62" stroke="#E5D3B3" stroke-width="6" stroke-linecap="round"/>
+          <line x1="38" y1="62" x2="${xA.toFixed(1)}" y2="62" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+          ${t >= 1 ? `<line x1="${x1sA.toFixed(1)}" y1="45" x2="${x1sA.toFixed(1)}" y2="75" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="3 2"/><text x="${x1sA.toFixed(1)}" y="43" text-anchor="middle" font-size="9.5" font-weight="900" fill="#DC2626">1秒：6m</text>` : ''}
+          <text x="${xA.toFixed(1)}" y="66" text-anchor="middle" font-size="19">🐱</text>
+          <text x="292" y="52" text-anchor="end" font-size="10" font-weight="900" fill="#92400E">${dA.toFixed(1)}m / 2秒12m</text>
+
+          <!-- 跑道 B：狐狸 -->
+          <text x="14" y="114" font-size="11" font-weight="900" fill="#0369A1">狐狸</text>
+          <line x1="38" y1="122" x2="286" y2="122" stroke="#E5D3B3" stroke-width="6" stroke-linecap="round"/>
+          <line x1="38" y1="122" x2="${xB.toFixed(1)}" y2="122" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+          ${t >= 1 ? `<line x1="${x1sB.toFixed(1)}" y1="105" x2="${x1sB.toFixed(1)}" y2="135" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="3 2"/><text x="${x1sB.toFixed(1)}" y="103" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0369A1">1秒：5m</text>` : ''}
+          <text x="${xB.toFixed(1)}" y="126" text-anchor="middle" font-size="19">🦊</text>
+          <text x="292" y="112" text-anchor="end" font-size="10" font-weight="900" fill="#075985">${dB.toFixed(1)}m / 3秒15m</text>
+
+          <!-- 尺規刻度 -->
+          ${[0, 5, 10, 15].map(m => {
+            const x = toX(m);
+            return `<line x1="${x.toFixed(1)}" y1="146" x2="${x.toFixed(1)}" y2="153" stroke="#94A3B8" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="165" text-anchor="middle" font-size="10" font-weight="800" fill="#64748B">${m}m</text>`;
+          }).join('')}
+        `;
+      };
+
+      container.innerHTML = `
+        <div class="w-full space-y-2 text-center select-none">
+          <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2 space-y-1.5">
+            <svg data-sp-svg viewBox="0 0 310 172" class="w-full max-w-[340px] h-auto mx-auto rounded-xl border border-[#F3E5C8]">
+              ${drawFrame(vState.raceT)}
+            </svg>
+            <div class="flex items-center gap-2 max-w-[260px] mx-auto">
+              <span class="text-[11px] font-black text-[#8A5A32]">0 秒</span>
+              <input data-sp-slider type="range" min="0" max="30" value="${Math.round(vState.raceT * 10)}" class="flex-1 accent-[#D97706] cursor-pointer" />
+              <span class="text-[11px] font-black text-[#8A5A32]">3 秒</span>
+            </div>
+          </div>
+          <button type="button" data-sp-play class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            🏁 慢速起跑比較每秒距離！
+          </button>
+        </div>
+      `;
+
+      const svgEl = container.querySelector('[data-sp-svg]');
+      const slider = container.querySelector('[data-sp-slider]');
+      const playBtn = container.querySelector('[data-sp-play]');
+
+      slider.addEventListener('input', () => {
+        playing = false; if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        vState.raceT = Number(slider.value) / 10;
+        svgEl.innerHTML = drawFrame(vState.raceT);
+        playBtn.textContent = vState.raceT >= 2.95 ? '🔄 再跑一次比較！' : '🏁 慢速起跑比較每秒距離！';
+      });
+      playBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (playing) { playing = false; if (rafId) cancelAnimationFrame(rafId); playBtn.textContent = '▶️ 繼續跑'; return; }
+        if (vState.raceT >= 2.95) vState.raceT = 0;
+        playing = true;
+        playBtn.textContent = '⏸ 暫停觀察';
+        const from = vState.raceT, t0 = performance.now(), dur = Math.max(900, ((3 - from) / 3) * 3800);
+        const step = (now) => {
+          if (!container.isConnected || !playing) return;
+          const u = Math.min(1, (now - t0) / dur);
+          vState.raceT = from + (3 - from) * u;
+          slider.value = String(Math.round(vState.raceT * 10));
+          svgEl.innerHTML = drawFrame(vState.raceT);
+          if (u < 1) rafId = requestAnimationFrame(step);
+          else { playing = false; rafId = null; playBtn.textContent = '🔄 再跑一次比較！'; MathKit.SoundFX.pop(3); }
+        };
+        rafId = requestAnimationFrame(step);
+      });
+      return;
+    }
+
+    // ② 速率・距離・時間三個公式反推與意義互動三角 (formula_tri)
+    if (mode === 'formula_tri') {
+      if (!vState.ftTab) vState.ftTab = 'speed';
+      const tabs = {
+        speed: {
+          title: '求速率', formula: '速率 ＝ 距離 ÷ 時間', example: '120 公尺 ÷ 4 秒 ＝ 30 公尺/秒',
+          meaning: '把總距離「平分」給每 1 個單位時間，就能算出每單位時間移動多遠！',
+          color: 'amber'
+        },
+        dist: {
+          title: '求距離', formula: '距離 ＝ 速率 × 時間', example: '30 公尺/秒 × 4 秒 ＝ 120 公尺',
+          meaning: '每 1 個單位時間前進 1 個速率，連續走幾個單位時間，就全部「乘起來」！',
+          color: 'sky'
+        },
+        time: {
+          title: '求時間', formula: '時間 ＝ 距離 ÷ 速率', example: '120 公尺 ÷ 30 公尺/秒 ＝ 4 秒',
+          meaning: '每花 1 個單位時間就走 1 個速率，看總距離裡「包含幾個速率」，就是需要的時間！',
+          color: 'emerald'
+        }
+      };
+
+      const draw = () => {
+        const cur = tabs[vState.ftTab] || tabs.speed;
+        const hi = vState.ftTab;
+        container.innerHTML = `
+          <div class="w-full space-y-2.5 text-center select-none">
+            <div class="flex justify-center gap-1.5 flex-wrap">
+              ${Object.entries(tabs).map(([k, v]) => `
+                <button type="button" data-ft-tab="${k}" class="${hi === k ? 'btn-amber-3d' : 'btn-cream'} px-3.5 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">${v.title}</button>
+              `).join('')}
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <!-- 距離在頂、速率與時間在底的魔法三角 -->
+              <svg viewBox="0 0 156 126" class="w-36 h-28 shrink-0">
+                <polygon points="78,10 144,114 12,114" fill="#FFFBEB" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
+                <line x1="40" y1="68" x2="116" y2="68" stroke="#7A3B08" stroke-width="2.6"/>
+                <line x1="78" y1="68" x2="78" y2="114" stroke="#7A3B08" stroke-width="2.6"/>
+                <circle cx="78" cy="46" r="20" fill="${hi === 'dist' ? '#38BDF8' : '#FEF3C7'}" stroke="#7A3B08" stroke-width="2"/>
+                <text x="78" y="51" text-anchor="middle" font-size="13" font-weight="900" fill="${hi === 'dist' ? '#FFFFFF' : '#7A3B08'}">距離</text>
+                <circle cx="48" cy="94" r="18" fill="${hi === 'speed' ? '#F59E0B' : '#FEF3C7'}" stroke="#7A3B08" stroke-width="2"/>
+                <text x="48" y="99" text-anchor="middle" font-size="12" font-weight="900" fill="${hi === 'speed' ? '#FFFFFF' : '#7A3B08'}">速率</text>
+                <circle cx="108" cy="94" r="18" fill="${hi === 'time' ? '#10B981' : '#FEF3C7'}" stroke="#7A3B08" stroke-width="2"/>
+                <text x="108" y="99" text-anchor="middle" font-size="12" font-weight="900" fill="${hi === 'time' ? '#FFFFFF' : '#7A3B08'}">時間</text>
+                <text x="78" y="98" text-anchor="middle" font-size="12" font-weight="900" fill="#B45309">×</text>
+              </svg>
+              <div class="text-left space-y-1.5 flex-1">
+                <div class="inline-block px-3 py-1 rounded-xl bg-amber-100 border border-amber-300 text-sm sm:text-base font-black text-[#7A3B08]">${cur.formula}</div>
+                <div class="text-xs sm:text-sm font-bold text-[#4A2002] leading-snug">💡 <b>意義：</b>${cur.meaning}</div>
+                <div class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">例：${cur.example}</div>
+              </div>
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('[data-ft-tab]').forEach(b => b.addEventListener('click', () => {
+          MathKit.SoundFX.pop(2);
+          vState.ftTab = b.dataset.ftTab;
+          draw();
+        }));
+      };
+      draw();
+      return;
+    }
+
+    // ③ 基礎題慢速軌跡動畫：求速率／求距離／求時間 (basic_track)
+    if (mode === 'basic_track') {
+      const find = cfg.find || 'speed'; // 'speed' | 'dist' | 'time'
+      const dist = cfg.dist || 600;
+      const time = cfg.time || 4;
+      const speed = cfg.speed || (dist / time);
+      const dU = cfg.distUnit || '公尺';
+      const tU = cfg.timeUnit || '分鐘';
+      const sU = cfg.speedUnit || '公尺/分';
+      const emoji = cfg.emoji || '🏃';
+      if (typeof vState.btPct !== 'number') vState.btPct = 0;
+      let rafId = null;
+      let playing = false;
+
+      const drawTrack = (pct) => {
+        const u = pct / 100;
+        const curT = time * u;
+        const curD = dist * u;
+        const x0 = 28, x1 = 282;
+        const xCur = x0 + (x1 - x0) * u;
+        const segW = (x1 - x0) / time;
+
+        // 繪製每一單位時間的分段弧線，直觀呈現「平分」或「連加幾次」
+        let segs = '';
+        for (let i = 0; i < time; i++) {
+          const sx = x0 + i * segW;
+          const ex = sx + segW;
+          const reached = curT >= i + 0.99;
+          const lbl = find === 'speed' ? (vState.solved ? `${speed}` : '？') : `${speed}`;
+          segs += `
+            <path d="M ${sx.toFixed(1)},92 Q ${((sx + ex) / 2).toFixed(1)},68 ${ex.toFixed(1)},92" fill="none" stroke="${reached ? '#F59E0B' : '#CBD5E1'}" stroke-width="${reached ? 2.4 : 1.5}" stroke-dasharray="${reached ? 'none' : '3 2'}"/>
+            <text x="${((sx + ex) / 2).toFixed(1)}" y="74" text-anchor="middle" font-size="9.5" font-weight="900" fill="${reached ? '#B45309' : '#94A3B8'}">${lbl}</text>
+            <line x1="${ex.toFixed(1)}" y1="90" x2="${ex.toFixed(1)}" y2="104" stroke="#94A3B8" stroke-width="1.5"/>
+            <text x="${ex.toFixed(1)}" y="116" text-anchor="middle" font-size="9" font-weight="800" fill="#64748B">${find === 'time' && !vState.solved ? (i === 0 ? '1' + tU : '') : (i + 1) + tU}</text>
+          `;
+        }
+
+        const headerInfo =
+          find === 'speed'
+            ? `總距離 ${dist} ${dU} ・ 總時間 ${time} ${tU} ・ 速率 ＝ ${vState.solved ? speed + ' ' + sU : '？ ' + sU}`
+            : find === 'dist'
+              ? `速率 ${speed} ${sU} ・ 時間 ${time} ${tU} ・ 總距離 ＝ ${vState.solved ? dist + ' ' + dU : '？ ' + dU}`
+              : `總距離 ${dist} ${dU} ・ 速率 ${speed} ${sU} ・ 時間 ＝ ${vState.solved ? time + ' ' + tU : '？ ' + tU}`;
+
+        return `
+          <rect x="0" y="0" width="310" height="148" rx="14" fill="#FFFDF7"/>
+          <rect x="10" y="8" width="290" height="24" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+          <text x="155" y="23.5" text-anchor="middle" font-size="10.8" font-weight="900" fill="#7A3B08">${headerInfo}</text>
+
+          ${segs}
+          <line x1="${x0}" y1="96" x2="${x1}" y2="96" stroke="#E5D3B3" stroke-width="7" stroke-linecap="round"/>
+          <line x1="${x0}" y1="96" x2="${xCur.toFixed(1)}" y2="96" stroke="#10B981" stroke-width="7" stroke-linecap="round"/>
+          <text x="${x0}" y="116" text-anchor="middle" font-size="9" font-weight="800" fill="#64748B">起點</text>
+          <text x="${xCur.toFixed(1)}" y="99" text-anchor="middle" font-size="22">${emoji}</text>
+          <text x="155" y="138" text-anchor="middle" font-size="10.8" font-weight="900" fill="#047857">
+            ${find === 'dist' && !vState.solved
+              ? `⏱️ 已前進 ${curT.toFixed(1)} ${tU}（每 1 ${tU} 走 ${speed} ${dU}）`
+              : find === 'time' && !vState.solved
+                ? `📏 已前進 ${Math.round(curD)} / ${dist} ${dU}（每段 ${speed} ${dU}）`
+                : `⏱️ ${curT.toFixed(1)} ${tU} ・ 📏 已走 ${Math.round(curD)} / ${dist} ${dU}`}
+          </text>
+        `;
+      };
+
+      container.innerHTML = `
+        <div class="w-full space-y-2 text-center select-none">
+          <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2 space-y-1.5">
+            <svg data-bt-svg viewBox="0 0 310 148" class="w-full max-w-[340px] h-auto mx-auto rounded-xl border border-[#F3E5C8]">
+              ${drawTrack(vState.btPct)}
+            </svg>
+            <div class="flex items-center gap-2 max-w-[260px] mx-auto">
+              <span class="text-[11px] font-black text-[#8A5A32]">起點</span>
+              <input data-bt-slider type="range" min="0" max="100" value="${Math.round(vState.btPct)}" class="flex-1 accent-[#10B981] cursor-pointer" />
+              <span class="text-[11px] font-black text-[#8A5A32]">終點</span>
+            </div>
+          </div>
+          <button type="button" data-bt-play class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ▶️ 慢速出發觀察軌跡！
+          </button>
+        </div>
+      `;
+
+      const svgEl = container.querySelector('[data-bt-svg]');
+      const slider = container.querySelector('[data-bt-slider]');
+      const playBtn = container.querySelector('[data-bt-play]');
+
+      slider.addEventListener('input', () => {
+        playing = false; if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        vState.btPct = Number(slider.value);
+        svgEl.innerHTML = drawTrack(vState.btPct);
+        playBtn.textContent = vState.btPct >= 98 ? '🔄 再走一次！' : '▶️ 慢速出發觀察軌跡！';
+      });
+      playBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (playing) { playing = false; if (rafId) cancelAnimationFrame(rafId); playBtn.textContent = '▶️ 繼續走'; return; }
+        if (vState.btPct >= 98) vState.btPct = 0;
+        playing = true; playBtn.textContent = '⏸ 暫停觀察';
+        const from = vState.btPct, t0 = performance.now(), dur = Math.max(900, ((100 - from) / 100) * 3800);
+        const step = (now) => {
+          if (!container.isConnected || !playing) return;
+          const u = Math.min(1, (now - t0) / dur);
+          vState.btPct = from + (100 - from) * u;
+          slider.value = String(Math.round(vState.btPct));
+          svgEl.innerHTML = drawTrack(vState.btPct);
+          if (u < 1) rafId = requestAnimationFrame(step);
+          else { playing = false; rafId = null; playBtn.textContent = '🔄 再走一次！'; MathKit.SoundFX.pop(3); }
+        };
+        rafId = requestAnimationFrame(step);
+      });
+      return;
+    }
+
+    // ④ 進階三種經典情境慢速動畫：同向 (same_dir)／相向 (opposite_dir)／追趕 (chase)
+    if (mode === 'same_dir' || mode === 'opposite_dir' || mode === 'chase') {
+      if (typeof vState.scPct !== 'number') vState.scPct = 0;
+      let rafId = null;
+      let playing = false;
+
+      const drawScenario = (pct) => {
+        const u = pct / 100;
+        const x0 = 26, x1 = 284, span = x1 - x0;
+
+        if (mode === 'same_dir') {
+          const { v1 = 80, v2 = 50, time = 5, name1 = '🐱 可可', name2 = '🦊 狐狸' } = cfg;
+          const maxD = v1 * time;
+          const curT = time * u;
+          const d1 = v1 * curT, d2 = v2 * curT;
+          const px1 = x0 + (d1 / maxD) * span;
+          const px2 = x0 + (d2 / maxD) * span;
+          const gap = Math.round(d1 - d2);
+          const showGapVal = curT <= 2.05 || vState.solved;
+
+          return `
+            <rect x="0" y="0" width="310" height="170" rx="14" fill="#FFFDF7"/>
+            <rect x="10" y="7" width="290" height="22" rx="11" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+            <text x="155" y="21.5" text-anchor="middle" font-size="10.8" font-weight="900" fill="#7A3B08">➡️ 同向而行：每 1 分鐘拉開 ${v1} − ${v2} ＝ ${v1 - v2} 公尺！</text>
+
+            <!-- 軌道 1：快者 -->
+            <line x1="${x0}" y1="62" x2="${x1}" y2="62" stroke="#E5D3B3" stroke-width="5" stroke-linecap="round"/>
+            <line x1="${x0}" y1="62" x2="${px1.toFixed(1)}" y2="62" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+            <text x="${px1.toFixed(1)}" y="65" text-anchor="middle" font-size="19">🐱</text>
+            <text x="${x0}" y="48" font-size="10" font-weight="900" fill="#B45309">${name1}（${v1} 公尺/分）</text>
+
+            <!-- 軌道 2：慢者 -->
+            <line x1="${x0}" y1="118" x2="${x1}" y2="118" stroke="#E5D3B3" stroke-width="5" stroke-linecap="round"/>
+            <line x1="${x0}" y1="118" x2="${px2.toFixed(1)}" y2="118" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+            <text x="${px2.toFixed(1)}" y="121" text-anchor="middle" font-size="19">🦊</text>
+            <text x="${x0}" y="104" font-size="10" font-weight="900" fill="#0369A1">${name2}（${v2} 公尺/分）</text>
+
+            <!-- 兩人拉開的距離雙箭頭 -->
+            ${px1 - px2 > 4 ? `
+              <line x1="${px2.toFixed(1)}" y1="88" x2="${px1.toFixed(1)}" y2="88" stroke="#DC2626" stroke-width="2.8"/>
+              <line x1="${px2.toFixed(1)}" y1="74" x2="${px2.toFixed(1)}" y2="108" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <line x1="${px1.toFixed(1)}" y1="70" x2="${px1.toFixed(1)}" y2="96" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <text x="${((px1 + px2) / 2).toFixed(1)}" y="83" text-anchor="middle" font-size="10.5" font-weight="900" fill="#DC2626">相距 ${showGapVal ? gap + 'm' : '？m'}</text>
+            ` : ''}
+
+            <text x="155" y="154" text-anchor="middle" font-size="11" font-weight="900" fill="#6E4014">
+              ⏱️ 經過 ${curT.toFixed(1)} / ${time} 分鐘（同向相距 ＝ 速率差 × 時間）
+            </text>
+          `;
+        }
+
+        if (mode === 'opposite_dir') {
+          const { v1 = 60, v2 = 40, totalDist = 500, time = 5 } = cfg;
+          const curT = time * u;
+          const d1 = v1 * curT;
+          const d2 = v2 * curT;
+          const px1 = x0 + (d1 / totalDist) * span;
+          const px2 = x1 - (d2 / totalDist) * span;
+          const remain = Math.max(0, Math.round(totalDist - d1 - d2));
+          const met = u >= 0.99;
+          const timeLbl = (curT <= 2.05 || vState.solved) ? `${curT.toFixed(1)} 分鐘` : '第 ？ 分鐘';
+
+          return `
+            <rect x="0" y="0" width="310" height="170" rx="14" fill="#FFFDF7"/>
+            <rect x="10" y="7" width="290" height="22" rx="11" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+            <text x="155" y="21.5" text-anchor="middle" font-size="10.8" font-weight="900" fill="#065F46">➡️ ⬅️ 相向而行：每 1 分鐘靠近 ${v1} ＋ ${v2} ＝ ${v1 + v2} 公尺！</text>
+
+            <text x="${x0}" y="52" font-size="10" font-weight="900" fill="#B45309">🐰 ${v1} 公尺/分 →</text>
+            <text x="${x1}" y="52" text-anchor="end" font-size="10" font-weight="900" fill="#0369A1">← 🐕 ${v2} 公尺/分</text>
+
+            <!-- 共同道路 -->
+            <line x1="${x0}" y1="92" x2="${x1}" y2="92" stroke="#E5D3B3" stroke-width="8" stroke-linecap="round"/>
+            <line x1="${x0}" y1="92" x2="${px1.toFixed(1)}" y2="92" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"/>
+            <line x1="${x1}" y1="92" x2="${px2.toFixed(1)}" y2="92" stroke="#38BDF8" stroke-width="8" stroke-linecap="round"/>
+
+            <text x="${px1.toFixed(1)}" y="96" text-anchor="middle" font-size="21">🐰</text>
+            <text x="${px2.toFixed(1)}" y="96" text-anchor="middle" font-size="21">🐕</text>
+
+            ${met
+              ? `<text x="${px1.toFixed(1)}" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#059669">🤝 相遇啦！</text>`
+              : `<line x1="${(px1 + 10).toFixed(1)}" y1="72" x2="${(px2 - 10).toFixed(1)}" y2="72" stroke="#DC2626" stroke-width="2" stroke-dasharray="3 2"/>
+                 <text x="${((px1 + px2) / 2).toFixed(1)}" y="67" text-anchor="middle" font-size="10" font-weight="900" fill="#DC2626">還差 ${remain}m</text>`}
+
+            <!-- 總距離底線 -->
+            <line x1="${x0}" y1="126" x2="${x1}" y2="126" stroke="#7A3B08" stroke-width="1.8"/>
+            <text x="155" y="140" text-anchor="middle" font-size="10.5" font-weight="900" fill="#7A3B08">兩地總距離 ＝ ${totalDist} 公尺</text>
+            <text x="155" y="158" text-anchor="middle" font-size="10.8" font-weight="900" fill="#047857">⏱️ ${timeLbl}（相遇時間 ＝ 總距離 ÷ 速率和）</text>
+          `;
+        }
+
+        // chase：追趕問題
+        const { vFast = 70, vSlow = 30, headStart = 120, time = 3 } = cfg;
+        const catchDist = vFast * time; // 210m
+        const curT = time * u;
+        const dFast = vFast * curT;
+        const dSlow = headStart + vSlow * curT;
+        const pxFast = x0 + (dFast / catchDist) * span;
+        const pxSlow = x0 + (dSlow / catchDist) * span;
+        const remain = Math.max(0, Math.round(dSlow - dFast));
+        const caught = u >= 0.99;
+        const timeLbl = (curT <= 1.55 || vState.solved) ? `${curT.toFixed(1)} 分鐘` : '第 ？ 分鐘';
+
+        return `
+          <rect x="0" y="0" width="310" height="170" rx="14" fill="#FFFDF7"/>
+          <rect x="10" y="7" width="290" height="22" rx="11" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.2"/>
+          <text x="155" y="21.5" text-anchor="middle" font-size="10.8" font-weight="900" fill="#991B1B">🏃 追趕問題：每 1 分鐘多追近 ${vFast} − ${vSlow} ＝ ${vFast - vSlow} 公尺！</text>
+
+          <text x="${x0}" y="48" font-size="10" font-weight="900" fill="#B45309">🐰 ${vFast} 公尺/分（後面追）</text>
+          <text x="${x1}" y="48" text-anchor="end" font-size="10" font-weight="900" fill="#059669">🐢 ${vSlow} 公尺/分（先領先 ${headStart}m）</text>
+
+          <!-- 軌道 -->
+          <line x1="${x0}" y1="96" x2="${x1}" y2="96" stroke="#E5D3B3" stroke-width="8" stroke-linecap="round"/>
+          <line x1="${x0}" y1="96" x2="${pxFast.toFixed(1)}" y2="96" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"/>
+          <line x1="${(x0 + (headStart / catchDist) * span).toFixed(1)}" y1="86" x2="${(x0 + (headStart / catchDist) * span).toFixed(1)}" y2="108" stroke="#059669" stroke-width="1.8" stroke-dasharray="3 2"/>
+
+          <text x="${pxFast.toFixed(1)}" y="100" text-anchor="middle" font-size="21">🐰</text>
+          <text x="${pxSlow.toFixed(1)}" y="100" text-anchor="middle" font-size="21">🐢</text>
+
+          ${caught
+            ? `<text x="${pxSlow.toFixed(1)}" y="70" text-anchor="middle" font-size="12" font-weight="900" fill="#DC2626">🎉 追上啦！</text>`
+            : `<line x1="${(pxFast + 10).toFixed(1)}" y1="73" x2="${(pxSlow - 10).toFixed(1)}" y2="73" stroke="#DC2626" stroke-width="2.4"/>
+               <text x="${((pxFast + pxSlow) / 2).toFixed(1)}" y="68" text-anchor="middle" font-size="10.5" font-weight="900" fill="#DC2626">差距 ${remain}m</text>`}
+
+          <text x="155" y="134" text-anchor="middle" font-size="10.5" font-weight="900" fill="#7A3B08">起初領先距離 ＝ ${headStart} 公尺</text>
+          <text x="155" y="156" text-anchor="middle" font-size="10.8" font-weight="900" fill="#B91C1C">⏱️ ${timeLbl}（追趕時間 ＝ 原本距離差 ÷ 速率差）</text>
+        `;
+      };
+
+      const btnTextMap = {
+        same_dir: '▶️ 慢速出發看「同向拉開距離」！',
+        opposite_dir: '▶️ 慢速出發看「相向相遇」！',
+        chase: '▶️ 慢速出發看「後面追上前面」！'
+      };
+
+      container.innerHTML = `
+        <div class="w-full space-y-2 text-center select-none">
+          <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2 space-y-1.5">
+            <svg data-sc-svg viewBox="0 0 310 170" class="w-full max-w-[340px] h-auto mx-auto rounded-xl border border-[#F3E5C8]">
+              ${drawScenario(vState.scPct)}
+            </svg>
+            <div class="flex items-center gap-2 max-w-[260px] mx-auto">
+              <span class="text-[11px] font-black text-[#8A5A32]">出發</span>
+              <input data-sc-slider type="range" min="0" max="100" value="${Math.round(vState.scPct)}" class="flex-1 accent-[#D97706] cursor-pointer" />
+              <span class="text-[11px] font-black text-[#8A5A32]">結果</span>
+            </div>
+          </div>
+          <button type="button" data-sc-play class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ${btnTextMap[mode]}
+          </button>
+        </div>
+      `;
+
+      const svgEl = container.querySelector('[data-sc-svg]');
+      const slider = container.querySelector('[data-sc-slider]');
+      const playBtn = container.querySelector('[data-sc-play]');
+
+      slider.addEventListener('input', () => {
+        playing = false; if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        vState.scPct = Number(slider.value);
+        svgEl.innerHTML = drawScenario(vState.scPct);
+        playBtn.textContent = vState.scPct >= 98 ? '🔄 再慢速看一次！' : btnTextMap[mode];
+      });
+      playBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (playing) { playing = false; if (rafId) cancelAnimationFrame(rafId); playBtn.textContent = '▶️ 繼續播放'; return; }
+        if (vState.scPct >= 98) vState.scPct = 0;
+        playing = true; playBtn.textContent = '⏸ 暫停觀察';
+        const from = vState.scPct, t0 = performance.now(), dur = Math.max(1000, ((100 - from) / 100) * 4200);
+        const step = (now) => {
+          if (!container.isConnected || !playing) return;
+          const u = Math.min(1, (now - t0) / dur);
+          vState.scPct = from + (100 - from) * u;
+          slider.value = String(Math.round(vState.scPct));
+          svgEl.innerHTML = drawScenario(vState.scPct);
+          if (u < 1) rafId = requestAnimationFrame(step);
+          else { playing = false; rafId = null; playBtn.textContent = '🔄 再慢速看一次！'; MathKit.SoundFX.pop(3); }
+        };
+        rafId = requestAnimationFrame(step);
+      });
+      return;
+    }
+  }
+
   function renderExprBuilder(container, cfg, vState) {
     if (!Array.isArray(vState.exprTokens)) vState.exprTokens = [];
     const tokens = vState.exprTokens;
@@ -10046,6 +10502,7 @@
       case 'cube_lab': return renderCubeLab(container, visualCfg, vState);
       case 'block_count': return renderBlockCountLab(container, visualCfg, vState);
       case 'prism_pyramid_lab': return renderPrismPyramidLab(container, visualCfg, vState);
+      case 'speed_lab': return renderSpeedLab(container, visualCfg, vState);
       case 'expr_builder': return renderExprBuilder(container, visualCfg, vState);
       case 'circle_lab': return renderCircleLab(container, visualCfg, vState);
       case 'decimal_div_lab': return renderDecimalDivLab(container, visualCfg, vState);
