@@ -3660,49 +3660,218 @@
     }
 
     if (topic === 'tri_sum') {
-      if (vState.merged === undefined) vState.merged = false;
-      const draw = () => {
-        const m = vState.merged;
-        container.innerHTML = `
-          <div class="w-full space-y-2 text-center">
-            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3">
-              ${!m ? `
-                <svg viewBox="0 0 260 128" class="w-64 h-32 mx-auto">
-                  <polygon points="120,18 228,112 36,112" fill="#FEF3C7" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
-                  <path d="M120,18 L104,35 A24,24 0 0,0 137,33 Z" fill="#FB7185" opacity="0.85"/>
-                  <path d="M36,112 L62,112 A26,26 0 0,0 53,93 Z" fill="#38BDF8" opacity="0.85"/>
-                  <path d="M228,112 L209,95 A26,26 0 0,0 202,112 Z" fill="#4ADE80" opacity="0.85"/>
-                  <text x="120" y="49" text-anchor="middle" fill="#BE123C" font-size="12" font-weight="900">∠1</text>
-                  <text x="66" y="106" text-anchor="middle" fill="#0369A1" font-size="12" font-weight="900">∠2</text>
-                  <text x="194" y="106" text-anchor="middle" fill="#15803D" font-size="12" font-weight="900">∠3</text>
-                </svg>
-                <div class="text-xs sm:text-sm font-bold text-[#6E4014]">把三個內角剪下來拼在一起，看看會排成幾度？</div>
-              ` : `
-                <svg viewBox="0 0 260 128" class="w-64 h-32 mx-auto">
-                  <line x1="20" y1="96" x2="240" y2="96" stroke="#4E290D" stroke-width="3.5" stroke-linecap="round"/>
-                  <path d="M130,96 L70,96 A60,60 0 0,1 102,43 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
-                  <path d="M130,96 L102,43 A60,60 0 0,1 170,51 Z" fill="#FB7185" stroke="#BE123C" stroke-width="2"/>
-                  <path d="M130,96 L170,51 A60,60 0 0,1 190,96 Z" fill="#4ADE80" stroke="#15803D" stroke-width="2"/>
-                  <text x="98" y="84" text-anchor="middle" fill="#0C4A6E" font-size="12" font-weight="900">∠2</text>
-                  <text x="134" y="68" text-anchor="middle" fill="#881337" font-size="12" font-weight="900">∠1</text>
-                  <text x="166" y="84" text-anchor="middle" fill="#14532D" font-size="12" font-weight="900">∠3</text>
-                  <text x="130" y="24" text-anchor="middle" fill="#B45309" font-size="14" font-weight="900">∠1 ＋ ∠2 ＋ ∠3 ＝ 180°（平角一直線）</text>
-                </svg>
-                <div class="text-xs sm:text-sm font-black text-emerald-700">因為內角和固定 180°，所以一個三角形最多只有 1 個直角或 1 個鈍角！</div>
-              `}
+      // 精確幾何座標：確保三個剪下的扇形旋轉滑動後嚴絲合縫拼出 180° 半圓
+      const A = { x: 130, y: 24 }, B = { x: 38, y: 128 }, C = { x: 242, y: 128 }, O = { x: 140, y: 128 };
+      const R = 42;
+      const angBA = Math.atan2(A.y - B.y, A.x - B.x);
+      const angBC = 0;
+      const angCB = Math.PI;
+      const angCA = Math.atan2(A.y - C.y, A.x - C.x);
+      const angAC = Math.atan2(C.y - A.y, C.x - A.x);
+      const angAB = Math.atan2(B.y - A.y, B.x - A.x);
+
+      const sectorPath = (a1, a2, r) => {
+        const x1 = Math.cos(a1) * r, y1 = Math.sin(a1) * r;
+        const x2 = Math.cos(a2) * r, y2 = Math.sin(a2) * r;
+        return `M0,0 L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 0,1 ${x2.toFixed(2)},${y2.toFixed(2)} Z`;
+      };
+      const midPt = (a1, a2, r) => {
+        let d = a2 - a1;
+        while (d < 0) d += Math.PI * 2;
+        const am = a1 + d / 2;
+        return { x: Math.cos(am) * r, y: Math.sin(am) * r };
+      };
+      const m1 = midPt(angAC, angAB, 24);
+      const m2 = midPt(angBA, angBC, 25);
+      const m3 = midPt(angCB, angCA, 25);
+
+      if (typeof vState.triProg !== 'number') vState.triProg = 0;
+      let rafId = null;
+      let playing = false;
+
+      container.innerHTML = `
+        <div class="w-full space-y-2 text-center">
+          <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 space-y-2">
+            <svg data-trisum-svg viewBox="0 0 280 156" class="w-full max-w-[300px] h-auto mx-auto select-none">
+              <!-- 底邊延伸平角參考線 -->
+              <line data-ts-flatline x1="20" y1="128" x2="260" y2="128" stroke="#4E290D" stroke-width="3.5" stroke-linecap="round" opacity="0"/>
+              <!-- 原三角形外框與底色 -->
+              <polygon data-ts-body points="${A.x},${A.y} ${C.x},${C.y} ${B.x},${B.y}" fill="#FEF3C7" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+              <!-- 虛線殘影輪廓 -->
+              <polygon data-ts-ghost points="${A.x},${A.y} ${C.x},${C.y} ${B.x},${B.y}" fill="none" stroke="#D6B98C" stroke-width="1.8" stroke-dasharray="5 4" opacity="0"/>
+
+              <!-- ∠2（藍） -->
+              <g data-ts-w2 transform="translate(${B.x},${B.y})">
+                <path d="${sectorPath(angBA, angBC, R)}" fill="#38BDF8" fill-opacity="0.88" stroke="#0369A1" stroke-width="2" stroke-linejoin="round"/>
+                <text x="${m2.x.toFixed(1)}" y="${(m2.y + 4).toFixed(1)}" text-anchor="middle" fill="#0C4A6E" font-size="11.5" font-weight="900">∠2</text>
+              </g>
+              <!-- ∠3（綠） -->
+              <g data-ts-w3 transform="translate(${C.x},${C.y})">
+                <path d="${sectorPath(angCB, angCA, R)}" fill="#4ADE80" fill-opacity="0.88" stroke="#15803D" stroke-width="2" stroke-linejoin="round"/>
+                <text x="${m3.x.toFixed(1)}" y="${(m3.y + 4).toFixed(1)}" text-anchor="middle" fill="#14532D" font-size="11.5" font-weight="900">∠3</text>
+              </g>
+              <!-- ∠1（粉紅，旋轉 180° 後完美卡進中間！） -->
+              <g data-ts-w1 transform="translate(${A.x},${A.y}) rotate(0)">
+                <path d="${sectorPath(angAC, angAB, R)}" fill="#FB7185" fill-opacity="0.9" stroke="#BE123C" stroke-width="2" stroke-linejoin="round"/>
+                <text data-ts-t1 x="${m1.x.toFixed(1)}" y="${(m1.y + 4).toFixed(1)}" text-anchor="middle" fill="#881337" font-size="11.5" font-weight="900">∠1</text>
+              </g>
+
+              <!-- 拼合完成後的 180° 外弧標示與說明 -->
+              <g data-ts-done opacity="0">
+                <path d="M${O.x - 50},${O.y} A50,50 0 0,1 ${O.x + 50},${O.y}" fill="none" stroke="#D97706" stroke-width="3" stroke-dasharray="6 4"/>
+                <circle cx="${O.x}" cy="${O.y}" r="4" fill="#4E290D"/>
+                <text x="140" y="34" text-anchor="middle" fill="#B45309" font-size="14" font-weight="900">∠3 ＋ ∠1 ＋ ∠2 ＝ 180°</text>
+                <text x="140" y="53" text-anchor="middle" fill="#059669" font-size="12" font-weight="900">剛好拼成一條平角直線！</text>
+              </g>
+            </svg>
+            <div data-ts-caption class="text-xs sm:text-sm font-bold text-[#6E4014] min-h-[2.4em] flex items-center justify-center">
+              把三個內角慢慢剪下來拼在一起，觀察它們會排成幾度！
             </div>
+            <!-- 可拖拉慢看進度條 -->
+            <div class="flex items-center gap-2 max-w-[260px] mx-auto pt-0.5">
+              <span class="text-[11px] font-black text-[#8A5A32]">原圖</span>
+              <input data-ts-slider type="range" min="0" max="100" value="${Math.round(vState.triProg * 100)}" class="flex-1 accent-[#D97706] cursor-pointer" aria-label="內角和拼合動畫進度" />
+              <span class="text-[11px] font-black text-[#B45309]">180°</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-2 flex-wrap">
             <button type="button" data-tri-merge class="btn-amber-3d px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-              ${m ? '🔄 還原三角形' : '✂️ 剪下三個內角拼成一直線！'}
+              ✂️ 慢速剪下三個內角拼成一直線！
+            </button>
+            <button type="button" data-tri-reset class="btn-cream px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ↩️ 還原
             </button>
           </div>
-        `;
-        container.querySelector('[data-tri-merge]').addEventListener('click', () => {
-          MathKit.SoundFX.click();
-          vState.merged = !vState.merged;
-          draw();
-        });
+        </div>
+      `;
+
+      const elBody = container.querySelector('[data-ts-body]');
+      const elGhost = container.querySelector('[data-ts-ghost]');
+      const elFlat = container.querySelector('[data-ts-flatline]');
+      const elW1 = container.querySelector('[data-ts-w1]');
+      const elT1 = container.querySelector('[data-ts-t1]');
+      const elW2 = container.querySelector('[data-ts-w2]');
+      const elW3 = container.querySelector('[data-ts-w3]');
+      const elDone = container.querySelector('[data-ts-done]');
+      const elCap = container.querySelector('[data-ts-caption]');
+      const elSlider = container.querySelector('[data-ts-slider]');
+      const btnPlay = container.querySelector('[data-tri-merge]');
+      const btnReset = container.querySelector('[data-tri-reset]');
+
+      const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      const seg = (p, a, b) => ease(Math.max(0, Math.min(1, (p - a) / (b - a))));
+
+      const applyFrame = (p) => {
+        vState.triProg = p;
+        if (elSlider) elSlider.value = String(Math.round(p * 100));
+
+        // 階段 1 (0.00 ~ 0.20)：剪開、原三角形淡出
+        const s1 = seg(p, 0.0, 0.20);
+        // 階段 2 (0.20 ~ 0.52)：∠2、∠3 沿底邊水平滑向中央點 O
+        const s2 = seg(p, 0.20, 0.52);
+        // 階段 3 (0.52 ~ 0.90)：∠1 慢慢旋轉 180° 並降落到 O 正中間
+        const s3 = seg(p, 0.52, 0.90);
+        // 階段 4 (0.90 ~ 1.00)：顯示 180° 標註
+        const s4 = seg(p, 0.90, 1.00);
+
+        elBody.setAttribute('opacity', (1 - s1).toFixed(3));
+        elGhost.setAttribute('opacity', (s1 * (1 - s4 * 0.65)).toFixed(3));
+        elFlat.setAttribute('opacity', Math.min(1, s1 * 0.6 + s2 * 0.4).toFixed(3));
+
+        // ∠2 從 B(38,128) → 先微微往左外拔 4px → 再滑到 O(140,128)
+        const x2 = B.x - 4 * s1 * (1 - s2) + (O.x - B.x) * s2;
+        const y2 = B.y;
+        elW2.setAttribute('transform', `translate(${x2.toFixed(2)},${y2.toFixed(2)})`);
+
+        // ∠3 從 C(242,128) → 先微微往右外拔 4px → 再滑到 O(140,128)
+        const x3 = C.x + 4 * s1 * (1 - s2) + (O.x - C.x) * s2;
+        const y3 = C.y;
+        elW3.setAttribute('transform', `translate(${x3.toFixed(2)},${y3.toFixed(2)})`);
+
+        // ∠1 從 A(130,24) → 先輕輕上提 6px → 再慢慢旋轉 180° 並緩緩下降到 O(140,128)
+        const lift1 = -6 * s1 * (1 - s3);
+        const x1 = A.x + (O.x - A.x) * s3;
+        const y1 = A.y + lift1 + (O.y - A.y) * s3;
+        const rot1 = 180 * s3;
+        elW1.setAttribute('transform', `translate(${x1.toFixed(2)},${y1.toFixed(2)}) rotate(${rot1.toFixed(2)})`);
+        // 讓「∠1」文字跟著反向旋轉保持正向易讀！
+        elT1.setAttribute('transform', `rotate(${(-rot1).toFixed(2)} ${m1.x.toFixed(1)} ${(m1.y + 1).toFixed(1)})`);
+
+        elDone.setAttribute('opacity', s4.toFixed(3));
+
+        if (p <= 0.01) {
+          elCap.textContent = '把三個內角慢慢剪下來拼在一起，觀察它們會排成幾度！';
+          elCap.className = 'text-xs sm:text-sm font-bold text-[#6E4014] min-h-[2.4em] flex items-center justify-center';
+        } else if (p < 0.22) {
+          elCap.textContent = '✂️ 第 1 步：沿虛線把 ∠1、∠2、∠3 從三個角剪下來…';
+          elCap.className = 'text-xs sm:text-sm font-black text-amber-800 min-h-[2.4em] flex items-center justify-center';
+        } else if (p < 0.54) {
+          elCap.textContent = '➡️ 第 2 步：把藍色的 ∠2 和綠色的 ∠3 沿底邊慢慢滑到中間…';
+          elCap.className = 'text-xs sm:text-sm font-black text-sky-800 min-h-[2.4em] flex items-center justify-center';
+        } else if (p < 0.92) {
+          elCap.textContent = '🔄 第 3 步：把粉紅色的 ∠1 慢慢轉 180°，輕輕放進中間空位…';
+          elCap.className = 'text-xs sm:text-sm font-black text-rose-700 min-h-[2.4em] flex items-center justify-center';
+        } else {
+          elCap.textContent = '✨ 三個角剛好拼成 180° 平角直線！所以最多只會有 1 個直角或 1 個鈍角！';
+          elCap.className = 'text-xs sm:text-sm font-black text-emerald-700 min-h-[2.4em] flex items-center justify-center';
+        }
       };
-      draw();
+
+      const stopAnim = () => {
+        playing = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      };
+
+      const updatePlayLabel = () => {
+        if (playing) btnPlay.textContent = '⏸️ 暫停觀察';
+        else if (vState.triProg >= 0.99) btnPlay.textContent = '🔄 再慢速播放一次';
+        else if (vState.triProg > 0.01) btnPlay.textContent = '▶️ 繼續慢速拼合';
+        else btnPlay.textContent = '✂️ 慢速剪下三個內角拼成一直線！';
+      };
+
+      const startAnim = () => {
+        if (vState.triProg >= 0.99) vState.triProg = 0;
+        playing = true;
+        updatePlayLabel();
+        const TOTAL_MS = 5600; // 慢速柔和 5.6 秒，讓小朋友清楚看懂每一步！
+        const startProg = vState.triProg;
+        const startTs = performance.now();
+        const tick = (now) => {
+          if (!playing || !container.isConnected) { stopAnim(); return; }
+          const nextP = Math.min(1, startProg + (now - startTs) / TOTAL_MS);
+          applyFrame(nextP);
+          if (nextP < 1) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            stopAnim();
+            updatePlayLabel();
+            MathKit.SoundFX.pop(4);
+          }
+        };
+        rafId = requestAnimationFrame(tick);
+      };
+
+      btnPlay.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (playing) { stopAnim(); updatePlayLabel(); }
+        else startAnim();
+      });
+
+      btnReset.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        stopAnim();
+        applyFrame(0);
+        updatePlayLabel();
+      });
+
+      elSlider.addEventListener('input', () => {
+        stopAnim();
+        applyFrame(Number(elSlider.value) / 100);
+        updatePlayLabel();
+      });
+
+      applyFrame(vState.triProg);
+      updatePlayLabel();
       return;
     }
 
