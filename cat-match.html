@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#F59E0B">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&amp;display=swap">
 <link rel="stylesheet" href="./assets/shared.css?v=1.19.0">
-<link rel="stylesheet" href="./assets/gate-games.css?v=1.19.0">
+<link rel="stylesheet" href="./assets/gate-games.css?v=1.20.2">
 <link rel="stylesheet" href="./assets/koko-reward.css?v=1.19.0">
 <script>
   if (new URLSearchParams(location.search).get('embed') === '1') {
@@ -17,12 +17,12 @@
 <script defer src="./assets/shared-kit.js?v=1.20.0"></script>
 <script defer src="./assets/stray-kittens.js?v=1.19.0"></script>
 <script defer src="./assets/game-kittens.js?v=1.10.0"></script>
-  <script defer src="./assets/site-version.js?v=1.20.1"></script>
-<script defer src="./assets/cat-match.js?v=1.19.0"></script></head>
+  <script defer src="./assets/site-version.js?v=1.20.2"></script>
+<script defer src="./assets/cat-match.js?v=1.20.2"></script></head>
 <body><main class="story-card">
 <header><h1>貓咪消消樂</h1><a class="btn-cream" href="./campus.html?gate=south">回校園南門</a></header>
-<p class="lead-desc">直接拖動貓咪跟相鄰的交換位置，橫排或直排連成三隻就能消除！</p>
-<div class="bar"><strong id="score">得分 0</strong><button id="restart" type="button">重新開始</button></div>
+<p class="lead-desc">在有限步數內達標！四連消、連鎖與敲破 🧊 冰封格可拿高分！</p>
+<div class="bar"><div class="match-hud"><strong id="score">得分 0</strong><span id="moves" class="moves-pill">剩 18 步</span><span id="ice-count" class="ice-pill">🧊 4</span></div><button id="restart" type="button">重新開始</button></div>
 <div class="puzzle-stage"><div class="board" id="cats" aria-label="貓咪棋盤"></div><div id="reward" hidden aria-hidden="true"><div class="praise"><span id="koko"></span><span class="thumb" aria-hidden="true"><img src="./assets/praise-paw.svg?v=1.19.0" alt=""></span><strong>你好棒！</strong></div></div></div>
 <p role="status" id="message"></p>
 </main></body></html>

@@ -44,6 +44,16 @@ html.is-embed .sudoku-frame{width:min(100%,calc(100dvh - 205px))}
 #cats button{border:0;font-size:clamp(20px,6vw,32px);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .12s ease,opacity .16s ease;position:relative}
 #cats button.dragging{z-index:5;transition:none;box-shadow:0 4px 12px rgba(74,32,2,.28);border-radius:8px}
 #cats button.swap-invalid{animation:cat-shake .22s ease}
+#cats button.frozen{box-shadow:inset 0 0 0 3px #38bdf8,inset 0 0 12px rgba(186,230,253,.95);cursor:not-allowed}
+#cats button.frozen::after{content:'🧊';position:absolute;right:1px;top:0;font-size:clamp(10px,2.4vw,14px);line-height:1;filter:drop-shadow(0 1px 1px rgba(15,23,42,.45));pointer-events:none}
+#cats button.frozen img{opacity:.82;filter:saturate(.85)}
+.match-hud{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.moves-pill,.ice-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:999px;font-size:14px;font-weight:900;line-height:1.25}
+.moves-pill{background:#fef3c7;border:2px solid #d97706;color:#78350f}
+.moves-pill.is-warn{background:#ffedd5;border-color:#ea580c;color:#9a3412}
+.moves-pill.is-danger{background:#fee2e2;border-color:#dc2626;color:#991b1b;animation:moves-pulse .75s ease-in-out infinite}
+.ice-pill{background:#e0f2fe;border:2px solid #0284c7;color:#075985}
+@keyframes moves-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes cat-shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
 #cats .matched{opacity:.35;transform:scale(.82)}
 #cats img,#cat-grid img{display:block;width:96%;height:96%;margin:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -88,6 +98,6 @@ p[role=status]{margin:4px 0 0;min-height:1.4em;font-size:14px;color:#5c3310;text
   nav.dpad{grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,54px);gap:8px}
 
   /* 消消樂與找肉球：單欄但棋盤嚴格以可視高度為上限 */
-  .board{width:min(100%,calc(100dvh - 175px));margin:6px auto}
-  html.is-embed .board{width:min(100%,calc(100dvh - 110px))}
+  .board{width:min(100%,calc(100dvh - 180px));margin:6px auto}
+  html.is-embed .board{width:min(100%,calc(100dvh - 142px))}
 }

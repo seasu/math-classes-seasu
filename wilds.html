@@ -123,7 +123,7 @@
       .anim-wild-cheer, .anim-dizzy { animation: none !important; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.20.1"></script>
+  <script defer src="./assets/site-version.js?v=1.20.2"></script>
 </head>
 <body>
   <div id="world-viewport">
@@ -281,7 +281,7 @@
   </div>
 
   <script src="./assets/shared-kit.js?v=1.20.0"></script>
-  <script src="./assets/wild-companions.js?v=1.20.1"></script>
+  <script src="./assets/wild-companions.js?v=1.20.2"></script>
   <script src="./assets/share-card.js?v=1.19.0"></script>
   <script>
     (async () => {
@@ -1317,7 +1317,7 @@
         document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
         const url = new URL(animal.game, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.20.1');
+        url.searchParams.set('v', '1.20.2');
         if (fromDex) url.searchParams.set('replay', '1');
         document.getElementById('mg-frame').src = url.pathname + url.search;
         const m = document.getElementById('minigame-modal');
