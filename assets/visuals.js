@@ -4088,6 +4088,620 @@
   }
 
   /* =====================================================================
+     14H. 低年級「立體形體」互動實驗室與生活分類 (solid_lab / solid_sort)
+     ===================================================================== */
+  const SOLID_ITEM_SVG = {
+    dice: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto shrink-0" aria-hidden="true">
+      <polygon points="40,12 66,25 40,38 14,25" fill="#FFFDF7" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="14,25 40,38 40,66 14,53" fill="#FEF3C7" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="66,25 40,38 40,66 66,53" fill="#FDE68A" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="40" cy="25" r="3.6" fill="#DC2626"/>
+      <circle cx="23" cy="39" r="2.7" fill="#4E290D"/><circle cx="31" cy="51" r="2.7" fill="#4E290D"/>
+      <circle cx="49" cy="44" r="2.5" fill="#4E290D"/><circle cx="53" cy="49" r="2.5" fill="#4E290D"/><circle cx="58" cy="54" r="2.5" fill="#4E290D"/>
+    </svg>`,
+    rubik: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto shrink-0" aria-hidden="true">
+      <polygon points="40,12 66,25 40,38 14,25" fill="#FDE047" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="14,25 40,38 40,66 14,53" fill="#60A5FA" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="66,25 40,38 40,66 66,53" fill="#FB7185" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+      <line x1="27" y1="18.5" x2="53" y2="31.5" stroke="#4E290D" stroke-width="2"/>
+      <line x1="53" y1="18.5" x2="27" y2="31.5" stroke="#4E290D" stroke-width="2"/>
+      <line x1="27" y1="31.5" x2="27" y2="59.5" stroke="#4E290D" stroke-width="2"/>
+      <line x1="14" y1="39" x2="40" y2="52" stroke="#4E290D" stroke-width="2"/>
+      <line x1="53" y1="31.5" x2="53" y2="59.5" stroke="#4E290D" stroke-width="2"/>
+      <line x1="66" y1="39" x2="40" y2="52" stroke="#4E290D" stroke-width="2"/>
+    </svg>`,
+    tissue: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto shrink-0" aria-hidden="true">
+      <polygon points="12,34 48,22 70,32 34,44" fill="#BAE6FD" stroke="#4E290D" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="12,34 34,44 34,64 12,54" fill="#7DD3FC" stroke="#4E290D" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="34,44 70,32 70,52 34,64" fill="#38BDF8" stroke="#4E290D" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="41" cy="33" rx="10" ry="3.5" fill="#E0F2FE" stroke="#4E290D" stroke-width="1.8"/>
+      <path d="M35,33 Q34,15 44,18 Q50,20 46,33 Z" fill="#FFFFFF" stroke="#4E290D" stroke-width="2"/>
+    </svg>`,
+    milk: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto shrink-0" aria-hidden="true">
+      <polygon points="24,18 46,14 60,22 38,26" fill="#E0F2FE" stroke="#4E290D" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="24,18 38,26 38,66 24,58" fill="#FFFFFF" stroke="#4E290D" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="38,26 60,22 60,62 38,66" fill="#BAE6FD" stroke="#4E290D" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="42" y="34" width="14" height="16" rx="2" fill="#38BDF8"/>
+      <circle cx="49" cy="42" r="4" fill="#FFFFFF"/>
+    </svg>`,
+    can: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto shrink-0" aria-hidden="true">
+      <path d="M22,24 L22,58 A18,7 0 0,0 58,58 L58,24 Z" fill="#FB7185" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+      <rect x="24" y="34" width="32" height="15" fill="#FDE047" opacity="0.9"/>
+      <ellipse cx="40" cy="24" rx="18" ry="7" fill="#E2E8F0" stroke="#4E290D" stroke-width="2.6"/>
+      <ellipse cx="40" cy="24" rx="12" ry="4" fill="none" stroke="#94A3B8" stroke-width="1.5"/>
+      <line x1="29" y1="31" x2="29" y2="57" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.45"/>
+    </svg>`,
+    battery: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto shrink-0" aria-hidden="true">
+      <path d="M25,24 L25,60 A15,6 0 0,0 55,60 L55,24 Z" fill="#4ADE80" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M25,24 L25,38 A15,6 0 0,0 55,38 L55,24 Z" fill="#FACC15" stroke="#4E290D" stroke-width="2.2"/>
+      <ellipse cx="40" cy="24" rx="15" ry="6" fill="#E2E8F0" stroke="#4E290D" stroke-width="2.5"/>
+      <rect x="35" y="16" width="10" height="6" rx="2" fill="#CBD5E1" stroke="#4E290D" stroke-width="2.2"/>
+      <text x="40" y="54" text-anchor="middle" fill="#14532D" font-size="14" font-weight="900">＋</text>
+    </svg>`,
+    soccer: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto shrink-0" aria-hidden="true">
+      <circle cx="40" cy="40" r="26" fill="#FFFFFF" stroke="#4E290D" stroke-width="2.8"/>
+      <circle cx="40" cy="40" r="26" fill="url(#socGrad)" opacity="0.25"/>
+      <polygon points="40,28 49,35 46,46 34,46 31,35" fill="#334155"/>
+      <line x1="40" y1="28" x2="40" y2="14" stroke="#334155" stroke-width="2.2"/>
+      <line x1="49" y1="35" x2="64" y2="30" stroke="#334155" stroke-width="2.2"/>
+      <line x1="31" y1="35" x2="16" y2="30" stroke="#334155" stroke-width="2.2"/>
+      <line x1="46" y1="46" x2="56" y2="60" stroke="#334155" stroke-width="2.2"/>
+      <line x1="34" y1="46" x2="24" y2="60" stroke="#334155" stroke-width="2.2"/>
+      <ellipse cx="30" cy="26" rx="6" ry="3.5" transform="rotate(-30 30 26)" fill="#FFFFFF" opacity="0.75"/>
+    </svg>`,
+    basketball: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto shrink-0" aria-hidden="true">
+      <circle cx="40" cy="40" r="26" fill="#FB923C" stroke="#4E290D" stroke-width="2.8"/>
+      <line x1="14" y1="40" x2="66" y2="40" stroke="#4E290D" stroke-width="2.2"/>
+      <line x1="40" y1="14" x2="40" y2="66" stroke="#4E290D" stroke-width="2.2"/>
+      <path d="M23,20 Q36,40 23,60" fill="none" stroke="#4E290D" stroke-width="2.2"/>
+      <path d="M57,20 Q44,40 57,60" fill="none" stroke="#4E290D" stroke-width="2.2"/>
+      <ellipse cx="30" cy="25" rx="6" ry="3.5" transform="rotate(-30 30 25)" fill="#FED7AA" opacity="0.75"/>
+    </svg>`
+  };
+
+  function renderSolidLab(container, cfg, vState) {
+    const mode = cfg.mode || 'flat_vs_3d';
+
+    // ① 平面圖形 vs 立體形體的差別
+    if (mode === 'flat_vs_3d') {
+      if (vState.wiggle === undefined) vState.wiggle = false;
+      const draw = () => {
+        container.innerHTML = `
+          <div class="w-full grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 text-center space-y-1.5">
+              <div class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-xs font-black">扁扁的・沒有厚度</div>
+              <svg viewBox="0 0 120 84" class="w-28 h-20 mx-auto">
+                <rect x="14" y="10" width="92" height="64" rx="8" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
+                <rect x="24" y="24" width="32" height="32" fill="#FDE68A" stroke="#7A3B08" stroke-width="2.6"/>
+                <circle cx="80" cy="40" r="16" fill="#BAE6FD" stroke="#7A3B08" stroke-width="2.6"/>
+              </svg>
+              <div class="text-base font-black text-[#4A2002]">平面圖形</div>
+              <div class="text-xs font-bold text-[#6E4014]">畫在紙上平平扁扁的，沒有厚度</div>
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#D98A2B] p-3 text-center space-y-1.5 shadow-sm">
+              <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-black">胖胖的・有厚度佔空間</div>
+              <div class="flex items-center justify-center gap-1 py-1" style="transition:transform 0.35s;transform:${vState.wiggle ? 'scale(1.1) rotate(-4deg)' : 'none'}">
+                ${SOLID_ITEM_SVG.dice}
+                ${SOLID_ITEM_SVG.soccer}
+              </div>
+              <div class="text-base font-black text-[#4A2002]">立體形體</div>
+              <div class="text-xs font-bold text-[#6E4014]">拿在手裡胖胖的，有厚度、佔空間</div>
+            </div>
+          </div>
+          <div class="text-center mt-2">
+            <button type="button" data-solid-touch class="btn-cream px-4 py-1.5 rounded-full text-xs font-black cursor-pointer">
+              🖐️ 拿起來轉一轉看立體感！
+            </button>
+          </div>
+        `;
+        container.querySelector('[data-solid-touch]').addEventListener('click', () => {
+          MathKit.SoundFX.pop(2);
+          vState.wiggle = !vState.wiggle;
+          draw();
+        });
+      };
+      draw();
+      return;
+    }
+
+    // ② 平平的面 vs 彎曲的面（四大立體形體觀察）
+    if (mode === 'faces') {
+      if (!vState.faceTab) vState.faceTab = 'can';
+      const specs = {
+        cube:   { name: '正方體', art: SOLID_ITEM_SVG.dice,   flat: '全部 6 個都是「平平的面」', curve: '沒有彎曲的面', tag: '🧱 只適合堆疊' },
+        box:    { name: '長方體', art: SOLID_ITEM_SVG.tissue, flat: '全部 6 個都是「平平的面」', curve: '沒有彎曲的面', tag: '🧱 只適合堆疊' },
+        can:    { name: '圓柱',   art: SOLID_ITEM_SVG.can,    flat: '上下有 2 個「平平的圓面」', curve: '中間有 1 個「彎曲的面」', tag: '✨ 站著能疊・躺著能滾！' },
+        sphere: { name: '球',     art: SOLID_ITEM_SVG.soccer, flat: '沒有平平的面',             curve: '整個都是「彎曲的面」',   tag: '⚽ 超級容易滾動！' }
+      };
+      const draw = () => {
+        const s = specs[vState.faceTab] || specs.can;
+        container.innerHTML = `
+          <div class="w-full space-y-2">
+            <div class="flex justify-center gap-1.5 flex-wrap">
+              ${Object.entries(specs).map(([k, v]) => `
+                <button type="button" data-sf-tab="${k}" class="${vState.faceTab === k ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">${v.name}</button>
+              `).join('')}
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div class="scale-125 p-2">${s.art}</div>
+              <div class="text-left space-y-1 text-xs sm:text-sm font-bold text-[#5C3310]">
+                <div class="text-base font-black text-[#4A2002]">${s.name} <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${s.tag}</span></div>
+                <div>🟦 <b>平平的面：</b>${s.flat}</div>
+                <div>🟠 <b>彎曲的面：</b>${s.curve}</div>
+              </div>
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('[data-sf-tab]').forEach(b => b.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.faceTab = b.dataset.sfTab;
+          draw();
+        }));
+      };
+      draw();
+      return;
+    }
+
+    // ③ 斜坡滾動實驗室（requestAnimationFrame 慢速滾動 vs 平平的面卡住停下！）
+    if (mode === 'roll_sim') {
+      if (!vState.rollItem) vState.rollItem = 'soccer';
+      let rafId = null;
+
+      const items = [
+        { id: 'dice',   label: '🎲 骰子（正方體）', rolls: false, msg: '🧱 卡住停下來了！骰子都是「平平的面」，不容易滾動喔！' },
+        { id: 'tissue', label: '📦 面紙盒（長方體）', rolls: false, msg: '🧱 停在斜坡上！面紙盒都是「平平的面」，穩穩不容易滾動！' },
+        { id: 'can',    label: '🥫 躺著的罐頭（圓柱）', rolls: true,  msg: '💨 呼～順順滾到底！罐頭側面是「彎曲的面」，躺著就容易滾動！' },
+        { id: 'soccer', label: '⚽ 足球（球）', rolls: true,  msg: '💨 呼～滾得又快又遠！足球整個都是「彎曲的面」，超級容易滾動！' }
+      ];
+
+      const shapeOnRamp = (id) => {
+        if (id === 'dice') return `<rect x="-15" y="-15" width="30" height="30" rx="3" fill="#FEF3C7" stroke="#4E290D" stroke-width="2.6"/><circle cx="0" cy="0" r="3.5" fill="#DC2626"/>`;
+        if (id === 'tissue') return `<rect x="-22" y="-12" width="44" height="24" rx="3" fill="#7DD3FC" stroke="#4E290D" stroke-width="2.6"/><rect x="-10" y="-15" width="20" height="5" rx="2" fill="#FFFFFF" stroke="#4E290D" stroke-width="1.8"/>`;
+        if (id === 'can') return `<circle cx="0" cy="0" r="16" fill="#FB7185" stroke="#4E290D" stroke-width="2.6"/><circle cx="0" cy="0" r="9" fill="#FDE047" stroke="#4E290D" stroke-width="1.8"/><line x1="-14" y1="0" x2="14" y2="0" stroke="#4E290D" stroke-width="1.8"/>`;
+        return `<circle cx="0" cy="0" r="16" fill="#FFFFFF" stroke="#4E290D" stroke-width="2.6"/><polygon points="0,-7 6,-2 4,6 -4,6 -6,-2" fill="#334155"/><line x1="0" y1="-7" x2="0" y2="-16" stroke="#334155" stroke-width="1.8"/><line x1="6" y1="-2" x2="15" y2="-5" stroke="#334155" stroke-width="1.8"/><line x1="-6" y1="-2" x2="-15" y2="-5" stroke="#334155" stroke-width="1.8"/>`;
+      };
+
+      const renderScene = () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        const cur = items.find(i => i.id === vState.rollItem) || items[3];
+        // 斜坡起點 (42, 46) → 斜坡底 (206, 128) → 平地 (276, 128)
+        const rampDeg = Math.atan2(128 - 46, 206 - 42) * 180 / Math.PI; // ~26.56 deg
+
+        container.innerHTML = `
+          <div class="w-full space-y-2 text-center">
+            <div class="flex justify-center gap-1.5 flex-wrap">
+              ${items.map(it => `
+                <button type="button" data-roll-pick="${it.id}" class="${vState.rollItem === it.id ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">${it.label}</button>
+              `).join('')}
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-1.5">
+              <svg viewBox="0 0 300 156" class="w-full max-w-[330px] h-auto mx-auto rounded-xl bg-gradient-to-b from-[#E0F2FE] to-[#F0FDF4]">
+                <!-- 木頭斜坡與地板 -->
+                <polygon points="20,48 214,145 20,145" fill="#FDBA74" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
+                <line x1="12" y1="145" x2="290" y2="145" stroke="#7A3B08" stroke-width="4" stroke-linecap="round"/>
+                <!-- 移動中的立體物件 -->
+                <g data-roll-obj transform="translate(56,48) rotate(${rampDeg.toFixed(1)})">
+                  ${shapeOnRamp(cur.id)}
+                </g>
+              </svg>
+              <div data-roll-msg class="text-xs sm:text-sm font-black text-[#6E4014] min-h-[2.2em] flex items-center justify-center">
+                點下面按鈕，把「${cur.label}」放上木頭斜坡測試看看！
+              </div>
+            </div>
+            <button type="button" data-roll-go class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ▶️ 放上斜坡試試看！
+            </button>
+          </div>
+        `;
+
+        container.querySelectorAll('[data-roll-pick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            vState.rollItem = btn.dataset.rollPick;
+            renderScene();
+          });
+        });
+
+        container.querySelector('[data-roll-go]').addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (rafId) cancelAnimationFrame(rafId);
+          const objEl = container.querySelector('[data-roll-obj]');
+          const msgEl = container.querySelector('[data-roll-msg]');
+          const startTs = performance.now();
+          const dur = cur.rolls ? 2400 : 1200;
+          msgEl.textContent = cur.rolls ? '👀 哇！開始順著斜坡滾動囉…' : '👀 放在斜坡上看看會不會滾…';
+
+          const step = (now) => {
+            if (!container.isConnected) return;
+            const t = Math.min(1, (now - startTs) / dur);
+            if (cur.rolls) {
+              // 0..0.72 沿斜坡加速滾下 (56,48) → (210,125)，0.72..1.0 在平地繼續滑滾到 (268,129)
+              let x, y, rot;
+              if (t < 0.72) {
+                const u = t / 0.72;
+                const eu = u * u;
+                x = 56 + (210 - 56) * eu;
+                y = 48 + (125 - 48) * eu;
+                rot = rampDeg + eu * 420;
+              } else {
+                const u = (t - 0.72) / 0.28;
+                const eu = 1 - (1 - u) * (1 - u);
+                x = 210 + (268 - 210) * eu;
+                y = 129;
+                rot = rampDeg + 420 + eu * 180;
+              }
+              objEl.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)})`);
+            } else {
+              // 平平的面：只微微滑一點點就靠摩擦力卡住停下！
+              const eu = 1 - Math.pow(1 - t, 3);
+              const x = 56 + 16 * eu;
+              const y = 48 + 8 * eu;
+              const wobble = t < 0.6 ? Math.sin(t * 25) * 1.5 : 0;
+              objEl.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(rampDeg + wobble).toFixed(1)})`);
+            }
+            if (t < 1) {
+              rafId = requestAnimationFrame(step);
+            } else {
+              rafId = null;
+              msgEl.textContent = cur.msg;
+              msgEl.className = `text-xs sm:text-sm font-black min-h-[2.2em] flex items-center justify-center ${cur.rolls ? 'text-emerald-700' : 'text-amber-800'}`;
+              MathKit.SoundFX.pop(cur.rolls ? 4 : 1);
+            }
+          };
+          rafId = requestAnimationFrame(step);
+        });
+      };
+      renderScene();
+      return;
+    }
+
+    // ④ 積木疊疊樂實驗室（疊對穩穩站、把球放下面或中間真的會搖晃垮掉的動畫！！）
+    if (mode === 'stack_sim') {
+      if (!Array.isArray(vState.layers)) {
+        vState.layers = vState.solved ? ['tissue', 'can', 'dice'] : ['soccer', 'tissue', 'dice'];
+      }
+      if (vState.towerBuiltStable === undefined) vState.towerBuiltStable = !!vState.solved;
+      if (vState.activeSlot === undefined) vState.activeSlot = 0;
+      let rafId = null;
+
+      const blockOpts = [
+        { id: 'tissue', label: '📦 面紙盒', shape: '長方體', flatTop: true,  w: 68, h: 32 },
+        { id: 'dice',   label: '🎲 方積木', shape: '正方體', flatTop: true,  w: 44, h: 38 },
+        { id: 'can',    label: '🥫 站立罐頭', shape: '圓柱',  flatTop: true,  w: 44, h: 38 },
+        { id: 'soccer', label: '⚽ 足球',   shape: '球',     flatTop: false, w: 38, h: 38 }
+      ];
+      const byId = new Map(blockOpts.map(b => [b.id, b]));
+
+      const blockSvg = (id) => {
+        if (id === 'tissue') return `<rect x="-34" y="-16" width="68" height="32" rx="4" fill="#7DD3FC" stroke="#4E290D" stroke-width="2.6"/><rect x="-12" y="-19" width="24" height="5" rx="2" fill="#FFFFFF" stroke="#4E290D" stroke-width="1.6"/>`;
+        if (id === 'dice')   return `<rect x="-22" y="-19" width="44" height="38" rx="4" fill="#FDE68A" stroke="#4E290D" stroke-width="2.6"/><circle cx="0" cy="0" r="4" fill="#DC2626"/><circle cx="-10" cy="-9" r="2.5" fill="#4E290D"/><circle cx="10" cy="9" r="2.5" fill="#4E290D"/>`;
+        if (id === 'can')    return `<rect x="-21" y="-19" width="42" height="38" rx="3" fill="#FB7185" stroke="#4E290D" stroke-width="2.6"/><rect x="-19" y="-8" width="38" height="14" fill="#FDE047"/><ellipse cx="0" cy="-19" rx="21" ry="4.5" fill="#E2E8F0" stroke="#4E290D" stroke-width="2"/>`;
+        return `<circle cx="0" cy="0" r="19" fill="#FFFFFF" stroke="#4E290D" stroke-width="2.6"/><polygon points="0,-8 7,-2 4,7 -4,7 -7,-2" fill="#334155"/><line x1="0" y1="-8" x2="0" y2="-19" stroke="#334155" stroke-width="1.8"/><line x1="7" y1="-2" x2="18" y2="-6" stroke="#334155" stroke-width="1.8"/><line x1="-7" y1="-2" x2="-18" y2="-6" stroke="#334155" stroke-width="1.8"/>`;
+      };
+
+      const renderStack = () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        const b0 = byId.get(vState.layers[0]);
+        const b1 = byId.get(vState.layers[1]);
+        const b2 = byId.get(vState.layers[2]);
+        const floorY = 166;
+        const y0 = floorY - b0.h / 2;
+        const y1 = y0 - b0.h / 2 - b1.h / 2;
+        const y2 = y1 - b1.h / 2 - b2.h / 2;
+        const slotNames = ['① 最下面（底座）', '② 中間層', '③ 最上面'];
+
+        container.innerHTML = `
+          <div class="w-full space-y-2 text-center">
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-1.5">
+              <svg viewBox="0 0 300 184" class="w-full max-w-[330px] h-auto mx-auto rounded-xl bg-gradient-to-b from-[#FFF7ED] to-[#FEF3C7]">
+                <rect x="0" y="${floorY}" width="300" height="18" fill="#D98A2B"/>
+                <line x1="0" y1="${floorY}" x2="300" y2="${floorY}" stroke="#7A3B08" stroke-width="3"/>
+                <!-- 三層積木（初始停在桌上準備位置或已疊好位置） -->
+                <g data-st-b0 transform="translate(150,${y0})">${blockSvg(b0.id)}</g>
+                <g data-st-b1 transform="translate(150,${y1})">${blockSvg(b1.id)}</g>
+                <g data-st-b2 transform="translate(150,${y2})">${blockSvg(b2.id)}</g>
+                <text data-st-boom x="150" y="54" text-anchor="middle" fill="#DC2626" font-size="22" font-weight="900" opacity="0">💥 垮掉啦！</text>
+                <text data-st-yay  x="150" y="30" text-anchor="middle" fill="#059669" font-size="16" font-weight="900" opacity="0">✨ 穩穩站住囉！✨</text>
+              </svg>
+              <div data-st-msg class="text-xs sm:text-sm font-black text-[#6E4014] min-h-[2.4em] flex items-center justify-center">
+                ${vState.towerBuiltStable
+                  ? '🎉 你已經成功疊出穩穩不會垮掉的三層高塔囉！'
+                  : '先按「🏗️ 開始往上疊！」看看會不會垮掉，再換掉會滾動的底座試試！'}
+              </div>
+            </div>
+
+            ${!vState.solved ? `
+              <!-- 選層與選積木 -->
+              <div class="bg-[#FFF8E6] border-2 border-[#EED29A] rounded-2xl p-2 space-y-2">
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${[0, 1, 2].map(idx => {
+                    const b = byId.get(vState.layers[idx]);
+                    const sel = vState.activeSlot === idx;
+                    return `
+                      <button type="button" data-st-slot="${idx}" class="rounded-xl border-2 p-1.5 text-center cursor-pointer transition ${
+                        sel ? 'bg-amber-100 border-[#D97706] ring-2 ring-amber-300' : 'bg-white border-[#DFC59A]'
+                      }">
+                        <div class="text-[11px] font-black text-[#8A5A32]">${slotNames[idx]}</div>
+                        <div class="text-xs sm:text-sm font-black text-[#4A2002]">${b.label}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="flex justify-center gap-1.5 flex-wrap">
+                  ${blockOpts.map(b => `
+                    <button type="button" data-st-pick="${b.id}" class="${vState.layers[vState.activeSlot] === b.id ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">
+                      ${b.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <button type="button" data-st-run class="btn-green-3d px-6 py-2 rounded-full text-sm font-black cursor-pointer">
+                🏗️ 開始往上疊！（測試會不會垮掉）
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        if (vState.solved) return;
+
+        container.querySelectorAll('[data-st-slot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            vState.activeSlot = Number(btn.dataset.stSlot);
+            renderStack();
+          });
+        });
+        container.querySelectorAll('[data-st-pick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            vState.layers[vState.activeSlot] = btn.dataset.stPick;
+            vState.towerBuiltStable = false;
+            renderStack();
+          });
+        });
+
+        container.querySelector('[data-st-run]').addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (rafId) cancelAnimationFrame(rafId);
+          const el0 = container.querySelector('[data-st-b0]');
+          const el1 = container.querySelector('[data-st-b1]');
+          const el2 = container.querySelector('[data-st-b2]');
+          const boomEl = container.querySelector('[data-st-boom]');
+          const yayEl = container.querySelector('[data-st-yay]');
+          const msgEl = container.querySelector('[data-st-msg]');
+
+          // 判斷是否穩固：第 1 層（底座）與第 2 層（中間）必須是有平平的面的形體（不能是球！）
+          const unstable = !b0.flatTop || !b1.flatTop;
+          const dur = unstable ? 2800 : 1800;
+          const startTs = performance.now();
+          boomEl.setAttribute('opacity', '0');
+          yayEl.setAttribute('opacity', '0');
+          msgEl.textContent = '🏗️ 一層一層慢慢往上疊…看看穩不穩！';
+          msgEl.className = 'text-xs sm:text-sm font-black text-amber-800 min-h-[2.4em] flex items-center justify-center';
+
+          const step = (now) => {
+            if (!container.isConnected) return;
+            const t = Math.min(1, (now - startTs) / dur);
+
+            // 0..0.48：三層依序從上方降落到位
+            const drop = (u) => {
+              const c = Math.max(0, Math.min(1, u));
+              return 1 - Math.pow(1 - c, 3);
+            };
+            const d0 = drop(t / 0.16);
+            const d1 = drop((t - 0.16) / 0.16);
+            const d2 = drop((t - 0.32) / 0.16);
+
+            let x0 = 150, curY0 = -30 + (y0 + 30) * d0, r0 = 0;
+            let x1 = 150, curY1 = -40 + (y1 + 40) * d1, r1 = 0;
+            let x2 = 150, curY2 = -40 + (y2 + 40) * d2, r2 = 0;
+
+            if (unstable && t > 0.48) {
+              const u = (t - 0.48) / 0.52;
+              if (u < 0.45) {
+                // 左右劇烈搖晃警告！
+                const w = u / 0.45;
+                const sway = Math.sin(w * Math.PI * 5) * (4 + w * 14);
+                if (!b0.flatTop) {
+                  x0 = 150 - sway * 0.45;
+                  r0 = -sway * 2;
+                  x1 = 150 + sway * 0.7;
+                  r1 = sway * 1.1;
+                  x2 = 150 + sway * 1.2;
+                  r2 = sway * 1.5;
+                } else {
+                  // 中間層是球：中間與最上層劇烈搖晃！
+                  x1 = 150 - sway * 0.35;
+                  r1 = -sway * 2;
+                  x2 = 150 + sway * 1.3;
+                  r2 = sway * 1.8;
+                }
+              } else {
+                // 碰一聲垮掉摔散！
+                const c = (u - 0.45) / 0.55;
+                const ec = c * c;
+                boomEl.setAttribute('opacity', Math.min(1, c * 2.5).toFixed(2));
+                if (!b0.flatTop) {
+                  // 底座球向左滾走，中層與上層向右翻倒落地！
+                  x0 = 150 - 78 * ec;
+                  curY0 = y0;
+                  r0 = -320 * ec;
+                  x1 = 150 + 52 * ec;
+                  curY1 = y1 + (floorY - b1.h / 2 - y1) * ec;
+                  r1 = 78 * ec;
+                  x2 = 150 + 96 * ec;
+                  curY2 = y2 + (floorY - b2.h / 2 - y2) * ec;
+                  r2 = 135 * ec;
+                } else {
+                  // 中間球滾落左邊，最上層翻摔右邊！
+                  x1 = 150 - 74 * ec;
+                  curY1 = y1 + (floorY - b1.h / 2 - y1) * ec;
+                  r1 = -260 * ec;
+                  x2 = 150 + 72 * ec;
+                  curY2 = y2 + (floorY - b2.h / 2 - y2) * ec;
+                  r2 = 115 * ec;
+                }
+              }
+            }
+
+            el0.setAttribute('transform', `translate(${x0.toFixed(1)},${curY0.toFixed(1)}) rotate(${r0.toFixed(1)})`);
+            el1.setAttribute('transform', `translate(${x1.toFixed(1)},${curY1.toFixed(1)}) rotate(${r1.toFixed(1)})`);
+            el2.setAttribute('transform', `translate(${x2.toFixed(1)},${curY2.toFixed(1)}) rotate(${r2.toFixed(1)})`);
+
+            if (t < 1) {
+              rafId = requestAnimationFrame(step);
+            } else {
+              rafId = null;
+              if (unstable) {
+                vState.towerBuiltStable = false;
+                msgEl.textContent = '💥 哎呀！高塔垮掉啦！「⚽ 足球」只有彎曲的面，放在下面或中間撐不住喔！換成有平平的面的積木再試試！';
+                msgEl.className = 'text-xs sm:text-sm font-black text-rose-600 min-h-[2.4em] flex items-center justify-center';
+                MathKit.SoundFX.wrong();
+              } else {
+                vState.towerBuiltStable = true;
+                yayEl.setAttribute('opacity', '1');
+                msgEl.textContent = '🎉 成功！三層高塔穩穩站住不會垮掉！按下方「🏗️ 確認穩固高塔！」過關！';
+                msgEl.className = 'text-xs sm:text-sm font-black text-emerald-700 min-h-[2.4em] flex items-center justify-center';
+                MathKit.SoundFX.pop(5);
+              }
+            }
+          };
+          rafId = requestAnimationFrame(step);
+        });
+      };
+      renderStack();
+    }
+  }
+
+  function renderSolidSort(container, cfg, vState) {
+    const items = cfg.items || [];
+    const bins = cfg.bins || [];
+    if (!vState.placed || typeof vState.placed !== 'object') {
+      vState.placed = {};
+      if (vState.solved) items.forEach(it => { vState.placed[it.id] = it.bin; });
+    }
+    if (!vState.wrongIds) vState.wrongIds = [];
+    const pickNext = () => {
+      const nxt = items.find(it => !vState.placed[it.id]);
+      return nxt ? nxt.id : null;
+    };
+    if (!vState.activeItemId || vState.placed[vState.activeItemId]) vState.activeItemId = pickNext();
+
+    const draw = () => {
+      const unplaced = items.filter(it => !vState.placed[it.id]);
+      if (!vState.activeItemId || vState.placed[vState.activeItemId]) {
+        vState.activeItemId = unplaced.length ? unplaced[0].id : null;
+      }
+      const wrongSet = new Set(vState.wrongIds || []);
+      container.innerHTML = `
+        <div class="w-full space-y-2.5">
+          ${!vState.solved ? `
+            <div class="bg-[#FFF8E6] border-2 border-[#EED29A] rounded-2xl p-2.5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-black text-[#7A3B08]">
+                  ${unplaced.length ? '👆 ① 選一件生活物品 → ② 點下方對應的分類籃！' : '🎉 全部放進籃子了！點下方「✅ 確認分類！」檢查！'}
+                </span>
+                <button type="button" data-sld-reset class="px-2.5 py-0.5 rounded-full bg-white border border-[#DFC59A] text-xs font-black text-[#7A3B08] cursor-pointer">🔄 重分</button>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${items.map(it => {
+                  const isPlaced = !!vState.placed[it.id];
+                  const isSel = vState.activeItemId === it.id;
+                  return `
+                    <button type="button" data-sld-item="${it.id}" ${isPlaced ? 'disabled' : ''}
+                      class="rounded-2xl border-2 p-1.5 flex flex-col items-center gap-0.5 transition ${
+                        isPlaced
+                          ? 'bg-stone-100 border-stone-200 opacity-30 cursor-default'
+                          : isSel
+                            ? 'bg-amber-50 border-[#D97706] ring-2 ring-amber-300 scale-105 cursor-pointer'
+                            : 'bg-white border-[#D6B98C] cursor-pointer'
+                      }">
+                      ${SOLID_ITEM_SVG[it.art] || ''}
+                      <span class="text-xs font-black text-[#4A2002]">${it.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="grid ${bins.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'} gap-2">
+            ${bins.map(b => {
+              const inside = items.filter(it => vState.placed[it.id] === b.id);
+              return `
+                <div data-sld-bin="${b.id}" class="rounded-2xl border-[2.5px] p-2 min-h-[104px] flex flex-col gap-1.5 transition ${
+                  !vState.solved && vState.activeItemId
+                    ? 'bg-white border-[#C99D63] hover:border-[#D97706] cursor-pointer'
+                    : 'bg-[#FFFDF7] border-[#E5CFA8]'
+                }">
+                  <div class="text-center rounded-xl px-2 py-1 text-xs sm:text-sm font-black" style="background:${b.bg || '#FEF3C7'};color:#4A2002">
+                    ${b.label}
+                  </div>
+                  <div class="flex flex-wrap justify-center gap-1.5 my-auto">
+                    ${inside.length
+                      ? inside.map(it => `
+                          <button type="button" data-sld-remove="${it.id}" ${vState.solved ? 'disabled' : ''}
+                            class="rounded-xl border-2 px-1.5 py-0.5 flex flex-col items-center cursor-pointer ${wrongSet.has(it.id) ? 'border-rose-500 bg-rose-50' : 'border-emerald-300 bg-emerald-50/40'}">
+                            <div class="scale-75 -my-1.5">${SOLID_ITEM_SVG[it.art] || ''}</div>
+                            <span class="text-[11px] font-black text-[#4A2002]">${it.label}</span>
+                          </button>
+                        `).join('')
+                      : `<span class="text-[11px] font-bold text-[#B08A60]">點這裡放入</span>`
+                    }
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      if (vState.solved) return;
+
+      container.querySelectorAll('[data-sld-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.activeItemId = btn.dataset.sldItem;
+          draw();
+        });
+      });
+      container.querySelectorAll('[data-sld-bin]').forEach(binEl => {
+        binEl.addEventListener('click', (e) => {
+          if (e.target.closest('[data-sld-remove]')) return;
+          if (!vState.activeItemId) return;
+          MathKit.SoundFX.click();
+          vState.placed[vState.activeItemId] = binEl.dataset.sldBin;
+          vState.wrongIds = [];
+          vState.activeItemId = pickNext();
+          draw();
+        });
+      });
+      container.querySelectorAll('[data-sld-remove]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          MathKit.SoundFX.click();
+          const id = btn.dataset.sldRemove;
+          delete vState.placed[id];
+          vState.activeItemId = id;
+          vState.wrongIds = [];
+          draw();
+        });
+      });
+      const rBtn = container.querySelector('[data-sld-reset]');
+      if (rBtn) {
+        rBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.placed = {};
+          vState.wrongIds = [];
+          vState.activeItemId = items[0] ? items[0].id : null;
+          draw();
+        });
+      }
+    };
+    draw();
+  }
+
+  /* =====================================================================
      15. 互動算式列式積木教具 (expr_builder：支援整數、小數、分數列式並即時驗證)
      ===================================================================== */
   function evalMathExpr(tokens) {
@@ -7058,6 +7672,8 @@
       case 'shape_sort': return renderShapeSort(container, visualCfg, vState);
       case 'shape_craft': return renderShapeCraft(container, visualCfg, vState);
       case 'geo_mid_lab': return renderGeoMidLab(container, visualCfg, vState);
+      case 'solid_lab': return renderSolidLab(container, visualCfg, vState);
+      case 'solid_sort': return renderSolidSort(container, visualCfg, vState);
       case 'expr_builder': return renderExprBuilder(container, visualCfg, vState);
       case 'circle_lab': return renderCircleLab(container, visualCfg, vState);
       case 'decimal_div_lab': return renderDecimalDivLab(container, visualCfg, vState);

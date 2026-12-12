@@ -138,6 +138,143 @@ Object.assign(window.MATH_UNITS, {
     ]
   },
 
+  'geo-low-2': {
+    id: 'geo-low-2',
+    grade: 'low',
+    gradeLabel: '低年級（1–2 年級）',
+    topic: '立體形體',
+    order: 7,
+    icon: '🧱',
+    title: '低年級｜立體形體積木屋',
+    coverTitle: '立體形體積木屋',
+    coverDesc: '分清楚立體和平面的不同，觀察平平的面與彎曲的面，\n動手玩斜坡滾動、積木疊疊樂和生活立體物品分類！',
+    subtitle: '平平的面與彎曲的面、滾動與疊積木實驗！',
+    badgeIcon: '🧱',
+    badgeName: '立體積木小達人勳章',
+    summary: '先認識立體形體與平面圖形的不同，再觀察平平的面與彎曲的面，透過斜坡滾動動畫、會穩穩站或垮掉的疊積木動畫，以及生活立體物品動手分類學會正方體、長方體、圓柱與球！',
+    missions: [
+      {
+        id: 'gl2_1',
+        chapter: '平面和立體哪裡不一樣？',
+        prompt: '先比較上面兩張圖！哪一種東西「拿在手裡胖胖的、有厚度、佔空間」，是真正的「立體形體」？',
+        hint: '畫在紙上扁扁薄薄、沒有厚度的是「平面圖形」；拿在手裡胖胖的、有厚度又佔空間的是「立體形體」喔！',
+        visual: { kind: 'solid_lab', mode: 'flat_vs_3d' },
+        inputType: 'choice',
+        choices: [
+          { label: '📄 畫在紙上扁扁的正方形', value: 'flat' },
+          { label: '🎲 拿在手裡有厚度的骰子和足球', value: 'solid' },
+          { label: '✏️ 紙上畫的一個扁扁圓圈', value: 'circle' }
+        ],
+        answer: 'solid',
+        answerText: '拿在手裡胖胖的、有厚度的骰子和足球（立體形體）'
+      },
+      {
+        id: 'gl2_2',
+        chapter: '認識「平平的面」與「彎曲的面」',
+        prompt: '點上方切換四種立體形體觀察！哪一種立體形體「同時有平平的面，又有彎曲的面」？',
+        hint: '正方體和長方體全部都是平平的面；球全部都是彎曲的面；只有圓柱上下有兩個平平的圓面、中間有一圈彎曲的面！',
+        visual: { kind: 'solid_lab', mode: 'faces' },
+        inputType: 'choice',
+        choices: [
+          { label: '🎲 正方體', value: 'cube' },
+          { label: '📦 長方體', value: 'box' },
+          { label: '🥫 圓柱', value: 'can' },
+          { label: '⚽ 球', value: 'sphere' }
+        ],
+        answer: 'can',
+        answerText: '圓柱（上下有 2 個平平的圓面 ＋ 中間有 1 個彎曲的面）'
+      },
+      {
+        id: 'gl2_3',
+        chapter: '斜坡滾動實驗室（動畫觀察）',
+        prompt: '切換四種物品按「▶️ 放上斜坡試試看！」看看誰會一路滾下來！為什麼足球和躺著的罐頭特別「容易滾動」？',
+        hint: '看看滾動動畫：有「彎曲的面」碰著斜坡就會順順滾下去；全部都是「平平的面」就會穩穩停在斜坡上！',
+        visual: { kind: 'solid_lab', mode: 'roll_sim' },
+        inputType: 'choice',
+        choices: [
+          { label: '因為它們有「彎曲的面」', value: 'curve' },
+          { label: '因為它們全部都是「平平的面」', value: 'flat' },
+          { label: '因為它們畫在紙上是扁的', value: 'paper' }
+        ],
+        answer: 'curve',
+        answerText: '因為它們有「彎曲的面」（球和躺著的圓柱都容易滾動）'
+      },
+      {
+        id: 'gl2_4',
+        chapter: '積木疊疊樂（疊錯真的會垮掉！）',
+        prompt: '先按「🏗️ 開始往上疊！」看看把球放底座會發生什麼事！接著調整三層積木，疊出一座「穩穩不會垮掉」的三層高塔！',
+        hint: '「⚽ 足球」只有彎曲的面，放在①最下面或②中間會滾動害高塔垮掉！把底座和中間都換成有平平的面的面紙盒、方積木或站立罐頭，再測試一次吧！',
+        visual: { kind: 'solid_lab', mode: 'stack_sim' },
+        inputType: 'solid_stack',
+        answerText: '太穩了！下面和中間都用有「平平的面」的積木，高塔就不會垮掉！'
+      },
+      {
+        id: 'gl2_5',
+        chapter: '生活物品分類①：找找它們是什麼形體',
+        prompt: '玩分類！把這 6 件生活中常見的立體物品，分進正確的形體分類籃裡！',
+        hint: '骰子與魔術方塊六面一樣大＝正方體；面紙盒與牛奶盒長長方方＝長方體；飲料罐＝圓柱；足球＝球！',
+        visual: {
+          kind: 'solid_sort',
+          bins: [
+            { id: 'cube',   label: '🎲 正方體', bg: '#FEF3C7' },
+            { id: 'box',    label: '📦 長方體', bg: '#DBEAFE' },
+            { id: 'can',    label: '🥫 圓柱',   bg: '#FCE7F3' },
+            { id: 'sphere', label: '⚽ 球',     bg: '#DCFCE7' }
+          ],
+          items: [
+            { id: 'o1', art: 'dice',   label: '骰子',     bin: 'cube' },
+            { id: 'o2', art: 'tissue', label: '面紙盒',   bin: 'box' },
+            { id: 'o3', art: 'can',    label: '飲料罐',   bin: 'can' },
+            { id: 'o4', art: 'soccer', label: '足球',     bin: 'sphere' },
+            { id: 'o5', art: 'rubik',  label: '魔術方塊', bin: 'cube' },
+            { id: 'o6', art: 'milk',   label: '牛奶盒',   bin: 'box' }
+          ]
+        },
+        inputType: 'shape_sort',
+        answerText: '正方體、長方體、圓柱與球的生活物品全部分類正確！'
+      },
+      {
+        id: 'gl2_6',
+        chapter: '生活物品分類②：易堆疊 vs 易滾動',
+        prompt: '依照「易堆疊（平平的面）」和「易滾動（彎曲的面）」，把 6 件生活立體物品分進這 3 個籃子裡！',
+        hint: '骰子和面紙盒只有平面→只能穩穩堆疊；足球和籃球只有曲面→容易滾來滾去；飲料罐和電池平面曲面都有→站著能疊、躺著能滾！',
+        visual: {
+          kind: 'solid_sort',
+          bins: [
+            { id: 'stack_only', label: '🧱 易堆疊（只有平平的面）', bg: '#DBEAFE' },
+            { id: 'roll_only',  label: '⚽ 易滾動（只有彎曲的面）', bg: '#DCFCE7' },
+            { id: 'both',       label: '🥫 站著能疊・躺著能滾',     bg: '#FEF3C7' }
+          ],
+          items: [
+            { id: 'r1', art: 'dice',       label: '骰子',   bin: 'stack_only' },
+            { id: 'r2', art: 'soccer',     label: '足球',   bin: 'roll_only' },
+            { id: 'r3', art: 'can',        label: '飲料罐', bin: 'both' },
+            { id: 'r4', art: 'tissue',     label: '面紙盒', bin: 'stack_only' },
+            { id: 'r5', art: 'basketball', label: '籃球',   bin: 'roll_only' },
+            { id: 'r6', art: 'battery',    label: '電池',   bin: 'both' }
+          ]
+        },
+        inputType: 'shape_sort',
+        answerText: '平面易堆疊、曲面易滾動，圓柱站著能疊躺著能滾，全都分清楚囉！'
+      },
+      {
+        id: 'gl2_7',
+        chapter: '小小建築師大考驗',
+        prompt: '可可想用「📦 面紙盒、🥫 站立罐頭、⚽ 足球」疊一座不會垮掉的三層高塔！想一想，「⚽ 足球」只能放在哪一層？',
+        hint: '足球整個都是彎曲的面，如果在它上面再放別的積木一定會滑落垮掉！所以足球只能放在「最上面」喔！',
+        visual: { kind: 'solid_lab', mode: 'faces' },
+        inputType: 'choice',
+        choices: [
+          { label: '放最下面當底座', value: 'bottom' },
+          { label: '放中間當夾心', value: 'mid' },
+          { label: '只能放在最上面', value: 'top' }
+        ],
+        answer: 'top',
+        answerText: '只能放在最上面（面紙盒與站立罐頭有平平的面，才適合當底座和中間層）'
+      }
+    ]
+  },
+
   'geo-mid-2': {
     id: 'geo-mid-2',
     grade: 'mid',

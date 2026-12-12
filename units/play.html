@@ -130,7 +130,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.21.2"></script>
+  <script defer src="../assets/site-version.js?v=1.22.0"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -209,14 +209,14 @@
   </div>
 
   <script src="../assets/shared-kit.js?v=1.20.0"></script>
-  <script src="../assets/zhuyin-low.js?v=1.21.1"></script>
-  <script src="../assets/visuals.js?v=1.21.2"></script>
+  <script src="../assets/zhuyin-low.js?v=1.22.0"></script>
+  <script src="../assets/visuals.js?v=1.22.0"></script>
   <script src="../assets/units-early.js?v=1.21.0"></script>
   <script src="../assets/units-low-arith.js?v=20261210a"></script>
   <script src="../assets/units-ops.js?v=20261207w"></script>
   <script src="../assets/units-fractions.js?v=20261208s"></script>
   <script src="../assets/units-decimals.js?v=20261208t"></script>
-  <script src="../assets/units-geometry.js?v=1.21.1"></script>
+  <script src="../assets/units-geometry.js?v=1.22.0"></script>
   <script src="../assets/units-circles.js?v=20261208b"></script>
   <script>
     (function () {
@@ -505,6 +505,7 @@
           'early-low-4': 'cottage_bakery.webp',
           'early-low-5': 'cottage_slate.webp',
           'geo-low-1':   'cottage_terracotta.webp',
+          'geo-low-2':   'cottage_bakery.webp',
           'frac-low-1':  'cottage_terracotta.webp',
           'frac-low-2':  'cottage_bakery.webp',
           'dec-low-1':   'cottage_slate.webp',
@@ -702,7 +703,8 @@
         }
 
         if (m.inputType === 'pie_select' || m.inputType === 'egg_select' || m.inputType === 'grid_select' ||
-            m.inputType === 'time_order' || m.inputType === 'clock_place' || m.inputType === 'shape_sort' || m.inputType === 'shape_craft') {
+            m.inputType === 'time_order' || m.inputType === 'clock_place' || m.inputType === 'shape_sort' || m.inputType === 'shape_craft' ||
+            m.inputType === 'solid_stack') {
           const btnMap = {
             pie_select: '🍰 確認出餐！',
             egg_select: '📦 確認裝盒！',
@@ -710,6 +712,7 @@
             time_order: '✅ 確認順序！',
             clock_place: '⏰ 確認指針！',
             shape_sort: '✅ 確認分類！',
+            solid_stack: '🏗️ 確認穩固高塔！',
             shape_craft: (m.visual && m.visual.mode === 'create') ? '🎨 完成我的作品！' : '🧩 確認拼裝！'
           };
           const btnText = btnMap[m.inputType] || '✅ 確認答案！';
@@ -1018,6 +1021,14 @@
                   const nameMap = { triangle: '三角形', square: '正方形', rect: '長方形', circle: '圓形' };
                   markWrong(`畫作還少了「${missing.map(r => nameMap[r]).join('、')}」喔！補上就能完成創作！`);
                 }
+              }
+            });
+          } else if (m.inputType === 'solid_stack') {
+            document.getElementById('btn-check-interactive').addEventListener('click', (e) => {
+              if (state.vState.towerBuiltStable) {
+                markCorrect(m, e.currentTarget);
+              } else {
+                markWrong('高塔還沒測試成功或剛才垮掉囉！請把「① 最下面」和「② 中間層」換成有平平的面的積木，再按「🏗️ 開始往上疊！」測試！');
               }
             });
           } else if (m.inputType === 'fraction') {

@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/shared.css?v=1.19.0" />
-  <script defer src="./assets/site-version.js?v=1.21.2"></script>
+  <script defer src="./assets/site-version.js?v=1.22.0"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-5">
@@ -129,7 +129,7 @@
   <script src="./assets/units-ops.js?v=20261207u"></script>
   <script src="./assets/units-fractions.js?v=20261208s"></script>
   <script src="./assets/units-decimals.js?v=20261208t"></script>
-  <script src="./assets/units-geometry.js?v=1.21.1"></script>
+  <script src="./assets/units-geometry.js?v=1.22.0"></script>
   <script src="./assets/units-circles.js?v=20261207y"></script>
   <script>
     (function () {
@@ -153,6 +153,7 @@
         'early-low-7':   '百位 100 元、進位到百位與連續借位慢速動畫',
         'early-low-5':   '排時間長短、24 小時日夜、整點半點與擺放時鐘指針',
         'geo-low-1':     '認識正方長方三角圓形，玩分類、數數、切割、拼裝與創作',
+        'geo-low-2':     '立體與平面差別、平面曲面、斜坡滾動、會垮掉的疊積木與生活分類',
         'mul-low-1':     '手指、橘子與筷子連加變乘法，熟練 2～5 乘法',
         'mul-low-2':     '雞蛋盒、章魚腳與甜甜圈圖解，熟練 6～9 乘法',
         'mul-low-3':     '空盤 0 顆、草莓 1 顆與糖果 10 顆，搞懂 0/1/10 乘法',
@@ -228,7 +229,7 @@
 
       // 從具體觀察到運算，再進入多步驟應用與資優挑戰。
       const difficultyOrder = [
-        'early-low-1', 'early-low-2', 'early-low-5', 'geo-low-1', 'early-low-3', 'early-low-4',
+        'early-low-1', 'early-low-2', 'early-low-5', 'geo-low-1', 'geo-low-2', 'early-low-3', 'early-low-4',
         'early-low-6', 'early-low-7', 'mul-low-1', 'mul-low-3', 'mul-low-2',
         'frac-low-1', 'frac-low-2', 'dec-low-1', 'low-gifted',
         'geo-mid-2', 'geo-mid-1', 'circle-mid-1', 'frac-mid-1', 'dec-mid-1', 'frac-mid-2',
@@ -275,6 +276,7 @@
         '小數':       'bg-cyan-100 text-cyan-800 border-cyan-300',
         '周長與面積': 'bg-emerald-100 text-emerald-800 border-emerald-300',
         '平面圖形':   'bg-pink-100 text-pink-800 border-pink-300',
+        '立體形體':   'bg-teal-100 text-teal-800 border-teal-300',
         '幾何百科':   'bg-indigo-100 text-indigo-800 border-indigo-300',
         '資優動腦':   'bg-amber-100 text-amber-900 border-amber-400'
       };
