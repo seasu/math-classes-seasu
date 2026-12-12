@@ -5062,7 +5062,7 @@
         cuboid2: { name: '長方體②（2 正方＋4 長方）', dims: [82, 42, 42], colors: ['#BAE6FD', '#BAE6FD', '#BAE6FD', '#BAE6FD', '#86EFAC', '#86EFAC'], desc: '像長條餅乾盒！左右兩頭是「2 個一樣大的正方形」，中間一圈是「4 個一樣大的長方形」！', badges: ['🟩 2 個正方形（左右）', '🟦 4 個長方形（圍一圈）'] }
       };
 
-      const renderBoxSvg = (sp, ry) => {
+      const renderBoxSvg = (sp, ry, rx) => {
         const [lx, ly, lz] = sp.dims;
         const hx = lx / 2, hy = ly / 2, hz = lz / 2;
         const V = [
@@ -5077,9 +5077,8 @@
           { idx:[0,3,7,4], c: sp.colors[4] }, // left
           { idx:[1,2,6,5], c: sp.colors[5] }  // right
         ];
-        const rx = -0.45;
         const rv = V.map(p => rot3D(p, rx, ry));
-        const pv = rv.map(p => proj3D(p, 96, 66, 1.05));
+        const pv = rv.map(p => proj3D(p, 96, 68, 1.04));
         const sorted = F.map(f => {
           const z = f.idx.reduce((s, i) => s + rv[i][2], 0) / 4;
           return { ...f, z };
@@ -5091,7 +5090,12 @@
       };
 
       if (typeof vState.typeRot !== 'number') vState.typeRot = 0.62;
+      if (typeof vState.typeRx !== 'number') vState.typeRx = -0.45;
+      let spinRaf = null;
+      let spinning = false;
+
       const draw = () => {
+        if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = null; spinning = false; }
         const sp = specs[vState.typeTab] || specs.cuboid2;
         container.innerHTML = `
           <div class="w-full space-y-2">
@@ -5101,9 +5105,9 @@
               `).join('')}
             </div>
             <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <div class="flex flex-col items-center gap-1 shrink-0">
-                <svg viewBox="0 0 192 132" class="w-44 h-30">${renderBoxSvg(sp, vState.typeRot)}</svg>
-                <button type="button" data-ct-spin class="btn-cream px-3 py-0.5 rounded-full text-xs font-black cursor-pointer">🔄 轉個角度看</button>
+              <div class="flex flex-col items-center gap-1.5 shrink-0 select-none">
+                <svg data-ct-svg viewBox="0 0 192 136" class="w-48 h-36 touch-none cursor-grab active:cursor-grabbing">${renderBoxSvg(sp, vState.typeRot, vState.typeRx)}</svg>
+                <button type="button" data-ct-spin class="btn-amber-3d px-3.5 py-1 rounded-full text-xs font-black cursor-pointer">🔄 360° 翻轉看全部的面</button>
               </div>
               <div class="text-left space-y-1.5">
                 <div class="text-base font-black text-[#4A2002]">${sp.name}</div>
@@ -5115,8 +5119,70 @@
             </div>
           </div>
         `;
-        container.querySelectorAll('[data-ct-tab]').forEach(b => b.addEventListener('click', () => { MathKit.SoundFX.click(); vState.typeTab = b.dataset.ctTab; draw(); }));
-        container.querySelector('[data-ct-spin]').addEventListener('click', () => { MathKit.SoundFX.click(); vState.typeRot += 0.65; draw(); });
+        const svgEl = container.querySelector('[data-ct-svg]');
+        const spinBtn = container.querySelector('[data-ct-spin]');
+
+        const stopSpin = () => {
+          spinning = false;
+          if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = null; }
+          if (spinBtn) spinBtn.textContent = '🔄 360° 翻轉看全部的面';
+        };
+
+        const startSpin = () => {
+          if (spinRaf) cancelAnimationFrame(spinRaf);
+          spinning = true;
+          spinBtn.textContent = '⏸ 暫停翻轉';
+          const startRy = vState.typeRot;
+          const startRx = vState.typeRx;
+          const t0 = performance.now();
+          const dur = 4200; // 平滑轉完整 360° 並搭配上下仰俯，6 個面全部一覽無遺！
+          const step = (now) => {
+            if (!container.isConnected || !spinning) return;
+            const u = Math.min(1, (now - t0) / dur);
+            vState.typeRot = startRy + u * Math.PI * 2;
+            vState.typeRx = startRx + Math.sin(u * Math.PI * 2) * 0.42;
+            svgEl.innerHTML = renderBoxSvg(sp, vState.typeRot, vState.typeRx);
+            if (u < 1) {
+              spinRaf = requestAnimationFrame(step);
+            } else {
+              vState.typeRot = startRy;
+              vState.typeRx = startRx;
+              svgEl.innerHTML = renderBoxSvg(sp, vState.typeRot, vState.typeRx);
+              stopSpin();
+            }
+          };
+          spinRaf = requestAnimationFrame(step);
+        };
+
+        // 支援手指／滑鼠 360° 自由拖曳翻轉立體形體
+        let drag = false, lx = 0, ly = 0;
+        svgEl.addEventListener('pointerdown', (e) => {
+          stopSpin();
+          drag = true; lx = e.clientX; ly = e.clientY;
+          try { svgEl.setPointerCapture(e.pointerId); } catch {}
+        });
+        svgEl.addEventListener('pointermove', (e) => {
+          if (!drag) return;
+          vState.typeRot += (e.clientX - lx) * 0.022;
+          vState.typeRx += (e.clientY - ly) * 0.022;
+          lx = e.clientX; ly = e.clientY;
+          svgEl.innerHTML = renderBoxSvg(sp, vState.typeRot, vState.typeRx);
+        });
+        const endDrag = () => { drag = false; };
+        svgEl.addEventListener('pointerup', endDrag);
+        svgEl.addEventListener('pointercancel', endDrag);
+
+        container.querySelectorAll('[data-ct-tab]').forEach(b => b.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          stopSpin();
+          vState.typeTab = b.dataset.ctTab;
+          draw();
+        }));
+        spinBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (spinning) stopSpin();
+          else startSpin();
+        });
       };
       draw();
       return;
@@ -5329,10 +5395,10 @@
       return;
     }
 
-    // ④ 互動 3D 裁開與展開圖實驗室（正方體多種裁剪方向＋兩種長方體展開圖！）(net_unfold)
+    // ④ 互動 3D 裁開與展開圖實驗室（由立體 3D → 慢速裁開展開成平面！正方體多種方向＋兩種長方體）(net_unfold)
     if (mode === 'net_unfold') {
       if (!vState.netKey) vState.netKey = 'cube_cross';
-      if (typeof vState.foldPct !== 'number') vState.foldPct = 0; // 0 = 展開平躺, 100 = 摺成立體
+      if (typeof vState.unfoldPct !== 'number') vState.unfoldPct = 0; // 0 = 立體積木, 100 = 裁開成平面展開圖
       let rafId = null;
 
       const S = 40;
@@ -5432,6 +5498,7 @@
       const draw = () => {
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         const net = NETS[vState.netKey] || NETS.cube_cross;
+        const foldFromUnfold = (u) => 100 - u; // unfold=0 → 立體(fold=100), unfold=100 → 展開平面(fold=0)
         container.innerHTML = `
           <div class="w-full space-y-2 text-center">
             <div class="flex justify-center gap-1 flex-wrap">
@@ -5441,17 +5508,17 @@
             </div>
             <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-1.5">
               <svg data-nu-svg viewBox="0 0 300 192" class="w-full max-w-[330px] h-auto mx-auto select-none">
-                ${renderFoldSvg(net, vState.foldPct)}
+                ${renderFoldSvg(net, foldFromUnfold(vState.unfoldPct))}
               </svg>
               <div class="text-xs font-bold text-[#6E4014]">${net.desc}</div>
               <div class="flex items-center gap-2 max-w-[250px] mx-auto">
-                <span class="text-[11px] font-black text-[#8A5A32]">✂️ 展開</span>
-                <input data-nu-slider type="range" min="0" max="100" value="${Math.round(vState.foldPct)}" class="flex-1 accent-[#D97706] cursor-pointer" />
                 <span class="text-[11px] font-black text-[#8A5A32]">📦 立體</span>
+                <input data-nu-slider type="range" min="0" max="100" value="${Math.round(vState.unfoldPct)}" class="flex-1 accent-[#D97706] cursor-pointer" />
+                <span class="text-[11px] font-black text-[#8A5A32]">✂️ 展開</span>
               </div>
             </div>
             <button type="button" data-nu-anim class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-              ${vState.foldPct >= 50 ? '✂️ 慢速裁開成展開圖！' : '📦 慢速摺成立體積木！'}
+              ${vState.unfoldPct < 50 ? '✂️ 慢速裁開成展開圖！' : '📦 慢速摺回立體積木！'}
             </button>
           </div>
         `;
@@ -5463,32 +5530,33 @@
         container.querySelectorAll('[data-nu-tab]').forEach(b => b.addEventListener('click', () => {
           MathKit.SoundFX.click();
           vState.netKey = b.dataset.nuTab;
+          vState.unfoldPct = 0; // 切換形狀時先呈現完整立體，方便再次體驗由立體裁開成平面！
           draw();
         }));
         slider.addEventListener('input', () => {
           if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-          vState.foldPct = Number(slider.value);
-          svgEl.innerHTML = renderFoldSvg(net, vState.foldPct);
-          animBtn.textContent = vState.foldPct >= 50 ? '✂️ 慢速裁開成展開圖！' : '📦 慢速摺成立體積木！';
+          vState.unfoldPct = Number(slider.value);
+          svgEl.innerHTML = renderFoldSvg(net, foldFromUnfold(vState.unfoldPct));
+          animBtn.textContent = vState.unfoldPct < 50 ? '✂️ 慢速裁開成展開圖！' : '📦 慢速摺回立體積木！';
         });
         animBtn.addEventListener('click', () => {
           MathKit.SoundFX.click();
           if (rafId) cancelAnimationFrame(rafId);
-          const from = vState.foldPct;
-          const to = from >= 50 ? 0 : 100;
+          const from = vState.unfoldPct;
+          const to = from < 50 ? 100 : 0; // 預設 0(立體) → 100(平面展開圖)！
           const startTs = performance.now();
           const dur = 2200;
           const step = (now) => {
             if (!container.isConnected) return;
             const u = Math.min(1, (now - startTs) / dur);
             const eu = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-            vState.foldPct = from + (to - from) * eu;
-            slider.value = String(Math.round(vState.foldPct));
-            svgEl.innerHTML = renderFoldSvg(net, vState.foldPct);
+            vState.unfoldPct = from + (to - from) * eu;
+            slider.value = String(Math.round(vState.unfoldPct));
+            svgEl.innerHTML = renderFoldSvg(net, foldFromUnfold(vState.unfoldPct));
             if (u < 1) rafId = requestAnimationFrame(step);
             else {
               rafId = null;
-              animBtn.textContent = vState.foldPct >= 50 ? '✂️ 慢速裁開成展開圖！' : '📦 慢速摺成立體積木！';
+              animBtn.textContent = vState.unfoldPct < 50 ? '✂️ 慢速裁開成展開圖！' : '📦 慢速摺回立體積木！';
             }
           };
           rafId = requestAnimationFrame(step);

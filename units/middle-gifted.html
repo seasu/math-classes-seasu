@@ -65,7 +65,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.23.0"></script>
+  <script defer src="../assets/site-version.js?v=1.23.1"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -175,6 +175,8 @@
     </div>
   </div>
 
+  <script src="../assets/shared-kit.js?v=1.23.1"></script>
+  <script src="../assets/visuals.js?v=1.23.1"></script>
   <script>
     /* =====================================================================
        1. CUTE VECTOR CALICO CAT MASCOT (Style D)
@@ -466,7 +468,8 @@
       { id: 'arrows',     num: 4, name: '箭頭大轉彎', badgeName: '方向領航員', badgeIcon: '🧭', badgeDesc: '用 4 個一組的餘數規律精準找出第 17 個方向！', missions: ['arrow_17'] },
       { id: 'sequence',   num: 5, name: '數字跳跳樂', badgeName: '數列跳跳王', badgeIcon: '🌟', badgeDesc: '看穿 +3、+4、+5、+6、+7 的階梯秘密！', missions: ['seq_next'] },
       { id: 'ages',       num: 6, name: '兄弟時光機', badgeName: '時光旅行家', badgeIcon: '⏰', badgeDesc: '掌握「年齡差永遠不變」的時光法則！', missions: ['age_sum30', 'age_3x', 'age_bro20'] },
-      { id: 'three_nums', num: 7, name: '三數密碼鎖', badgeName: '密碼解鎖王', badgeIcon: '👑', badgeDesc: '成功推理出總和為 22 的三個神秘數字（4、6、12）！', missions: ['three_lock'] }
+      { id: 'three_nums', num: 7, name: '三數密碼鎖', badgeName: '密碼解鎖王', badgeIcon: '👑', badgeDesc: '成功推理出總和為 22 的三個神秘數字（4、6、12）！', missions: ['three_lock'] },
+      { id: 'dice_net',   num: 8, name: '階梯骰子展開圖', badgeName: '骰子展開圖偵探', badgeIcon: '🎲', badgeDesc: '用「正對面相加＝7」破解階梯展開圖的全部點數！', missions: ['dice_stair'] }
     ];
 
     const ALL_MISSIONS = [
@@ -482,7 +485,21 @@
       { id: 'age_sum30',  chapter: 'ages',       type: 'ages',       sub: 'sum30', answer: 6,  unit: '年後', prompt: '哥哥今年 12 歲、弟弟今年 6 歲。幾年後，兩人年齡總和會是 30 歲？', hint: '今年總和是 12+6=18 歲，還差 12 歲。每過 1 年兩人各長大 1 歲（總和多 2 歲），12 ÷ 2 = ？' },
       { id: 'age_3x',     chapter: 'ages',       type: 'ages',       sub: 'x3',    answer: 3,  unit: '年前', prompt: '哥哥今年 12 歲、弟弟今年 6 歲。幾年前，哥哥的年齡是弟弟的 3 倍？', hint: '兩人永遠相差 6 歲！拉動時光機往回調，看看哥哥 9 歲、弟弟 3 歲是幾年前吧！' },
       { id: 'age_bro20',  chapter: 'ages',       type: 'ages',       sub: 'bro20', answer: 14, unit: '歲',   prompt: '哥哥今年 12 歲、弟弟今年 6 歲。當哥哥 20 歲時，弟弟幾歲？', hint: '兄弟倆永遠相差 12 − 6 = 6 歲喔！所以哥哥 20 歲時，弟弟是 20 − 6 = ？' },
-      { id: 'three_lock', chapter: 'three_nums', type: 'three_nums', prompt: '有三個不同的正整數，總和是 22：最大數字是最小的 3 倍，中間數字比最小的多 2，請問三個數字分別是多少？', hint: '把最小數字看成 1 份：最小是 1 份、中間是 1 份＋2、最大是 3 份。合起來 5 份＋2 ＝ 22，所以 5 份 ＝ 20，最小數字就是 20 ÷ 5 ＝ 4 喔！' }
+      { id: 'three_lock', chapter: 'three_nums', type: 'three_nums', prompt: '有三個不同的正整數，總和是 22：最大數字是最小的 3 倍，中間數字比最小的多 2，請問三個數字分別是多少？', hint: '把最小數字看成 1 份：最小是 1 份、中間是 1 份＋2、最大是 3 份。合起來 5 份＋2 ＝ 22，所以 5 份 ＝ 20，最小數字就是 20 ÷ 5 ＝ 4 喔！' },
+      {
+        id: 'dice_stair', chapter: 'dice_net', type: 'dice_stair',
+        prompt: '進階階梯展開圖！已經給了 1 點、3 點、5 點，請依照「正對面相加 ＝ 7 點」的骰子規則，點問號面填出「？①、？②、？③」各是幾點！',
+        hint: '先按「📦 摺成立體偷看對面！」找到配對：1 點的對面是 ？①（7−1＝6）；3 點的對面是 ？②（7−3＝4）；5 點的對面是 ？③（7−5＝2）！',
+        visual: {
+          kind: 'cube_lab',
+          mode: 'dice_net',
+          topology: 'stair',
+          labels: { A: 1, B: 3, C: 5 },
+          blanks: ['D', 'E', 'F'],
+          blankLabels: { D: '？①', E: '？②', F: '？③' },
+          expected: { D: 6, E: 4, F: 2 }
+        }
+      }
     ];
 
     const GIFTED_PACKS = {
@@ -490,9 +507,9 @@
         unitId: 'low-gifted',
         pill: '低年級・資優動腦',
         title: '低年級資優探險屋！',
-        desc: '觀察圓點排法、2×2 數正方形與年齡差！',
+        desc: '觀察圓點排法、2×2 數正方形、年齡差與階梯骰子展開圖！',
         badgeName: '低年級資優動腦勳章',
-        missionIds: ['dots_4', 'dots_5', 'sq_2x2', 'age_bro20']
+        missionIds: ['dots_4', 'dots_5', 'sq_2x2', 'age_bro20', 'dice_stair']
       },
       mid: {
         unitId: 'middle-gifted',
@@ -555,6 +572,7 @@
       ageMachineOpen: false,
       lockInputs: ['', '', ''],
       lockSolvedSets: [],
+      diceVisualState: {},
       activeInputId: null,
       pendingNextAfterBadge: false,
       animateMissionEnter: false,
@@ -596,6 +614,7 @@
       if (m.type === 'arrows') state.arrowGrouped = !!state.solved[m.id];
       if (m.type === 'sequence') state.seqDiffs = !!state.solved[m.id];
       if (m.type === 'ages') { state.ageOffset = 0; state.ageMachineOpen = false; }
+      if (m.type === 'dice_stair') { state.diceVisualState = { solved: !!state.solved[m.id] }; }
 
       render();
     }
@@ -630,7 +649,9 @@
       state.feedbackType = 'ok';
       state.feedbackMsg = mission.type === 'three_nums'
         ? '🔓 解鎖成功！三個數字就是 4、6、12（4 + 6 + 12 = 22）🎉'
-        : `答對囉！可可給你大大的讚！答案就是 ${answerDisplay} ${mission.unit || ''} 🎉`;
+        : mission.type === 'dice_stair'
+          ? '🎲 破解成功！？①＝6 點、？②＝4 點、？③＝2 點（1+6=7、3+4=7、5+2=7）🎉'
+          : `答對囉！可可給你大大的讚！答案就是 ${answerDisplay} ${mission.unit || ''} 🎉`;
 
       // Reveal visual celebration state
       if (mission.type === 'dots') state.dotsVisible = mission.targetFig;
@@ -915,6 +936,17 @@
         answerHTML = buildArrowChoicesHTML(m, isSolved);
       } else if (m.type === 'three_nums') {
         answerHTML = buildThreeLockControlsHTML(m, isSolved);
+      } else if (m.type === 'dice_stair') {
+        answerHTML = isSolved ? '' : `
+          <div class="flex items-center justify-center gap-2 max-w-md mx-auto pt-1">
+            <button id="btn-dice-submit" type="button" class="btn-amber-3d flex-1 sm:flex-none sm:px-7 min-h-[46px] py-2.5 rounded-full text-base font-black cursor-pointer">
+              🎲 確認骰子點數！
+            </button>
+            <button id="btn-hint" type="button" class="btn-cream min-h-[46px] px-4 py-2.5 rounded-full text-sm font-extrabold cursor-pointer shrink-0">
+              💡 提示
+            </button>
+          </div>
+        `;
       } else {
         answerHTML = buildNumericAnswerHTML(m, isSolved);
       }
@@ -1496,6 +1528,14 @@
        10. EVENT WIRING FOR VISUALS & ANSWERS
        ===================================================================== */
     function wireVisualEvents(m) {
+      if (m.type === 'dice_stair') {
+        const stageEl = document.getElementById('visual-stage');
+        if (stageEl && window.MathVisuals) {
+          state.diceVisualState.solved = !!state.solved[m.id];
+          window.MathVisuals.renderVisual(stageEl, m.visual, state.diceVisualState);
+        }
+        return;
+      }
       if (m.type === 'dots') {
         const b = document.getElementById('btn-dots-expand');
         if (b && !b.disabled) {
@@ -1608,6 +1648,29 @@
             }
           });
         });
+        return;
+      }
+
+      if (m.type === 'dice_stair') {
+        const sub = document.getElementById('btn-dice-submit');
+        if (sub && !isSolved) {
+          sub.addEventListener('click', (e) => {
+            const exp = (m.visual && m.visual.expected) || {};
+            const blanks = (m.visual && m.visual.blanks) || [];
+            const ans = (state.diceVisualState && state.diceVisualState.diceAns) || {};
+            if (blanks.some(b => !ans[b])) {
+              handleWrong('還有問號面還沒填入點數喔！全部填完再檢查！');
+              return;
+            }
+            const wrong = blanks.filter(b => ans[b] !== exp[b]);
+            if (!wrong.length) {
+              state.diceVisualState.solved = true;
+              handleCorrect(m, '6、4、2', e.currentTarget);
+            } else {
+              handleWrong('有問號面的點數不太對喔！點「📦 摺成立體偷看對面！」，記得正對面兩面相加一定要是 7 點！');
+            }
+          });
+        }
         return;
       }
 
@@ -1820,7 +1883,7 @@
         state.score = saved.score || 0;
         (saved.solvedIds || []).forEach(id => {
           const m = MISSIONS.find(x => x.id === id);
-          if (m) state.solved[id] = m.type === 'three_nums' ? '4、6、12' : m.answer;
+          if (m) state.solved[id] = m.type === 'three_nums' ? '4、6、12' : m.type === 'dice_stair' ? '6、4、2' : m.answer;
         });
         CHAPTERS.forEach(ch => {
           if (isChapterDone(ch)) state.badges[ch.id] = true;
@@ -1842,6 +1905,7 @@
       state.showHint = false;
       state.lockInputs = ['', '', ''];
       state.lockSolvedSets = [];
+      state.diceVisualState = {};
       persistGiftedProgress();
       closeMapModal();
       render();
@@ -1867,7 +1931,7 @@
       if (state.screen !== 'mission') return;
       const m = MISSIONS[state.missionIdx];
       if (!m || state.solved[m.id] !== undefined) return;
-      if (m.type === 'arrow') return;
+      if (m.type === 'arrow' || m.type === 'arrows' || m.type === 'dice_stair') return;
       const isThree = m.type === 'three_nums';
       const fallback = isThree ? ['lock-0', 'lock-1', 'lock-2'] : ['mission-num-input'];
       if (/^[0-9]$/.test(e.key)) {
@@ -1912,7 +1976,6 @@
       render();
     }
   </script>
-  <script src="../assets/shared-kit.js?v=1.20.0"></script>
   <script>
     const giftedEmbed = new URLSearchParams(location.search).get('embed') === '1' && window.parent && window.parent !== window;
     if (!giftedEmbed && window.MathKit && MathKit.VillageBGM) {
