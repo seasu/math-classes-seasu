@@ -919,7 +919,6 @@ Object.assign(window.MATH_UNITS, {
         chapter: '系統公式活用：反推角柱面數',
         prompt: '有一個角柱一共有 24 條邊（提示：柱體的邊數 ＝ 底面邊數 × 3），請問這個角柱一共有幾個「面」？',
         hint: '先反推底面邊數：24 ÷ 3 ＝ 8，所以這是「八角柱」！八角柱的面數 ＝ 底面邊數 ＋ 2 ＝ 8 ＋ 2 ＝ 10 個面！',
-        visual: { kind: 'prism_pyramid_lab', mode: 'formula_card' },
         inputType: 'number',
         unit: '個面',
         answer: 10,

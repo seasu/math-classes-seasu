@@ -6735,71 +6735,105 @@
       return [cx + p[0] * f, cy + p[1] * f, p[2]];
     };
 
-    // 共用：繪製任意 n 邊形柱體／錐體（支援 360° 旋轉、頂點亮燈、邊分色、底面微展開動畫）
+    // 共用：繪製任意 n 邊形柱體／錐體（支援 360° 旋轉、頂點亮燈、邊分色、底面與側面真實 3D 分離不拉長！）
     const drawPolySolid = (opts) => {
       const { kind, n, yaw, pitch = -0.44, cx, cy, R = 42, H = 64, hl = 'none', explode = 0, highlightBase = false } = opts;
       const isPrism = kind === 'prism';
       const yTop = -H / 2;
       const yBot = H / 2;
-      const expY = explode * 20;
+      // 真實分開：底面獨立沿上下軸移開，側面保持原始高度不拉長並沿法線微向外浮開！
+      const expBaseY = explode * 20;
+      const expSideR = explode * 9;
 
-      const botPts = [];
-      const topPts = [];
+      // 原始（未移動）頂點 — 供側面與邊／頂點模式維持正確比例
+      const baseBotPts = [];
+      const baseTopPts = [];
+      const sideBotPts = [];
+      const sideTopPts = [];
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + Math.PI / n;
-        botPts.push([Math.cos(a) * R, yBot + expY, Math.sin(a) * R]);
-        topPts.push([Math.cos(a) * R, yTop - expY, Math.sin(a) * R]);
+        const px = Math.cos(a) * R, pz = Math.sin(a) * R;
+        sideBotPts.push([px, yBot, pz]);
+        sideTopPts.push([px, yTop, pz]);
+        baseBotPts.push([px, yBot + expBaseY, pz]);
+        baseTopPts.push([px, yTop - expBaseY, pz]);
       }
-      const apex = [0, yTop - 6 - expY * 0.4, 0];
+      const apex = [0, yTop - 6, 0];
 
-      const rBot = botPts.map(p => rot3D(p, pitch, yaw));
-      const rTop = topPts.map(p => rot3D(p, pitch, yaw));
+      const rBotBase = baseBotPts.map(p => rot3D(p, pitch, yaw));
+      const rTopBase = baseTopPts.map(p => rot3D(p, pitch, yaw));
+      const pBotBase = rBotBase.map(p => proj(p, cx, cy));
+      const pTopBase = rTopBase.map(p => proj(p, cx, cy));
+
+      const rBot = sideBotPts.map(p => rot3D(p, pitch, yaw));
+      const rTop = sideTopPts.map(p => rot3D(p, pitch, yaw));
       const rApex = rot3D(apex, pitch, yaw);
       const pBot = rBot.map(p => proj(p, cx, cy));
       const pTop = rTop.map(p => proj(p, cx, cy));
       const pApex = proj(rApex, cx, cy);
 
       const faces = [];
-      // 下底面
-      const botZ = rBot.reduce((s, p) => s + p[2], 0) / n;
+      // 下底面（獨立於側面，explode > 0 時平滑往下分離）
+      const botZ = rBotBase.reduce((s, p) => s + p[2], 0) / n;
       faces.push({
-        pts: pBot, z: botZ,
+        pts: pBotBase, z: botZ,
         fill: highlightBase ? '#FDE047' : (hl === 'faces' ? '#FDE047' : '#FEF08A'),
         stroke: highlightBase ? '#CA8A04' : '#7A3B08',
         sw: highlightBase ? 3 : 2,
-        opacity: hl === 'edges' || hl === 'vertices' ? 0.38 : 0.92
+        opacity: hl === 'edges' || hl === 'vertices' ? 0.38 : 0.94
       });
 
       if (isPrism) {
-        const topZ = rTop.reduce((s, p) => s + p[2], 0) / n;
+        // 上底面（獨立於側面，explode > 0 時平滑往上分離）
+        const topZ = rTopBase.reduce((s, p) => s + p[2], 0) / n;
         faces.push({
-          pts: pTop, z: topZ,
+          pts: pTopBase, z: topZ,
           fill: highlightBase ? '#FDE047' : (hl === 'faces' ? '#FDE047' : '#FEF08A'),
           stroke: highlightBase ? '#CA8A04' : '#7A3B08',
           sw: highlightBase ? 3 : 2,
-          opacity: hl === 'edges' || hl === 'vertices' ? 0.38 : 0.94
+          opacity: hl === 'edges' || hl === 'vertices' ? 0.38 : 0.95
         });
         for (let i = 0; i < n; i++) {
           const j = (i + 1) % n;
-          const pts = [pTop[i], pTop[j], pBot[j], pBot[i]];
-          const z = (rTop[i][2] + rTop[j][2] + rBot[j][2] + rBot[i][2]) / 4;
+          // 側面保持原始高度 yTop..yBot，explode > 0 時沿該面外法線微浮開，絕不拉長！
+          const midA = ((i + 0.5) / n) * Math.PI * 2 + Math.PI / n;
+          const dx = Math.cos(midA) * expSideR, dz = Math.sin(midA) * expSideR;
+          const rawFace = [
+            [sideTopPts[i][0] + dx, sideTopPts[i][1], sideTopPts[i][2] + dz],
+            [sideTopPts[j][0] + dx, sideTopPts[j][1], sideTopPts[j][2] + dz],
+            [sideBotPts[j][0] + dx, sideBotPts[j][1], sideBotPts[j][2] + dz],
+            [sideBotPts[i][0] + dx, sideBotPts[i][1], sideBotPts[i][2] + dz]
+          ];
+          const rFace = rawFace.map(p => rot3D(p, pitch, yaw));
+          const pts = rFace.map(p => proj(p, cx, cy));
+          const z = rFace.reduce((s, p) => s + p[2], 0) / 4;
           faces.push({
             pts, z,
             fill: hl === 'faces' ? (i % 2 === 0 ? '#93C5FD' : '#60A5FA') : (i % 2 === 0 ? '#BAE6FD' : '#7DD3FC'),
             stroke: '#4E290D', sw: 1.9,
-            opacity: hl === 'edges' || hl === 'vertices' ? 0.24 : 0.86
+            opacity: hl === 'edges' || hl === 'vertices' ? 0.24 : 0.88
           });
         }
       } else {
         for (let i = 0; i < n; i++) {
           const j = (i + 1) % n;
-          const pts = [pApex, pBot[i], pBot[j]];
-          const z = (rApex[2] + rBot[i][2] + rBot[j][2]) / 3;
+          // 錐體三角形側面保持原始高度，explode > 0 時沿各面外法線微微浮開與下底面分離！
+          const midA = ((i + 0.5) / n) * Math.PI * 2 + Math.PI / n;
+          const dx = Math.cos(midA) * expSideR * 0.85, dz = Math.sin(midA) * expSideR * 0.85;
+          const dyLift = -explode * 4;
+          const rawFace = [
+            [apex[0] + dx * 0.55, apex[1] + dyLift, apex[2] + dz * 0.55],
+            [sideBotPts[i][0] + dx, sideBotPts[i][1] + dyLift, sideBotPts[i][2] + dz],
+            [sideBotPts[j][0] + dx, sideBotPts[j][1] + dyLift, sideBotPts[j][2] + dz]
+          ];
+          const rFace = rawFace.map(p => rot3D(p, pitch, yaw));
+          const pts = rFace.map(p => proj(p, cx, cy));
+          const z = rFace.reduce((s, p) => s + p[2], 0) / 3;
           faces.push({
             pts, z,
             fill: hl === 'faces' ? (i % 2 === 0 ? '#DDD6FE' : '#C4B5FD') : (i % 2 === 0 ? '#E9D5FF' : '#D8B4FE'),
             stroke: '#4E290D', sw: 1.9,
-            opacity: hl === 'edges' || hl === 'vertices' ? 0.24 : 0.86
+            opacity: hl === 'edges' || hl === 'vertices' ? 0.24 : 0.88
           });
         }
       }
@@ -6854,15 +6888,17 @@
     if (mode === 'compare') {
       let yaw = 0.55;
       let rafId = null;
+      let expRafId = null;
       let spinning = false;
       let hlBase = false;
+      let expVal = 0;
 
       container.innerHTML = `
         <div class="w-full space-y-2.5 text-center">
           <div class="grid grid-cols-2 gap-2.5">
             <div class="rounded-2xl bg-white border-2 border-[#7DD3FC] p-2.5 space-y-1">
               <div class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-xs font-black">🏛️ 柱體（像柱子）</div>
-              <svg data-pp-prism viewBox="0 0 150 132" class="w-full max-w-[155px] h-auto mx-auto"></svg>
+              <svg data-pp-prism viewBox="0 0 160 156" class="w-full max-w-[162px] h-auto mx-auto"></svg>
               <div class="text-xs font-extrabold text-[#4A2002] space-y-0.5 text-left px-1">
                 <div>🟨 <b>2 個</b>上下全等的底面</div>
                 <div>🟦 側面是<b>長方形或正方形</b></div>
@@ -6870,7 +6906,7 @@
             </div>
             <div class="rounded-2xl bg-white border-2 border-[#C4B5FD] p-2.5 space-y-1">
               <div class="inline-block px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 text-xs font-black">🔺 錐體（頂端尖尖）</div>
-              <svg data-pp-pyr viewBox="0 0 150 132" class="w-full max-w-[155px] h-auto mx-auto"></svg>
+              <svg data-pp-pyr viewBox="0 0 160 156" class="w-full max-w-[162px] h-auto mx-auto"></svg>
               <div class="text-xs font-extrabold text-[#4A2002] space-y-0.5 text-left px-1">
                 <div>🟨 只有 <b>1 個</b>底面</div>
                 <div>🟪 側面全部是<b>三角形</b></div>
@@ -6890,8 +6926,8 @@
       const hlBtn = container.querySelector('[data-pp-hl]');
 
       const paint = () => {
-        pSvg.innerHTML = drawPolySolid({ kind: 'prism', n: 4, yaw, cx: 75, cy: 66, R: 34, H: 54, hl: hlBase ? 'faces' : 'none', explode: hlBase ? 0.85 : 0 });
-        ySvg.innerHTML = drawPolySolid({ kind: 'pyramid', n: 4, yaw, cx: 75, cy: 68, R: 38, H: 60, hl: hlBase ? 'faces' : 'none', explode: hlBase ? 0.85 : 0 });
+        pSvg.innerHTML = drawPolySolid({ kind: 'prism', n: 4, yaw, cx: 80, cy: 78, R: 32, H: 48, hl: expVal > 0.1 ? 'faces' : 'none', explode: expVal });
+        ySvg.innerHTML = drawPolySolid({ kind: 'pyramid', n: 4, yaw, cx: 80, cy: 78, R: 35, H: 54, hl: expVal > 0.1 ? 'faces' : 'none', explode: expVal });
       };
       paint();
 
@@ -6921,7 +6957,17 @@
         MathKit.SoundFX.pop(2);
         hlBase = !hlBase;
         hlBtn.textContent = hlBase ? '🧱 合回原狀' : '✨ 分開底面與側面';
-        paint();
+        if (expRafId) cancelAnimationFrame(expRafId);
+        const from = expVal, to = hlBase ? 1 : 0, t0 = performance.now(), dur = 480;
+        const stepExp = (now) => {
+          if (!container.isConnected) return;
+          const u = Math.min(1, (now - t0) / dur);
+          const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          expVal = from + (to - from) * e;
+          paint();
+          if (u < 1) expRafId = requestAnimationFrame(stepExp); else expRafId = null;
+        };
+        expRafId = requestAnimationFrame(stepExp);
       });
       return;
     }
@@ -7059,8 +7105,8 @@
         const n = vState.ppSides;
         const svgContent = drawPolySolid({
           kind: isPrism ? 'prism' : 'pyramid',
-          n, yaw: vState.ppYaw, cx: 120, cy: 70, R: 40, H: 60,
-          hl: vState.ppHl, explode: vState.ppHl === 'faces' ? 0.78 : 0
+          n, yaw: vState.ppYaw, cx: 120, cy: 82, R: 36, H: 50,
+          hl: vState.ppHl, explode: vState.ppHl === 'faces' ? 1 : 0
         });
 
         const cellHtml = (val) => {
@@ -7096,7 +7142,7 @@
                 `).join('')}
               </div>
               <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
-                <svg data-pp-3d viewBox="0 0 240 140" class="w-56 h-32 touch-none cursor-grab active:cursor-grabbing shrink-0">${svgContent}</svg>
+                <svg data-pp-3d viewBox="0 0 240 164" class="w-56 h-36 touch-none cursor-grab active:cursor-grabbing shrink-0">${svgContent}</svg>
                 <div class="flex sm:flex-col justify-center gap-1.5 flex-wrap">
                   <button type="button" data-pp-hl="vertices" class="${vState.ppHl === 'vertices' ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">🔴 頂點（${isPrism ? '×2' : '+1'}）</button>
                   <button type="button" data-pp-hl="edges"    class="${vState.ppHl === 'edges'    ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">🟠 邊數（${isPrism ? '×3' : '×2'}）</button>
@@ -7162,8 +7208,8 @@
           lx = e.clientX;
           svgEl.innerHTML = drawPolySolid({
             kind: isPrism ? 'prism' : 'pyramid',
-            n: vState.ppSides, yaw: vState.ppYaw, cx: 120, cy: 70, R: 40, H: 60,
-            hl: vState.ppHl, explode: vState.ppHl === 'faces' ? 0.78 : 0
+            n: vState.ppSides, yaw: vState.ppYaw, cx: 120, cy: 82, R: 36, H: 50,
+            hl: vState.ppHl, explode: vState.ppHl === 'faces' ? 1 : 0
           });
         });
         svgEl.addEventListener('pointerup', () => { drag = false; });
@@ -7189,8 +7235,8 @@
             vState.ppYaw = y0 + u * Math.PI * 2;
             svgEl.innerHTML = drawPolySolid({
               kind: isPrism ? 'prism' : 'pyramid',
-              n: vState.ppSides, yaw: vState.ppYaw, cx: 120, cy: 70, R: 40, H: 60,
-              hl: vState.ppHl, explode: vState.ppHl === 'faces' ? 0.78 : 0
+              n: vState.ppSides, yaw: vState.ppYaw, cx: 120, cy: 82, R: 36, H: 50,
+              hl: vState.ppHl, explode: vState.ppHl === 'faces' ? 1 : 0
             });
             if (u < 1) rafId = requestAnimationFrame(step); else rafId = null;
           };
@@ -7232,32 +7278,7 @@
       return;
     }
 
-    // ⑤ 柱體與錐體系統記憶對照卡 (formula_card)
-    if (mode === 'formula_card') {
-      container.innerHTML = `
-        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
-          <div class="rounded-2xl bg-sky-50/80 border-2 border-sky-300 p-3 space-y-1.5">
-            <div class="text-sm font-black text-sky-900">🏛️ 柱體公式（設底面有 n 條邊）</div>
-            <div class="text-xs sm:text-sm font-bold text-[#4A2002] space-y-1">
-              <div>🟠 <b>邊數</b> ＝ 底面邊數 × <b>3</b>（上底＋下底＋側邊）</div>
-              <div>🔴 <b>頂點數</b> ＝ 底面頂點 × <b>2</b>（上下兩圈）</div>
-              <div>🟦 <b>面數</b> ＝ 底面邊數 ＋ <b>2</b>（側面＋上下 2 底面）</div>
-            </div>
-          </div>
-          <div class="rounded-2xl bg-purple-50/80 border-2 border-purple-300 p-3 space-y-1.5">
-            <div class="text-sm font-black text-purple-900">🔺 錐體公式（設底面有 n 條邊）</div>
-            <div class="text-xs sm:text-sm font-bold text-[#4A2002] space-y-1">
-              <div>🟠 <b>邊數</b> ＝ 底面邊數 × <b>2</b>（底面＋側邊）</div>
-              <div>🔴 <b>頂點數</b> ＝ 底面頂點 ＋ <b>1</b>（最頂端 1 個）</div>
-              <div>🟦 <b>面數</b> ＝ 底面邊數 ＋ <b>1</b>（側面＋下底面）</div>
-            </div>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    // ⑥ & ⑧ 圓柱側面慢速展開動畫（4.8 秒超清楚慢速展開：圓柱 → 紅線標記底面圓周長 → 攤平拉直成長方形！）
+    // ⑥ & ⑧ 圓柱側面慢速展開動畫（真實沿底面圓周切線拉開：圓柱滾動攤平 → 紅線底面圓周長連續拉直成長方形的長！）
     if (mode === 'cylinder_unfold' || mode === 'cylinder_area') {
       const isArea = mode === 'cylinder_area';
       const circVal = cfg.circumference || 20;
@@ -7268,128 +7289,157 @@
       let playing = false;
 
       const renderCylinderFrame = (pct) => {
-        // pct: 0..100
-        // 0..22: 亮紅線繞底面圓周長一圈；22..42: 上下底圓掀開；42..100: 24 條曲面板平滑攤直成長方形！
-        const pTrace = Math.min(1, pct / 22);
-        const pLid = Math.max(0, Math.min(1, (pct - 22) / 20));
-        const pUnroll = Math.max(0, Math.min(1, (pct - 42) / 58));
+        // 0..18: 紅線沿底面圓周一圈標記「底面圓周長」；18..100: 沿著底面切線平滑拉開成長方形！
+        const pTrace = Math.min(1, pct / 18);
+        const uRaw = Math.max(0, Math.min(1, (pct - 18) / 82));
+        const u = uRaw < 0.5 ? 2 * uRaw * uRaw : 1 - Math.pow(-2 * uRaw + 2, 2) / 2;
 
-        const W = 320, H = 216;
-        const cx = 160, cy = 108;
-        const R0 = 28; // 3D 圓柱底面半徑 → 圓周長 L = 2πR0 ≈ 176 px（展開後剛好是超清楚的長方形寬度！）
-        const L = 2 * Math.PI * R0;
-        const cylH = 70;
-        const pitch = -0.34 * (1 - pUnroll); // 展開時鏡頭平滑轉成正視平面！
-        const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+        const W = 320, H = 228;
+        const R0 = 24;
+        const L = 2 * Math.PI * R0; // ≈ 150.8 px，精準等於展開後的長方形寬度！
+        const cylH = 66;
+        const ry3d = R0 * 0.36; // ≈ 8.64 px
+        const rectTopY = 82;
+        const rectBotY = rectTopY + cylH; // 148
+        const cylTopCy = rectTopY - ry3d; // 73.36（使圓柱前緣底點精準貼齊 rectTopY）
+        const cylBotCy = rectBotY - ry3d; // 139.36（使圓柱前緣底點精準貼齊 rectBotY）
 
-        // 關鍵幾何：總圓心角 alpha 從 2π 線性降到 0.002，維持弧長 L = 2πR0 恆定不變 → 真實紙張攤平！
-        const alpha = Math.max(0.002, (1 - pUnroll) * Math.PI * 2);
-        const curR = L / alpha;
-        // 保持正中央線 (s = 0) 固定在 z = 0，兩側紙翼向左右優雅展開！
-        const ptOnSheet = (s, y) => {
-          // s ∈ [-0.5, 0.5] 沿圓周長位置
-          const ang = s * alpha;
-          const x = curR * Math.sin(ang);
-          const z = curR * (Math.cos(ang) - 1); // s=0 時 z=0，捲起來時兩側往背面 -z 彎曲圍成圓柱！
-          const py = y * cosP - z * sinP;
-          const pz = y * sinP + z * cosP;
-          return [cx + x, cy + py, pz];
+        // 隨拉開進度 u，圓柱中心往左平滑滾動，讓「剩餘圓柱＋已拉平長方形」始終置中！
+        const canX = 160 - (u * L) / 2;
+        const peeledW = u * L;
+        const rightEdgeX = canX + peeledW;
+
+        const wrapThetaMax = (1 - u) * Math.PI * 2;
+        const ptRim = (theta, cyBase) => [canX + R0 * Math.sin(theta), cyBase + ry3d * Math.cos(theta)];
+
+        // 輔助：畫某段角度區間 [a0, a1] 的光滑曲面（無條紋接縫！）
+        const buildArcRibbonPath = (a0, a1) => {
+          const steps = Math.max(8, Math.ceil(Math.abs(a1 - a0) * 14));
+          let d = '';
+          for (let i = 0; i <= steps; i++) {
+            const th = a0 + (a1 - a0) * (i / steps);
+            const [x, y] = ptRim(th, cylTopCy);
+            d += (i === 0 ? 'M' : 'L') + `${x.toFixed(1)},${y.toFixed(1)} `;
+          }
+          for (let i = steps; i >= 0; i--) {
+            const th = a0 + (a1 - a0) * (i / steps);
+            const [x, y] = ptRim(th, cylBotCy);
+            d += `L${x.toFixed(1)},${y.toFixed(1)} `;
+          }
+          return d + 'Z';
+        };
+        const buildRimStrokePath = (a0, a1, cyBase) => {
+          const steps = Math.max(8, Math.ceil(Math.abs(a1 - a0) * 16));
+          let d = '';
+          for (let i = 0; i <= steps; i++) {
+            const th = a0 + (a1 - a0) * (i / steps);
+            const [x, y] = ptRim(th, cyBase);
+            d += (i === 0 ? 'M' : 'L') + `${x.toFixed(1)},${y.toFixed(1)} `;
+          }
+          return d;
         };
 
-        const N = 24;
-        const strips = [];
-        for (let i = 0; i < N; i++) {
-          const s0 = -0.5 + i / N;
-          const s1 = -0.5 + (i + 1) / N;
-          const tl = ptOnSheet(s0, -cylH / 2);
-          const tr = ptOnSheet(s1, -cylH / 2);
-          const br = ptOnSheet(s1, cylH / 2);
-          const bl = ptOnSheet(s0, cylH / 2);
-          const zAvg = (tl[2] + tr[2] + br[2] + bl[2]) / 4;
-          const sm = (s0 + s1) / 2;
-          const shade = Math.round(238 - Math.abs(Math.sin(sm * alpha)) * 36 * (1 - pUnroll));
-          const fill = isArea ? `rgb(${Math.min(255, shade + 14)}, ${Math.min(255, shade)}, 170)` : `rgb(186, ${Math.min(242, shade)}, 253)`;
-          strips.push({ pts: [tl, tr, br, bl], z: zAvg, fill, i });
+        const gId = isArea ? 'cylGradArea' : 'cylGradUnfold';
+        const flatFill = isArea ? '#FEF08A' : '#BAE6FD';
+
+        let svg = `
+          <defs>
+            <linearGradient id="${gId}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="${isArea ? '#FDE68A' : '#7DD3FC'}"/>
+              <stop offset="35%" stop-color="${isArea ? '#FEF9C3' : '#E0F2FE'}"/>
+              <stop offset="72%" stop-color="${isArea ? '#FDE047' : '#BAE6FD'}"/>
+              <stop offset="100%" stop-color="${isArea ? '#F59E0B' : '#38BDF8'}"/>
+            </linearGradient>
+          </defs>
+        `;
+
+        // 1. 淡虛線滾動底圓參考（讓孩子感覺圓柱沿著底面邊滾邊拉平）
+        const ghostOp = u < 0.96 ? Math.max(0.15, (1 - u) * 0.55) : 0;
+        if (ghostOp > 0.02) {
+          svg += `<ellipse cx="${canX.toFixed(1)}" cy="${cylBotCy.toFixed(1)}" rx="${R0}" ry="${ry3d.toFixed(1)}" fill="#FEF9C3" fill-opacity="${(ghostOp * 0.7).toFixed(2)}" stroke="#B45309" stroke-width="1.3" stroke-dasharray="3 2" opacity="${ghostOp.toFixed(2)}"/>`;
         }
-        strips.sort((a, b) => a.z - b.z);
 
-        let svg = '';
-        // 上下圓形底面：在未展開時為圓柱頂/底橢圓，隨 pLid 與 pUnroll 平滑翻平貼在長方形上下緣！
-        const baseRy = R0 * (0.34 + 0.66 * pLid);
-        const topBaseY = cy - cylH / 2 - pLid * (R0 - 2);
-        const botBaseY = cy + cylH / 2 + pLid * (R0 - 2);
-        const showTopLid = !isArea;
-
-        // 先畫後方條帶（z < -2）
-        const backStrips = strips.filter(st => st.z < -1.5);
-        const frontStrips = strips.filter(st => st.z >= -1.5);
-
-        backStrips.forEach(st => {
-          const ps = st.pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-          svg += `<polygon points="${ps}" fill="${st.fill}" stroke="#7DD3FC" stroke-width="0.6" opacity="0.72"/>`;
-        });
-
-        // 底面圓（下底面始終顯示；非側面積題目也顯示上底面）
-        if (showTopLid) {
-          svg += `<ellipse cx="${cx}" cy="${topBaseY.toFixed(1)}" rx="${R0}" ry="${baseRy.toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2.2"/>`;
-        } else {
-          svg += `<ellipse cx="${cx}" cy="${(cy - cylH / 2).toFixed(1)}" rx="${R0}" ry="${(R0 * 0.34).toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2" opacity="${(1 - pUnroll).toFixed(2)}"/>`;
+        // 2. 背面尚包覆的弧段（θ ∈ [π/2, 3π/2] 與 [0, wrapThetaMax] 的交集）
+        const backStart = Math.max(Math.PI * 0.5, 0);
+        const backEnd = Math.min(Math.PI * 1.5, wrapThetaMax);
+        if (backEnd > backStart + 0.02) {
+          svg += `<path d="${buildArcRibbonPath(backStart, backEnd)}" fill="${isArea ? '#FDE68A' : '#7DD3FC'}" fill-opacity="0.55" stroke="#4E290D" stroke-width="1.4"/>`;
+          if (pct > 0) {
+            const trEnd = Math.min(backEnd, pTrace * Math.PI * 2);
+            if (trEnd > backStart + 0.02) {
+              svg += `<path d="${buildRimStrokePath(backStart, trEnd, cylBotCy)}" fill="none" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/>`;
+            }
+          }
         }
-        svg += `<ellipse cx="${cx}" cy="${botBaseY.toFixed(1)}" rx="${R0}" ry="${baseRy.toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2.2"/>`;
 
-        // 前方條帶
-        frontStrips.forEach(st => {
-          const ps = st.pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-          svg += `<polygon points="${ps}" fill="${st.fill}" stroke="${isArea ? '#F59E0B' : '#38BDF8'}" stroke-width="0.55"/>`;
-        });
+        // 3. 上下圓形底面（滾動過程緊貼圓柱；u >= 0.78 時優雅翻平貼齊展開後的長方形上下緣！）
+        const pFlip = Math.max(0, Math.min(1, (u - 0.78) / 0.22));
+        const eFlip = pFlip < 0.5 ? 2 * pFlip * pFlip : 1 - Math.pow(-2 * pFlip + 2, 2) / 2;
+        const baseCx = canX + (160 - canX) * eFlip;
+        const baseRy = ry3d + (R0 - ry3d) * eFlip;
+        const botDiskCy = cylBotCy + ((rectBotY + R0) - cylBotCy) * eFlip;
+        const topDiskCy = cylTopCy + ((rectTopY - R0) - cylTopCy) * eFlip;
 
-        // 外框線（上下兩條邊與左右剪開邊）
-        let topPath = '', botPath = '';
-        for (let i = 0; i <= N; i++) {
-          const s = -0.5 + i / N;
-          const ptT = ptOnSheet(s, -cylH / 2);
-          const ptB = ptOnSheet(s, cylH / 2);
-          topPath += (i === 0 ? 'M' : 'L') + `${ptT[0].toFixed(1)},${ptT[1].toFixed(1)} `;
-          botPath += (i === 0 ? 'M' : 'L') + `${ptB[0].toFixed(1)},${ptB[1].toFixed(1)} `;
+        svg += `<ellipse cx="${baseCx.toFixed(1)}" cy="${botDiskCy.toFixed(1)}" rx="${R0}" ry="${baseRy.toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2.1"/>`;
+        const topDiskOp = isArea ? Math.max(0, 1 - u * 1.4) : 1;
+        if (topDiskOp > 0.03) {
+          svg += `<ellipse cx="${baseCx.toFixed(1)}" cy="${topDiskCy.toFixed(1)}" rx="${R0}" ry="${baseRy.toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2.1" opacity="${topDiskOp.toFixed(2)}"/>`;
         }
-        svg += `<path d="${topPath}" fill="none" stroke="#4E290D" stroke-width="2.2"/>`;
-        const pL0 = ptOnSheet(-0.5, -cylH / 2), pL1 = ptOnSheet(-0.5, cylH / 2);
-        const pR0 = ptOnSheet(0.5, -cylH / 2), pR1 = ptOnSheet(0.5, cylH / 2);
-        svg += `<line x1="${pL0[0].toFixed(1)}" y1="${pL0[1].toFixed(1)}" x2="${pL1[0].toFixed(1)}" y2="${pL1[1].toFixed(1)}" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round"/>`;
-        svg += `<line x1="${pR0[0].toFixed(1)}" y1="${pR0[1].toFixed(1)}" x2="${pR1[0].toFixed(1)}" y2="${pR1[1].toFixed(1)}" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round"/>`;
 
-        // 亮紅色「底面圓周長 → 長方形的長」追蹤線！
-        const traceSteps = Math.max(1, Math.round(N * pTrace));
-        let redPath = '';
-        for (let i = 0; i <= traceSteps; i++) {
-          const s = -0.5 + i / N;
-          const ptB = ptOnSheet(s, cylH / 2);
-          redPath += (i === 0 ? 'M' : 'L') + `${ptB[0].toFixed(1)},${ptB[1].toFixed(1)} `;
+        // 4. 正面尚包覆的弧段（段 A：[0, min(π/2, wrapThetaMax)]，段 B：[3π/2, wrapThetaMax]）
+        const drawFrontArc = (a0, a1) => {
+          if (a1 <= a0 + 0.02) return;
+          svg += `<path d="${buildArcRibbonPath(a0, a1)}" fill="url(#${gId})" stroke="#4E290D" stroke-width="2" stroke-linejoin="round"/>`;
+          const trLim = pTrace * Math.PI * 2;
+          const r1 = Math.min(a1, trLim);
+          if (r1 > a0 + 0.01) {
+            svg += `<path d="${buildRimStrokePath(a0, r1, cylBotCy)}" fill="none" stroke="#DC2626" stroke-width="4.2" stroke-linecap="round"/>`;
+          }
+        };
+        drawFrontArc(0, Math.min(Math.PI * 0.5, wrapThetaMax));
+        if (wrapThetaMax > Math.PI * 1.5 + 0.02) {
+          drawFrontArc(Math.PI * 1.5, wrapThetaMax);
         }
-        svg += `<path d="${redPath}" fill="none" stroke="#DC2626" stroke-width="4.4" stroke-linecap="round"/>`;
 
-        // 動態文字標註
-        const badgeText = pUnroll > 0.85
+        if (u < 0.12) {
+          svg += `<ellipse cx="${canX.toFixed(1)}" cy="${cylTopCy.toFixed(1)}" rx="${R0}" ry="${ry3d.toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2.1"/>`;
+        }
+
+        // 5. 已經沿底面切線拉平的長方形側面（寬度 = u × 圓周長 L，無縫銜接在 canX！）
+        if (peeledW > 0.8) {
+          svg += `<rect x="${canX.toFixed(1)}" y="${rectTopY}" width="${peeledW.toFixed(1)}" height="${cylH}" fill="${flatFill}" stroke="#4E290D" stroke-width="2.1" stroke-linejoin="round"/>`;
+          svg += `<line x1="${canX.toFixed(1)}" y1="${rectBotY}" x2="${rightEdgeX.toFixed(1)}" y2="${rectBotY}" stroke="#DC2626" stroke-width="4.4" stroke-linecap="round"/>`;
+        }
+
+        // 6. 亮藍色「剪開邊／柱高」（在拉開最右端帶著拉動箭頭！）
+        svg += `<line x1="${rightEdgeX.toFixed(1)}" y1="${rectTopY}" x2="${rightEdgeX.toFixed(1)}" y2="${rectBotY}" stroke="#2563EB" stroke-width="3.6" stroke-linecap="round"/>`;
+        if (u > 0.03 && u < 0.96) {
+          svg += `<text x="${(rightEdgeX + 8).toFixed(1)}" y="${(rectTopY + 14).toFixed(1)}" font-size="11" font-weight="900" fill="#2563EB">→ 拉開</text>`;
+        } else if (u <= 0.03) {
+          svg += `<text x="${(canX + R0 + 6).toFixed(1)}" y="${(rectTopY + 8).toFixed(1)}" font-size="12">✂️</text>`;
+        }
+
+        // 7. 頂部說明膠囊 ＋ 零重疊標註標籤
+        const badgeText = u > 0.92
           ? (isArea
-              ? `✨ 展開成長方形：長 ${circVal} ${unitLbl} × 寬 ${heightVal} ${unitLbl} ＝ ${vState.solved ? (circVal * heightVal) + ' 平方' + unitLbl : '？'}`
-              : '✨ 展開完成！側面是「長方形」，紅線的長 ＝ 底面圓周長！')
-          : pUnroll > 0.05
-            ? '✂️ 正在慢慢把側面攤平拉直成長方形…注意紅線長度不變喔！'
-            : pLid > 0.05
-              ? '👀 先把上下兩個圓形底面慢慢掀開…'
-              : '🔴 紅線繞一圈就是「底面圓周長」，藍線是「柱高」！';
+              ? `✨ 拉平完成：長 ${circVal}${unitLbl} × 寬 ${heightVal}${unitLbl} ＝ ${vState.solved ? (circVal * heightVal) + ' 平方' + unitLbl : '？'}`
+              : '✨ 拉平完成！側面是「長方形」，紅線的長 ＝ 底面圓周長！')
+          : u > 0.04
+            ? '👉 沿著底面圓周慢慢往右拉平…紅線長度完全不變喔！'
+            : '🔴 紅線繞底面一圈是「底面圓周長」，藍線是「柱高」！';
 
-        // 數值或概念標籤直接標在紅線與藍線上！
-        const lenLbl = isArea ? `長 ＝ 圓周長 ${circVal} ${unitLbl}` : (pUnroll > 0.7 ? '長 ＝ 底面圓周長' : '底面圓周長');
+        const lenLbl = isArea ? `長 ＝ 圓周長 ${circVal} ${unitLbl}` : (u > 0.65 ? '長 ＝ 底面圓周長' : '底面圓周長');
         const hLbl = isArea ? `高 ${heightVal}${unitLbl}` : '柱高';
-        const hX = pR0[0] + 6;
+        const lblY = u > 0.78 ? 215 : 176;
+        const hLblX = Math.min(W - 30, Math.max(canX + R0 + 22, rightEdgeX + 24));
+
         svg += `
           <rect x="10" y="6" width="${W - 20}" height="22" rx="11" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
           <text x="${W / 2}" y="21" text-anchor="middle" font-size="10.8" font-weight="900" fill="#7A3B08">${badgeText}</text>
-          <text x="${cx}" y="${(cy + cylH / 2 + (pUnroll > 0.7 ? 16 : 24)).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#DC2626">${lenLbl}</text>
-          <text x="${Math.min(W - 34, hX + 26).toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#1D4ED8">${hLbl}</text>
+          <rect x="${(160 - 66).toFixed(1)}" y="${(lblY - 13).toFixed(1)}" width="132" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.92" stroke="#FCA5A5" stroke-width="1.2"/>
+          <text x="160" y="${lblY}" text-anchor="middle" font-size="11" font-weight="900" fill="#DC2626">${lenLbl}</text>
+          <text x="${hLblX.toFixed(1)}" y="${(rectTopY + cylH / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#1D4ED8">${hLbl}</text>
         `;
-
         return svg;
       };
 
@@ -7398,7 +7448,7 @@
         container.innerHTML = `
           <div class="w-full space-y-2 text-center select-none">
             <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-2">
-              <svg data-cyl-svg viewBox="0 0 320 216" class="w-full max-w-[340px] h-auto mx-auto rounded-xl bg-gradient-to-b from-[#F8FAFC] to-[#FFFDF7]">
+              <svg data-cyl-svg viewBox="0 0 320 228" class="w-full max-w-[340px] h-auto mx-auto rounded-xl bg-gradient-to-b from-[#F8FAFC] to-[#FFFDF7]">
                 ${renderCylinderFrame(vState.cylPct)}
               </svg>
               <div class="flex items-center gap-2 max-w-[260px] mx-auto">
@@ -7409,7 +7459,7 @@
             </div>
             <div class="flex justify-center gap-2 flex-wrap">
               <button type="button" data-cyl-play class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-                ${vState.cylPct >= 95 ? '🔄 捲回圓柱再慢速看一次！' : (isArea ? '✂️ 慢速展開看長方形面積！' : '✂️ 慢速展開圓柱側面！')}
+                ${vState.cylPct >= 95 ? '🔄 捲回圓柱再慢速看一次！' : (isArea ? '✂️ 沿底面慢慢拉開看面積！' : '✂️ 沿底面慢慢拉開圓柱側面！')}
               </button>
             </div>
           </div>
@@ -7424,7 +7474,7 @@
           if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
           vState.cylPct = Number(slider.value);
           svgEl.innerHTML = renderCylinderFrame(vState.cylPct);
-          playBtn.textContent = vState.cylPct >= 95 ? '🔄 捲回圓柱再慢速看一次！' : (isArea ? '✂️ 慢速展開看長方形面積！' : '✂️ 慢速展開圓柱側面！');
+          playBtn.textContent = vState.cylPct >= 95 ? '🔄 捲回圓柱再慢速看一次！' : (isArea ? '✂️ 沿底面慢慢拉開看面積！' : '✂️ 沿底面慢慢拉開圓柱側面！');
         });
 
         playBtn.addEventListener('click', () => {
@@ -7432,14 +7482,14 @@
           if (playing) {
             playing = false;
             if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-            playBtn.textContent = '▶️ 繼續慢速展開';
+            playBtn.textContent = '▶️ 繼續慢速拉開';
             return;
           }
           if (vState.cylPct >= 95) vState.cylPct = 0;
           playing = true;
           playBtn.textContent = '⏸ 暫停觀察';
           const from = vState.cylPct;
-          const dur = Math.max(1200, ((100 - from) / 100) * 4800); // 完整播放 4.8 秒超慢速清楚觀察！
+          const dur = Math.max(1200, ((100 - from) / 100) * 4800);
           const t0 = performance.now();
           const step = (now) => {
             if (!container.isConnected || !playing) return;
@@ -7461,101 +7511,127 @@
       return;
     }
 
-    // ⑦ 圓錐側面慢速展開動畫（4.8 秒超慢速：圓錐 → 紅線標記底面圓周長 → 像打開摺扇一樣攤平成「扇形」，弧長＝底面圓周長！）
+    // ⑦ 圓錐側面慢速展開動畫（真實 3D 剛性沿底面圓周展開：母線 S 與弧長 2πR 恆定不變，平滑展開成乾淨無條紋扇形！）
     if (mode === 'cone_unfold') {
       if (typeof vState.conePct !== 'number') vState.conePct = 0;
       let rafId = null;
       let playing = false;
 
       const renderConeFrame = (pct) => {
-        const pTrace = Math.min(1, pct / 22);
-        const pBase = Math.max(0, Math.min(1, (pct - 22) / 18));
-        const pFan = Math.max(0, Math.min(1, (pct - 40) / 60));
+        // 0..18: 紅線繞底面圓周一圈；18..100: 沿著底面圓周對稱平滑拉開成「扇形」！
+        const pTrace = Math.min(1, pct / 18);
+        const uRaw = Math.max(0, Math.min(1, (pct - 18) / 82));
+        const e = uRaw < 0.5 ? 2 * uRaw * uRaw : 1 - Math.pow(-2 * uRaw + 2, 2) / 2;
 
-        const W = 320, H = 224;
-        const cx = 160;
-        const apexX = cx, apexY = 44;
-        const R = 36;           // 底面圓半徑
-        const S = 104;          // 圓錐母線（扇形半徑）
-        const sectorAng = (2 * Math.PI * R) / S; // 精準扇形圓心角 ≈ 2.175 rad (124.6°)
-        const baseY3d = apexY + Math.sqrt(S * S - R * R); // ≈ 141.6
-        const N = 24;
+        const W = 320, H = 228;
+        const cx = 160, apexY = 38;
+        const R = 26;                  // 底面圓半徑
+        const S = 96;                  // 圓錐母線（扇形半徑，全程保持嚴格等長！）
+        const beta0 = Math.asin(R / S); // 封閉圓錐半頂角
+        // 剛性幾何展開：半頂角 β 從 beta0 平滑張開到 π/2（完全攤平），包覆角 Ω = 2πR / (S sin β) 確保弧長全程精準等於 2πR！
+        const beta = beta0 + e * (Math.PI / 2 - beta0);
+        const phi = e * (Math.PI / 2);
+        const omega = (2 * Math.PI * R) / (S * Math.sin(beta));
+        const pitch = -0.34 * (1 - e);
+        const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
 
-        // 計算第 i 條母線端點：在 3D 圓錐位置與 2D 展開扇形位置之間平滑內插（保留頂點固定在 apex！）
-        const rimPt = (idx) => {
-          const frac = idx / N; // 0..1
-          const theta3d = (frac - 0.5) * Math.PI * 2; // -π .. π（正前方在 frac=0.5, theta=0）
-          const x3 = cx + Math.sin(theta3d) * R;
-          const z3 = Math.cos(theta3d) * R;
-          const y3 = baseY3d + z3 * 0.34;
-
-          const phi2d = (frac - 0.5) * sectorAng; // 展開成對稱朝下的扇形
-          const x2 = apexX + Math.sin(phi2d) * S;
-          const y2 = apexY + Math.cos(phi2d) * S;
-
-          const e = pFan < 0.5 ? 2 * pFan * pFan : 1 - Math.pow(-2 * pFan + 2, 2) / 2;
-          return [
-            x3 + (x2 - x3) * e,
-            y3 + (y2 - y3) * e,
-            z3 * (1 - e)
-          ];
+        const projectRim = (t) => {
+          const ang = t * omega;
+          const x = S * Math.sin(beta) * Math.sin(ang);
+          const y3 = S * Math.cos(beta) * Math.cos(phi) + S * Math.sin(beta) * Math.cos(ang) * Math.sin(phi);
+          const z3 = -S * Math.cos(beta) * Math.sin(phi) + S * Math.sin(beta) * Math.cos(ang) * Math.cos(phi);
+          const py = y3 * cosP - z3 * sinP;
+          // 使用相對軸線的局部前後 cos(ang) 判斷正背面，確保閉合圓錐 100% 呈現完整立體外殼！
+          return [cx + x, apexY + py, Math.cos(ang)];
         };
 
+        const N = 64;
         const pts = [];
-        for (let i = 0; i <= N; i++) pts.push(rimPt(i));
+        for (let i = 0; i <= N; i++) pts.push(projectRim(-0.5 + i / N));
+        const midPt = pts[N / 2];
 
-        const slices = [];
-        for (let i = 0; i < N; i++) {
-          const a = pts[i], b = pts[i + 1];
-          const zAvg = (a[2] + b[2]) / 2;
-          const midF = (i + 0.5) / N - 0.5;
-          const shade = Math.round(238 - Math.abs(Math.sin(midF * Math.PI * 2)) * 34 * (1 - pFan));
-          slices.push({ a, b, z: zAvg, fill: `rgb(${Math.min(255, shade)}, ${Math.max(180, shade - 22)}, 253)` });
+        let backSegs = [];
+        let frontPts = [];
+        let curBack = [];
+        for (let i = 0; i <= N; i++) {
+          const p = pts[i];
+          if (p[2] < -0.02) {
+            curBack.push(p);
+          } else {
+            if (curBack.length >= 2) backSegs.push(curBack);
+            curBack = [];
+            frontPts.push(p);
+          }
         }
-        slices.sort((a, b) => a.z - b.z);
+        if (curBack.length >= 2) backSegs.push(curBack);
 
-        let svg = '';
-        // 背面扇片
-        slices.filter(s => s.z < -1.5).forEach(sl => {
-          svg += `<polygon points="${apexX},${apexY} ${sl.a[0].toFixed(1)},${sl.a[1].toFixed(1)} ${sl.b[0].toFixed(1)},${sl.b[1].toFixed(1)}" fill="${sl.fill}" stroke="#C4B5FD" stroke-width="0.6" opacity="0.7"/>`;
+        let svg = `
+          <defs>
+            <linearGradient id="coneMantleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="${e > 0.7 ? '#DDD6FE' : '#C4B5FD'}"/>
+              <stop offset="35%" stop-color="#F3E8FF"/>
+              <stop offset="68%" stop-color="#E9D5FF"/>
+              <stop offset="100%" stop-color="${e > 0.7 ? '#DDD6FE' : '#A78BFA'}"/>
+            </linearGradient>
+          </defs>
+        `;
+
+        // 1. 背面尚未完全展開的弧面（平滑單片，無條紋）
+        backSegs.forEach(seg => {
+          const d = `M${cx},${apexY} ` + seg.map(p => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ') + ' Z';
+          svg += `<path d="${d}" fill="#C4B5FD" fill-opacity="0.58" stroke="#7C3AED" stroke-width="1"/>`;
         });
 
-        // 底面圓（先在圓錐底部，隨 pBase 往下翻平貼住扇形底弧中點！）
-        const baseRy = R * (0.34 + 0.66 * pBase);
-        const midRimY = pts[N / 2][1];
-        const circleCy = baseY3d + pBase * (midRimY + R - baseY3d + 2);
-        svg += `<ellipse cx="${cx}" cy="${Math.min(H - R - 4, circleCy).toFixed(1)}" rx="${R}" ry="${baseRy.toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2.2"/>`;
+        // 2. 黃色圓形底面：閉合時精準對齊圓錐底部橢圓，隨展開進度 (e > 0.35) 平滑往下翻平貼齊扇形底弧！
+        const pDisk = Math.max(0, Math.min(1, (e - 0.35) / 0.65));
+        const eDisk = pDisk < 0.5 ? 2 * pDisk * pDisk : 1 - Math.pow(-2 * pDisk + 2, 2) / 2;
+        const baseRy = R * (0.34 + 0.66 * eDisk);
+        const cyClosed = midPt[1] - R * 0.34;
+        const cyOpen = midPt[1] + R;
+        const baseCy = cyClosed + (cyOpen - cyClosed) * eDisk;
+        svg += `<ellipse cx="${cx}" cy="${Math.min(H - R - 26, baseCy).toFixed(1)}" rx="${R}" ry="${baseRy.toFixed(1)}" fill="#FEF08A" stroke="#7A3B08" stroke-width="2.2"/>`;
 
-        // 前面扇片
-        slices.filter(s => s.z >= -1.5).forEach(sl => {
-          svg += `<polygon points="${apexX},${apexY} ${sl.a[0].toFixed(1)},${sl.a[1].toFixed(1)} ${sl.b[0].toFixed(1)},${sl.b[1].toFixed(1)}" fill="${sl.fill}" stroke="#A78BFA" stroke-width="0.55"/>`;
-        });
+        // 3. 正面平滑圓錐／扇形主體（單一光滑漸層路徑，質感如繪本紙模！）
+        if (frontPts.length >= 2) {
+          const dFront = `M${cx},${apexY} ` + frontPts.map(p => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ') + ' Z';
+          svg += `<path d="${dFront}" fill="url(#coneMantleGrad)" stroke="#4E290D" stroke-width="2.1" stroke-linejoin="round"/>`;
+        }
 
-        // 兩條扇形半徑邊（剪開的母線）
-        svg += `<line x1="${apexX}" y1="${apexY}" x2="${pts[0][0].toFixed(1)}" y2="${pts[0][1].toFixed(1)}" stroke="#4E290D" stroke-width="2.4" stroke-linecap="round"/>`;
-        svg += `<line x1="${apexX}" y1="${apexY}" x2="${pts[N][0].toFixed(1)}" y2="${pts[N][1].toFixed(1)}" stroke="#4E290D" stroke-width="2.4" stroke-linecap="round"/>`;
-        svg += `<circle cx="${apexX}" cy="${apexY}" r="4.2" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.5"/>`;
+        // 兩條展開邊（展開後呈現扇形半徑；未展開時標出剪開位置）
+        if (e > 0.04) {
+          svg += `<line x1="${cx}" y1="${apexY}" x2="${pts[0][0].toFixed(1)}" y2="${pts[0][1].toFixed(1)}" stroke="#4E290D" stroke-width="2.3" stroke-linecap="round"/>`;
+          svg += `<line x1="${cx}" y1="${apexY}" x2="${pts[N][0].toFixed(1)}" y2="${pts[N][1].toFixed(1)}" stroke="#4E290D" stroke-width="2.3" stroke-linecap="round"/>`;
+        } else {
+          svg += `<text x="${(cx + R + 6).toFixed(1)}" y="${(apexY + 52).toFixed(1)}" font-size="12">✂️</text>`;
+        }
+        svg += `<circle cx="${cx}" cy="${apexY}" r="4.2" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.6"/>`;
 
-        // 亮紅色「底面圓周長 → 扇形弧長」追蹤弧線！
-        const traceSteps = Math.max(1, Math.round(N * pTrace));
+        // 4. 亮紅色「底面圓周長 → 扇形弧長」追蹤弧線
+        const halfSteps = Math.max(1, Math.round((N / 2) * pTrace));
+        const iStart = Math.max(0, N / 2 - halfSteps);
+        const iEnd = Math.min(N, N / 2 + halfSteps);
         let redArc = '';
-        for (let i = 0; i <= traceSteps; i++) {
-          redArc += (i === 0 ? 'M' : 'L') + `${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)} `;
+        for (let i = iStart; i <= iEnd; i++) {
+          if (pts[i][2] < -0.02 && e < 0.1) continue;
+          redArc += (redArc ? 'L' : 'M') + `${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)} `;
         }
-        svg += `<path d="${redArc}" fill="none" stroke="#DC2626" stroke-width="4.4" stroke-linecap="round"/>`;
+        if (redArc) svg += `<path d="${redArc}" fill="none" stroke="#DC2626" stroke-width="4.4" stroke-linecap="round"/>`;
 
-        const badgeText = pFan > 0.85
-          ? '✨ 展開完成！側面是「扇形」，紅線弧長 ＝ 底面圓周長！'
-          : pFan > 0.05
-            ? '✂️ 側面像摺扇一樣慢慢展開成「扇形」…注意紅線弧長！'
-            : pBase > 0.05
-              ? '👀 先把底部的圓形底面慢慢往下掀開…'
-              : '🔴 紅線繞底面一圈就是「底面圓周長」！';
+        // 5. 頂部說明膠囊 ＋ 零重疊白底標籤膠囊（統一放在底圓下方，不遮擋紫扇形也不壓紅線！）
+        const badgeText = e > 0.9
+          ? '✨ 拉開完成！側面是「扇形」，紅線弧長 ＝ 底面圓周長！'
+          : e > 0.04
+            ? '👉 沿著底面圓周往兩側慢慢拉開成「扇形」…紅線長度不變！'
+            : '🔴 紅線繞底面一圈就是「底面圓周長」！';
+
+        const pillY = eDisk > 0.4 ? 215 : 178;
+        const lblText = e > 0.65 ? '弧長 ＝ 底面圓周長' : '底面圓周長';
 
         svg += `
           <rect x="10" y="6" width="${W - 20}" height="22" rx="11" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.3"/>
           <text x="${W / 2}" y="21" text-anchor="middle" font-size="10.8" font-weight="900" fill="#5B21B6">${badgeText}</text>
-          <text x="${cx}" y="${(midRimY - 8).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#DC2626">${pFan > 0.7 ? '弧長 ＝ 底面圓周長' : '底面圓周長'}</text>
+          <rect x="${(cx - 64).toFixed(1)}" y="${(pillY - 13).toFixed(1)}" width="128" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.94" stroke="#FCA5A5" stroke-width="1.2"/>
+          <text x="${cx}" y="${pillY}" text-anchor="middle" font-size="11" font-weight="900" fill="#DC2626">${lblText}</text>
         `;
         return svg;
       };
@@ -7565,7 +7641,7 @@
         container.innerHTML = `
           <div class="w-full space-y-2 text-center select-none">
             <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-2">
-              <svg data-cone-svg viewBox="0 0 320 224" class="w-full max-w-[340px] h-auto mx-auto rounded-xl bg-gradient-to-b from-[#FAF5FF] to-[#FFFDF7]">
+              <svg data-cone-svg viewBox="0 0 320 228" class="w-full max-w-[340px] h-auto mx-auto rounded-xl bg-gradient-to-b from-[#FAF5FF] to-[#FFFDF7]">
                 ${renderConeFrame(vState.conePct)}
               </svg>
               <div class="flex items-center gap-2 max-w-[260px] mx-auto">
@@ -7576,7 +7652,7 @@
             </div>
             <div class="flex justify-center gap-2 flex-wrap">
               <button type="button" data-cone-play class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-                ${vState.conePct >= 95 ? '🔄 捲回圓錐再慢速看一次！' : '✂️ 慢速展開圓錐側面！'}
+                ${vState.conePct >= 95 ? '🔄 捲回圓錐再慢速看一次！' : '✂️ 沿底面慢慢拉開圓錐側面！'}
               </button>
             </div>
           </div>
@@ -7591,7 +7667,7 @@
           if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
           vState.conePct = Number(slider.value);
           svgEl.innerHTML = renderConeFrame(vState.conePct);
-          playBtn.textContent = vState.conePct >= 95 ? '🔄 捲回圓錐再慢速看一次！' : '✂️ 慢速展開圓錐側面！';
+          playBtn.textContent = vState.conePct >= 95 ? '🔄 捲回圓錐再慢速看一次！' : '✂️ 沿底面慢慢拉開圓錐側面！';
         });
 
         playBtn.addEventListener('click', () => {
@@ -7599,14 +7675,14 @@
           if (playing) {
             playing = false;
             if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-            playBtn.textContent = '▶️ 繼續慢速展開';
+            playBtn.textContent = '▶️ 繼續慢速拉開';
             return;
           }
           if (vState.conePct >= 95) vState.conePct = 0;
           playing = true;
           playBtn.textContent = '⏸ 暫停觀察';
           const from = vState.conePct;
-          const dur = Math.max(1200, ((100 - from) / 100) * 4800); // 4.8 秒超慢速清楚觀察！
+          const dur = Math.max(1200, ((100 - from) / 100) * 4800);
           const t0 = performance.now();
           const step = (now) => {
             if (!container.isConnected || !playing) return;
