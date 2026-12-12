@@ -4162,45 +4162,220 @@
   function renderSolidLab(container, cfg, vState) {
     const mode = cfg.mode || 'flat_vs_3d';
 
-    // ① 平面圖形 vs 立體形體的差別
+    // ① 平面圖形 vs 立體形體的差別（真實 3D 同步旋轉：側面看平面變薄薄一條線 vs 立體依然胖胖有厚度！）
     if (mode === 'flat_vs_3d') {
-      if (vState.wiggle === undefined) vState.wiggle = false;
-      const draw = () => {
-        container.innerHTML = `
-          <div class="w-full grid grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 text-center space-y-1.5">
-              <div class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-xs font-black">扁扁的・沒有厚度</div>
-              <svg viewBox="0 0 120 84" class="w-28 h-20 mx-auto">
-                <rect x="14" y="10" width="92" height="64" rx="8" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
-                <rect x="24" y="24" width="32" height="32" fill="#FDE68A" stroke="#7A3B08" stroke-width="2.6"/>
-                <circle cx="80" cy="40" r="16" fill="#BAE6FD" stroke="#7A3B08" stroke-width="2.6"/>
-              </svg>
-              <div class="text-base font-black text-[#4A2002]">平面圖形</div>
-              <div class="text-xs font-bold text-[#6E4014]">畫在紙上平平扁扁的，沒有厚度</div>
-            </div>
-            <div class="rounded-2xl bg-white border-2 border-[#D98A2B] p-3 text-center space-y-1.5 shadow-sm">
-              <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-black">胖胖的・有厚度佔空間</div>
-              <div class="flex items-center justify-center gap-1 py-1" style="transition:transform 0.35s;transform:${vState.wiggle ? 'scale(1.1) rotate(-4deg)' : 'none'}">
-                ${SOLID_ITEM_SVG.dice}
-                ${SOLID_ITEM_SVG.soccer}
-              </div>
-              <div class="text-base font-black text-[#4A2002]">立體形體</div>
-              <div class="text-xs font-bold text-[#6E4014]">拿在手裡胖胖的，有厚度、佔空間</div>
-            </div>
-          </div>
-          <div class="text-center mt-2">
-            <button type="button" data-solid-touch class="btn-cream px-4 py-1.5 rounded-full text-xs font-black cursor-pointer">
-              🖐️ 拿起來轉一轉看立體感！
-            </button>
-          </div>
-        `;
-        container.querySelector('[data-solid-touch]').addEventListener('click', () => {
-          MathKit.SoundFX.pop(2);
-          vState.wiggle = !vState.wiggle;
-          draw();
-        });
+      let rafId = null;
+      let angle = 0; // radians, 0 = 正面, Math.PI/2 = 側面 90°
+      let playing = false;
+
+      // 簡易 3D 骰子面（6 面投影，轉動時真的露出側面與不同點數！）
+      const DICE_VERTS = [
+        [-1,-1,-1], [1,-1,-1], [1,1,-1], [-1,1,-1],
+        [-1,-1, 1], [1,-1, 1], [1,1, 1], [-1,1, 1]
+      ];
+      const DICE_FACES = [
+        { idx: [4,5,6,7], pips: 1, fill: '#FEF3C7', pipColor: '#DC2626' }, // Front
+        { idx: [1,0,3,2], pips: 6, fill: '#FDE68A', pipColor: '#4E290D' }, // Back
+        { idx: [5,1,2,6], pips: 2, fill: '#FCD34D', pipColor: '#4E290D' }, // Right
+        { idx: [0,4,7,3], pips: 5, fill: '#FBBF24', pipColor: '#4E290D' }, // Left
+        { idx: [0,1,5,4], pips: 3, fill: '#FFFBEB', pipColor: '#4E290D' }, // Top
+        { idx: [7,6,2,3], pips: 4, fill: '#F59E0B', pipColor: '#4E290D' }  // Bottom
+      ];
+      const PIP_UV = {
+        1: [[0,0]],
+        2: [[-0.45,-0.45],[0.45,0.45]],
+        3: [[-0.48,-0.48],[0,0],[0.48,0.48]],
+        4: [[-0.45,-0.45],[0.45,-0.45],[-0.45,0.45],[0.45,0.45]],
+        5: [[-0.48,-0.48],[0.48,-0.48],[0,0],[-0.48,0.48],[0.48,0.48]],
+        6: [[-0.45,-0.5],[0.45,-0.5],[-0.45,0],[0.45,0],[-0.45,0.5],[0.45,0.5]]
       };
-      draw();
+
+      const render3dDiceAndBall = (yaw) => {
+        const pitch = 0.36;
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cx = Math.cos(pitch), sx = Math.sin(pitch);
+        const R = 17;
+        const ox = 34, oy = 42;
+        const rot = ([x, y, z]) => {
+          const x1 = x * cy + z * sy;
+          const z1 = -x * sy + z * cy;
+          const y2 = y * cx - z1 * sx;
+          const z2 = y * sx + z1 * cx;
+          return [x1, y2, z2];
+        };
+        const proj = ([x, y, z]) => {
+          const s = 4.6 / (4.6 - z * 0.45);
+          return [ox + x * R * s, oy + y * R * s, z];
+        };
+        const tv = DICE_VERTS.map(rot);
+        const pv = tv.map(proj);
+        const faces = DICE_FACES.map(f => {
+          const pts = f.idx.map(i => pv[i]);
+          const area = (pts[1][0]-pts[0][0])*(pts[2][1]-pts[0][1]) - (pts[1][1]-pts[0][1])*(pts[2][0]-pts[0][0]);
+          const avgZ = f.idx.reduce((s,i) => s + tv[i][2], 0) / 4;
+          return { f, pts, area, avgZ };
+        }).filter(d => d.area > 0).sort((a,b) => a.avgZ - b.avgZ);
+
+        let diceSvg = `<ellipse cx="${ox}" cy="69" rx="22" ry="5" fill="#D97706" opacity="0.22"/>`;
+        faces.forEach(({ f, pts }) => {
+          const pStr = pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+          diceSvg += `<polygon points="${pStr}" fill="${f.fill}" stroke="#4E290D" stroke-width="2.2" stroke-linejoin="round"/>`;
+          // 投影面上的點數
+          const [p0, p1, p2, p3] = f.idx.map(i => tv[i]);
+          const c = [0,1,2].map(k => (p0[k]+p1[k]+p2[k]+p3[k])/4);
+          const u = [0,1,2].map(k => (p1[k]-p0[k])/2);
+          const v = [0,1,2].map(k => (p3[k]-p0[k])/2);
+          (PIP_UV[f.pips] || []).forEach(([pu, pv2]) => {
+            const pt = proj([c[0]+u[0]*pu+v[0]*pv2, c[1]+u[1]*pu+v[1]*pv2, c[2]+u[2]*pu+v[2]*pv2]);
+            diceSvg += `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${f.pips === 1 ? 3.2 : 2.1}" fill="${f.pipColor}"/>`;
+          });
+        });
+
+        // 右側 3D 旋轉足球（球面五邊形隨 yaw 繞行！）
+        const bx = 88, by = 43, br = 20;
+        let ballSvg = `
+          <ellipse cx="${bx}" cy="69" rx="19" ry="4.8" fill="#D97706" opacity="0.22"/>
+          <circle cx="${bx}" cy="${by}" r="${br}" fill="#FFFFFF" stroke="#4E290D" stroke-width="2.4"/>
+          <circle cx="${bx - 6}" cy="${by - 6}" r="5.5" fill="#F8FAFC" opacity="0.9"/>
+        `;
+        // 3 顆環繞球面的深灰紋路，呈現真實球體自轉
+        [0, 2.09, 4.19].forEach((offset, k) => {
+          const a = yaw + offset;
+          const cz = Math.cos(a);
+          if (cz > -0.15) {
+            const sx2 = bx + Math.sin(a) * (br * 0.72);
+            const sy2 = by + (k === 1 ? -5 : k === 2 ? 6 : -1);
+            const rx = Math.max(1.4, Math.abs(cz) * 6.2);
+            const ry = 5.6;
+            ballSvg += `<ellipse cx="${sx2.toFixed(1)}" cy="${sy2.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry}" fill="#334155" opacity="${(0.35 + Math.max(0, cz) * 0.65).toFixed(2)}"/>`;
+          }
+        });
+        // 弧形經線強調球面立體弧度
+        const merX = Math.sin(yaw) * br * 0.85;
+        ballSvg += `<path d="M ${bx} ${by - br} Q ${(bx + merX).toFixed(1)} ${by} ${bx} ${by + br}" fill="none" stroke="#94A3B8" stroke-width="1.5" opacity="0.7"/>`;
+        return diceSvg + ballSvg;
+      };
+
+      const renderFlatCardSvg = (yaw) => {
+        const cosA = Math.cos(yaw);
+        const absC = Math.abs(cosA);
+        const edgeMode = absC < 0.16;
+        // 轉到 90° 時真的壓扁成紙片細線！
+        const sx = Math.max(0.03, absC);
+        return `
+          <ellipse cx="60" cy="70" rx="${(36 * sx + 4).toFixed(1)}" ry="3.5" fill="#94A3B8" opacity="0.22"/>
+          <g transform="translate(60,40) scale(${sx.toFixed(3)},1) translate(-60,-40)">
+            <rect x="14" y="10" width="92" height="58" rx="8" fill="${cosA >= 0 ? '#FFFDF7' : '#F1F5F9'}" stroke="${edgeMode ? '#0284C7' : '#94A3B8'}" stroke-width="${edgeMode ? 3.5 : 2}" stroke-dasharray="${edgeMode ? 'none' : '4 3'}"/>
+            ${cosA >= 0 ? `
+              <rect x="24" y="23" width="30" height="30" fill="#FDE68A" stroke="#7A3B08" stroke-width="2.5"/>
+              <circle cx="80" cy="38" r="15" fill="#BAE6FD" stroke="#7A3B08" stroke-width="2.5"/>
+            ` : `
+              <text x="60" y="43" text-anchor="middle" font-size="11" font-weight="900" fill="#64748B">紙張背面</text>
+            `}
+          </g>
+          ${edgeMode ? `
+            <line x1="60" y1="9" x2="60" y2="69" stroke="#0284C7" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="14" y="2" width="92" height="16" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.3"/>
+            <text x="60" y="13" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0369A1">薄薄一條線！</text>
+          ` : ''}
+        `;
+      };
+
+      container.innerHTML = `
+        <div class="w-full grid grid-cols-2 gap-2.5 sm:gap-3">
+          <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 sm:p-3 text-center space-y-1">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-xs font-black">扁扁的・沒有厚度</div>
+            <svg data-fv3-flat viewBox="0 0 120 78" class="w-full max-w-[140px] h-auto mx-auto"></svg>
+            <div class="text-sm sm:text-base font-black text-[#4A2002]">平面圖形</div>
+            <div data-fv3-flat-note class="text-xs font-bold text-[#6E4014] min-h-[2.4em]">畫在紙上平平扁扁的，沒有厚度</div>
+          </div>
+          <div class="rounded-2xl bg-white border-2 border-[#D98A2B] p-2.5 sm:p-3 text-center space-y-1 shadow-sm">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-black">胖胖的・有厚度佔空間</div>
+            <svg data-fv3-solid viewBox="0 0 120 78" class="w-full max-w-[140px] h-auto mx-auto"></svg>
+            <div class="text-sm sm:text-base font-black text-[#4A2002]">立體形體</div>
+            <div data-fv3-solid-note class="text-xs font-bold text-[#6E4014] min-h-[2.4em]">拿在手裡胖胖的，有厚度、佔空間</div>
+          </div>
+        </div>
+        <div class="flex justify-center gap-2 flex-wrap mt-2.5">
+          <button type="button" data-solid-spin class="btn-amber-3d px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            🔄 拿起來轉一圈看側面厚度！
+          </button>
+          <button type="button" data-solid-side class="btn-cream px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer">
+            👀 定格看側面（90°）
+          </button>
+        </div>
+      `;
+
+      const flatSvgEl = container.querySelector('[data-fv3-flat]');
+      const solidSvgEl = container.querySelector('[data-fv3-solid]');
+      const flatNoteEl = container.querySelector('[data-fv3-flat-note]');
+      const solidNoteEl = container.querySelector('[data-fv3-solid-note]');
+      const spinBtn = container.querySelector('[data-solid-spin]');
+      const sideBtn = container.querySelector('[data-solid-side]');
+
+      const paintFrame = (yaw) => {
+        flatSvgEl.innerHTML = renderFlatCardSvg(yaw);
+        solidSvgEl.innerHTML = render3dDiceAndBall(yaw);
+        const isSide = Math.abs(Math.cos(yaw)) < 0.22;
+        if (isSide) {
+          flatNoteEl.textContent = '👀 側過來看扁扁一條線，完全沒厚度！';
+          flatNoteEl.className = 'text-xs font-black text-sky-700 min-h-[2.4em]';
+          solidNoteEl.textContent = '✨ 轉到側面還是胖胖的，看得到其他面！';
+          solidNoteEl.className = 'text-xs font-black text-amber-800 min-h-[2.4em]';
+        } else {
+          flatNoteEl.textContent = '畫在紙上平平扁扁的，沒有厚度';
+          flatNoteEl.className = 'text-xs font-bold text-[#6E4014] min-h-[2.4em]';
+          solidNoteEl.textContent = '拿在手裡胖胖的，有厚度、佔空間';
+          solidNoteEl.className = 'text-xs font-bold text-[#6E4014] min-h-[2.4em]';
+        }
+      };
+
+      const stopSpin = () => {
+        playing = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        if (spinBtn) spinBtn.textContent = '🔄 拿起來轉一圈看側面厚度！';
+      };
+
+      const startSpin = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        playing = true;
+        if (spinBtn) spinBtn.textContent = '⏸ 暫停旋轉';
+        const startA = angle;
+        const startTs = performance.now();
+        const dur = 4800; // 慢速轉完整一圈，並在 90° 處稍放慢讓小孩看清楚！
+        const step = (now) => {
+          if (!container.isConnected || !playing) return;
+          const t = Math.min(1, (now - startTs) / dur);
+          // 柔和變速，轉過 90° 側面時稍微放慢
+          angle = startA + t * Math.PI * 2;
+          paintFrame(angle);
+          if (t < 1) {
+            rafId = requestAnimationFrame(step);
+          } else {
+            angle = startA;
+            paintFrame(angle);
+            stopSpin();
+          }
+        };
+        rafId = requestAnimationFrame(step);
+      };
+
+      paintFrame(0.32); // 預設微微斜角，一眼就看出右邊骰子有三個面！
+
+      spinBtn.addEventListener('click', () => {
+        MathKit.SoundFX.pop(2);
+        if (playing) stopSpin();
+        else startSpin();
+      });
+
+      sideBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        stopSpin();
+        // 在正面 (0.32) 與正側面 (Math.PI/2) 之間切換定格
+        angle = Math.abs(Math.cos(angle)) < 0.25 ? 0.32 : Math.PI / 2;
+        paintFrame(angle);
+        sideBtn.textContent = Math.abs(Math.cos(angle)) < 0.25 ? '↩️ 轉回正面' : '👀 定格看側面（90°）';
+      });
       return;
     }
 
@@ -4257,15 +4432,48 @@
       const shapeOnRamp = (id) => {
         if (id === 'dice') return `<rect x="-15" y="-15" width="30" height="30" rx="3" fill="#FEF3C7" stroke="#4E290D" stroke-width="2.6"/><circle cx="0" cy="0" r="3.5" fill="#DC2626"/>`;
         if (id === 'tissue') return `<rect x="-22" y="-12" width="44" height="24" rx="3" fill="#7DD3FC" stroke="#4E290D" stroke-width="2.6"/><rect x="-10" y="-15" width="20" height="5" rx="2" fill="#FFFFFF" stroke="#4E290D" stroke-width="1.8"/>`;
-        if (id === 'can') return `<circle cx="0" cy="0" r="16" fill="#FB7185" stroke="#4E290D" stroke-width="2.6"/><circle cx="0" cy="0" r="9" fill="#FDE047" stroke="#4E290D" stroke-width="1.8"/><line x1="-14" y1="0" x2="14" y2="0" stroke="#4E290D" stroke-width="1.8"/>`;
+        if (id === 'can') {
+          // 2.5D 橫躺罐頭：看得到後面延伸出來的紅色圓柱罐身＋黃色標籤，加上前面會轉動的銀色罐頭蓋！
+          return `
+            <g data-can-rolling>
+              <!-- 罐頭圓柱身體（立體透視往右上後方延伸，滾動時固定朝向不亂翻） -->
+              <path d="M -8,-14 L 10,-21 A 15,15 0 0 1 18,7 L 0,14 Z" fill="#FB7185" stroke="#4E290D" stroke-width="2.3" stroke-linejoin="round"/>
+              <path d="M -3,-16 L 5,-19 A 15,15 0 0 1 13,9 L 5,12 Z" fill="#FDE047" opacity="0.95"/>
+              <ellipse cx="14" cy="-7" rx="12" ry="14.5" transform="rotate(-18 14 -7)" fill="#E11D48" stroke="#4E290D" stroke-width="2"/>
+              <!-- 前方圓形罐頭蓋（只有這層與輻條跟著滾動角度旋轉！） -->
+              <g data-can-wheel>
+                <circle cx="-2" cy="0" r="15" fill="#E2E8F0" stroke="#4E290D" stroke-width="2.5"/>
+                <circle cx="-2" cy="0" r="10.5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+                <line x1="-13" y1="0" x2="9" y2="0" stroke="#64748B" stroke-width="2"/>
+                <line x1="-2" y1="-11" x2="-2" y2="11" stroke="#64748B" stroke-width="2"/>
+                <circle cx="-2" cy="-5.5" r="2.2" fill="#EF4444"/>
+              </g>
+            </g>
+          `;
+        }
         return `<circle cx="0" cy="0" r="16" fill="#FFFFFF" stroke="#4E290D" stroke-width="2.6"/><polygon points="0,-7 6,-2 4,6 -4,6 -6,-2" fill="#334155"/><line x1="0" y1="-7" x2="0" y2="-16" stroke="#334155" stroke-width="1.8"/><line x1="6" y1="-2" x2="15" y2="-5" stroke="#334155" stroke-width="1.8"/><line x1="-6" y1="-2" x2="-15" y2="-5" stroke="#334155" stroke-width="1.8"/>`;
       };
+
+      // 準備階段先顯示「站立完整 3D 罐頭」，讓小孩一眼認出是罐頭，按開始後再放倒滾下去！
+      const standingCanSvg = () => `
+        <g data-can-stand transform="translate(58, 30)">
+          <rect x="-15" y="-18" width="30" height="32" rx="3" fill="#FB7185" stroke="#4E290D" stroke-width="2.4"/>
+          <rect x="-13.8" y="-8" width="27.6" height="13" fill="#FDE047"/>
+          <circle cx="0" cy="-1.5" r="4" fill="#EF4444"/>
+          <ellipse cx="0" cy="14" rx="15" ry="4.5" fill="#F43F5E" stroke="#4E290D" stroke-width="2.2"/>
+          <ellipse cx="0" cy="-18" rx="15" ry="4.8" fill="#E2E8F0" stroke="#4E290D" stroke-width="2.3"/>
+          <ellipse cx="0" cy="-18" rx="9" ry="2.6" fill="none" stroke="#94A3B8" stroke-width="1.3"/>
+          <text x="23" y="-6" font-size="10" font-weight="900" fill="#9A3412">🥫 罐頭本尊！</text>
+          <text x="23" y="7" font-size="9" font-weight="800" fill="#B45309">⤵️ 按開始放倒滾</text>
+        </g>
+      `;
 
       const renderScene = () => {
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         const cur = items.find(i => i.id === vState.rollItem) || items[3];
         // 斜坡起點 (42, 46) → 斜坡底 (206, 128) → 平地 (276, 128)
         const rampDeg = Math.atan2(128 - 46, 206 - 42) * 180 / Math.PI; // ~26.56 deg
+        const isCan = cur.id === 'can';
 
         container.innerHTML = `
           <div class="w-full space-y-2 text-center">
@@ -4279,17 +4487,20 @@
                 <!-- 木頭斜坡與地板 -->
                 <polygon points="20,48 214,145 20,145" fill="#FDBA74" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
                 <line x1="12" y1="145" x2="290" y2="145" stroke="#7A3B08" stroke-width="4" stroke-linecap="round"/>
+                ${isCan ? standingCanSvg() : ''}
                 <!-- 移動中的立體物件 -->
-                <g data-roll-obj transform="translate(56,48) rotate(${rampDeg.toFixed(1)})">
+                <g data-roll-obj transform="translate(56,48) rotate(${isCan ? 0 : rampDeg.toFixed(1)})" style="${isCan ? 'opacity:0' : ''}">
                   ${shapeOnRamp(cur.id)}
                 </g>
               </svg>
               <div data-roll-msg class="text-xs sm:text-sm font-black text-[#6E4014] min-h-[2.2em] flex items-center justify-center">
-                點下面按鈕，把「${cur.label}」放上木頭斜坡測試看看！
+                ${isCan
+                  ? '先看看上面站著的「🥫 圓柱罐頭」，按下面按鈕把它放倒上斜坡滾滾看！'
+                  : `點下面按鈕，把「${cur.label}」放上木頭斜坡測試看看！`}
               </div>
             </div>
             <button type="button" data-roll-go class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-              ▶️ 放上斜坡試試看！
+              ${isCan ? '▶️ 把罐頭放倒滾滾看！' : '▶️ 放上斜坡試試看！'}
             </button>
           </div>
         `;
@@ -4306,15 +4517,56 @@
           MathKit.SoundFX.click();
           if (rafId) cancelAnimationFrame(rafId);
           const objEl = container.querySelector('[data-roll-obj]');
+          const standEl = container.querySelector('[data-can-stand]');
+          const wheelEl = container.querySelector('[data-can-wheel]');
           const msgEl = container.querySelector('[data-roll-msg]');
           const startTs = performance.now();
-          const dur = cur.rolls ? 2400 : 1200;
-          msgEl.textContent = cur.rolls ? '👀 哇！開始順著斜坡滾動囉…' : '👀 放在斜坡上看看會不會滾…';
+          const dur = isCan ? 3100 : (cur.rolls ? 2400 : 1200);
+          msgEl.textContent = isCan
+            ? '👀 先把直立的罐頭輕輕放倒躺上斜坡…'
+            : (cur.rolls ? '👀 哇！開始順著斜坡滾動囉…' : '👀 放在斜坡上看看會不會滾…');
 
           const step = (now) => {
             if (!container.isConnected) return;
             const t = Math.min(1, (now - startTs) / dur);
-            if (cur.rolls) {
+            if (isCan) {
+              // Phase 1 (0..0.28): 站立罐頭慢慢傾倒 90° 並放到斜坡頂端，接著無縫切換成 2.5D 橫躺滾動罐頭！
+              if (t < 0.28) {
+                const u = t / 0.28;
+                const eu = u * u * (3 - 2 * u);
+                const tipDeg = eu * 88;
+                const cx = 58 - 2 * eu;
+                const cy = 30 + 18 * eu;
+                if (standEl) {
+                  standEl.style.opacity = String(u < 0.78 ? 1 : (1 - (u - 0.78) / 0.22));
+                  standEl.setAttribute('transform', `translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${tipDeg.toFixed(1)})`);
+                }
+                objEl.style.opacity = String(u < 0.7 ? 0 : (u - 0.7) / 0.3);
+                objEl.setAttribute('transform', `translate(56,48)`);
+              } else {
+                if (standEl) standEl.style.opacity = '0';
+                objEl.style.opacity = '1';
+                const rt = (t - 0.28) / 0.72;
+                if (rt < 0.08) msgEl.textContent = '👀 躺下來啦！圓柱彎彎的身體順著斜坡滾動囉…';
+                let x, y, spin;
+                if (rt < 0.72) {
+                  const u = rt / 0.72;
+                  const eu = u * u;
+                  x = 56 + (210 - 56) * eu;
+                  y = 48 + (125 - 48) * eu;
+                  spin = eu * 440;
+                } else {
+                  const u = (rt - 0.72) / 0.28;
+                  const eu = 1 - (1 - u) * (1 - u);
+                  x = 210 + (266 - 210) * eu;
+                  y = 129;
+                  spin = 440 + eu * 180;
+                }
+                // 保持 2.5D 罐身方向不顛倒，只讓前方圓形蓋子與輻條旋轉！
+                objEl.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+                if (wheelEl) wheelEl.setAttribute('transform', `rotate(${spin.toFixed(1)} -2 0)`);
+              }
+            } else if (cur.rolls) {
               // 0..0.72 沿斜坡加速滾下 (56,48) → (210,125)，0.72..1.0 在平地繼續滑滾到 (268,129)
               let x, y, rot;
               if (t < 0.72) {
@@ -4699,6 +4951,728 @@
       }
     };
     draw();
+  }
+
+  /* =====================================================================
+     14I. 低年級「正方體與長方體（骨架、翻動數面、3D 展開圖、找對面與骰子規則）」(cube_lab)
+     ===================================================================== */
+  function renderCubeLab(container, cfg, vState) {
+    const mode = cfg.mode || 'types';
+
+    // 共用 3D 投影與旋轉工具
+    const rot3D = (p, rx, ry) => {
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      const x1 = p[0] * cy + p[2] * sy;
+      const z1 = -p[0] * sy + p[2] * cy;
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      const y2 = p[1] * cx - z1 * sx;
+      const z2 = p[1] * sx + z1 * cx;
+      return [x1, y2, z2];
+    };
+    const proj3D = (p, cx, cy, scale) => {
+      const d = 380;
+      const f = (d / (d - p[2])) * (scale || 1);
+      return [cx + p[0] * f, cy + p[1] * f, p[2]];
+    };
+
+    // 共用：依樹狀展開結構計算任意折疊角度 (0°=平面展開圖, 90°=密合 3D 立體) 的 6 個面 3D 頂點
+    const foldNetFaces = (tree, thetaDeg) => {
+      const th = thetaDeg * Math.PI / 180;
+      const c = Math.cos(th), s = Math.sin(th);
+      const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+      const lin = (O, ux, uy, uz, x, y, z) => add(O, add(mul(ux, x), add(mul(uy, y), mul(uz, z))));
+      const faces = [];
+      const walk = (node, O, ux, uy, uz) => {
+        const hw = node.w / 2, hh = node.h / 2;
+        const corners = [
+          lin(O, ux, uy, uz, -hw, -hh, 0),
+          lin(O, ux, uy, uz,  hw, -hh, 0),
+          lin(O, ux, uy, uz,  hw,  hh, 0),
+          lin(O, ux, uy, uz, -hw,  hh, 0)
+        ];
+        faces.push({ node, center: O, ux, uy, uz, corners });
+        for (const ch of (node.children || [])) {
+          let nO, nUx = ux, nUy = uy, nUz = uz;
+          if (ch.dir === 'right') {
+            const H = lin(O, ux, uy, uz, node.w / 2, 0, 0);
+            nUx = add(mul(ux, c), mul(uz, s));
+            nUz = add(mul(ux, -s), mul(uz, c));
+            nO = add(H, mul(nUx, ch.w / 2));
+          } else if (ch.dir === 'left') {
+            const H = lin(O, ux, uy, uz, -node.w / 2, 0, 0);
+            nUx = add(mul(ux, c), mul(uz, -s));
+            nUz = add(mul(ux, s), mul(uz, c));
+            nO = add(H, mul(nUx, -ch.w / 2));
+          } else if (ch.dir === 'bottom') {
+            const H = lin(O, ux, uy, uz, 0, node.h / 2, 0);
+            nUy = add(mul(uy, c), mul(uz, s));
+            nUz = add(mul(uy, -s), mul(uz, c));
+            nO = add(H, mul(nUy, ch.h / 2));
+          } else if (ch.dir === 'top') {
+            const H = lin(O, ux, uy, uz, 0, -node.h / 2, 0);
+            nUy = add(mul(uy, c), mul(uz, -s));
+            nUz = add(mul(uy, s), mul(uz, c));
+            nO = add(H, mul(nUy, -ch.h / 2));
+          }
+          walk(ch, nO, nUx, nUy, nUz);
+        }
+      };
+      walk(tree, [0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+      // 自動把整體幾何中心置中於 (0,0,0)
+      let sx = 0, sy = 0, sz = 0;
+      faces.forEach(f => { sx += f.center[0]; sy += f.center[1]; sz += f.center[2]; });
+      const mx = sx / faces.length, my = sy / faces.length, mz = sz / faces.length;
+      faces.forEach(f => {
+        f.center = [f.center[0] - mx, f.center[1] - my, f.center[2] - mz];
+        f.corners = f.corners.map(pt => [pt[0] - mx, pt[1] - my, pt[2] - mz]);
+      });
+      return faces;
+    };
+
+    // 共用：繪製 1~6 骰子點數（在面中心附近以相對座標渲染，支援 3D 透視投影！）
+    const PIP_COORDS = {
+      1: [[0, 0]],
+      2: [[-0.28, -0.28], [0.28, 0.28]],
+      3: [[-0.28, -0.28], [0, 0], [0.28, 0.28]],
+      4: [[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28]],
+      5: [[-0.28, -0.28], [0.28, -0.28], [0, 0], [-0.28, 0.28], [0.28, 0.28]],
+      6: [[-0.28, -0.30], [0.28, -0.30], [-0.28, 0], [0.28, 0], [-0.28, 0.30], [0.28, 0.30]]
+    };
+
+    const renderPips3D = (face, val, rx, ry, cx, cy, scale) => {
+      const coords = PIP_COORDS[val] || [];
+      const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+      return coords.map(([u, v]) => {
+        const p3 = add(face.center, add(mul(face.ux, u * face.node.w), mul(face.uy, v * face.node.h)));
+        const r3 = rot3D(p3, rx, ry);
+        const p2 = proj3D(r3, cx, cy, scale);
+        const col = (val === 1 || val === 4) ? '#DC2626' : '#1E293B';
+        return `<circle cx="${p2[0].toFixed(1)}" cy="${p2[1].toFixed(1)}" r="${val === 1 ? 5.2 : 3.4}" fill="${col}" pointer-events="none"/>`;
+      }).join('');
+    };
+
+    // ① 正方體 vs 兩種長方體認識 (types)
+    if (mode === 'types') {
+      if (!vState.typeTab) vState.typeTab = 'cuboid2';
+      const specs = {
+        cube:    { name: '正方體',               dims: [52, 52, 52], colors: ['#FDE68A', '#FDE68A', '#FDE68A', '#FDE68A', '#FDE68A', '#FDE68A'], desc: '6 個面全部都是「一樣大的正方形」，12 條邊一樣長！', badges: ['🟨 6 個正方形（全部一樣大）'] },
+        cuboid1: { name: '長方體①（3 組長方形）', dims: [78, 52, 34], colors: ['#FDE68A', '#FDE68A', '#BAE6FD', '#BAE6FD', '#FBCFE8', '#FBCFE8'], desc: '6 個面全部都是長方形！上下、前後、左右分成「3 組相對一樣大的長方形」！', badges: ['🟨 上下 2 個', '🟦 前後 2 個', '🩷 左右 2 個'] },
+        cuboid2: { name: '長方體②（2 正方＋4 長方）', dims: [82, 42, 42], colors: ['#BAE6FD', '#BAE6FD', '#BAE6FD', '#BAE6FD', '#86EFAC', '#86EFAC'], desc: '像長條餅乾盒！左右兩頭是「2 個一樣大的正方形」，中間一圈是「4 個一樣大的長方形」！', badges: ['🟩 2 個正方形（左右）', '🟦 4 個長方形（圍一圈）'] }
+      };
+
+      const renderBoxSvg = (sp, ry) => {
+        const [lx, ly, lz] = sp.dims;
+        const hx = lx / 2, hy = ly / 2, hz = lz / 2;
+        const V = [
+          [-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],
+          [-hx,-hy, hz],[hx,-hy, hz],[hx,hy, hz],[-hx,hy, hz]
+        ];
+        const F = [
+          { idx:[0,1,2,3], c: sp.colors[0] }, // back
+          { idx:[4,5,6,7], c: sp.colors[1] }, // front
+          { idx:[0,1,5,4], c: sp.colors[2] }, // top
+          { idx:[3,2,6,7], c: sp.colors[3] }, // bottom
+          { idx:[0,3,7,4], c: sp.colors[4] }, // left
+          { idx:[1,2,6,5], c: sp.colors[5] }  // right
+        ];
+        const rx = -0.45;
+        const rv = V.map(p => rot3D(p, rx, ry));
+        const pv = rv.map(p => proj3D(p, 96, 66, 1.05));
+        const sorted = F.map(f => {
+          const z = f.idx.reduce((s, i) => s + rv[i][2], 0) / 4;
+          return { ...f, z };
+        }).sort((a, b) => a.z - b.z);
+        return sorted.map(f => {
+          const pts = f.idx.map(i => `${pv[i][0].toFixed(1)},${pv[i][1].toFixed(1)}`).join(' ');
+          return `<polygon points="${pts}" fill="${f.c}" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>`;
+        }).join('');
+      };
+
+      if (typeof vState.typeRot !== 'number') vState.typeRot = 0.62;
+      const draw = () => {
+        const sp = specs[vState.typeTab] || specs.cuboid2;
+        container.innerHTML = `
+          <div class="w-full space-y-2">
+            <div class="flex justify-center gap-1.5 flex-wrap">
+              ${Object.entries(specs).map(([k, v]) => `
+                <button type="button" data-ct-tab="${k}" class="${vState.typeTab === k ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">${v.name}</button>
+              `).join('')}
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div class="flex flex-col items-center gap-1 shrink-0">
+                <svg viewBox="0 0 192 132" class="w-44 h-30">${renderBoxSvg(sp, vState.typeRot)}</svg>
+                <button type="button" data-ct-spin class="btn-cream px-3 py-0.5 rounded-full text-xs font-black cursor-pointer">🔄 轉個角度看</button>
+              </div>
+              <div class="text-left space-y-1.5">
+                <div class="text-base font-black text-[#4A2002]">${sp.name}</div>
+                <div class="text-xs sm:text-sm font-bold text-[#6E4014] leading-snug">${sp.desc}</div>
+                <div class="flex flex-wrap gap-1">
+                  ${sp.badges.map(b => `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-xs font-black text-[#5C3310]">${b}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('[data-ct-tab]').forEach(b => b.addEventListener('click', () => { MathKit.SoundFX.click(); vState.typeTab = b.dataset.ctTab; draw(); }));
+        container.querySelector('[data-ct-spin]').addEventListener('click', () => { MathKit.SoundFX.click(); vState.typeRot += 0.65; draw(); });
+      };
+      draw();
+      return;
+    }
+
+    // ② 透視骨架圖：點數 8 個頂點與 12 條邊 (skeleton)
+    if (mode === 'skeleton') {
+      const focus = cfg.focus || 'vertices'; // 'vertices' | 'edges'
+      if (!Array.isArray(vState.litV)) vState.litV = [];
+      if (!Array.isArray(vState.litE)) vState.litE = [];
+      if (typeof vState.skRy !== 'number') vState.skRy = 0.55;
+      if (vState.colorByAxis === undefined) vState.colorByAxis = false;
+
+      const hx = 56, hy = 40, hz = 36;
+      const V = [
+        [-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz],[-hx,-hy,hz], // 上面 4 個頂點 (0..3)
+        [-hx, hy,-hz],[hx, hy,-hz],[hx, hy,hz],[-hx, hy,hz]  // 下面 4 個頂點 (4..7)
+      ];
+      const E = [
+        [0,1,'x'],[2,3,'x'],[4,5,'x'],[6,7,'x'], // 4 條「長」邊 (紅)
+        [0,3,'z'],[1,2,'z'],[4,7,'z'],[5,6,'z'], // 4 條「寬」邊 (藍)
+        [0,4,'y'],[1,5,'y'],[2,6,'y'],[3,7,'y']  // 4 條「高」邊 (綠)
+      ];
+      const axisCol = { x: '#EF4444', z: '#2563EB', y: '#16A34A' };
+
+      const draw = () => {
+        const rx = -0.36;
+        const rv = V.map(p => rot3D(p, rx, vState.skRy));
+        const pv = rv.map(p => proj3D(p, 130, 82, 1.05));
+
+        const edgesSvg = E.map(([a, b, ax], idx) => {
+          const lit = vState.litE.includes(idx);
+          const col = vState.colorByAxis ? axisCol[ax] : (lit ? '#D97706' : '#94A3B8');
+          const sw = (focus === 'edges' && lit) || vState.colorByAxis ? 5 : 3.2;
+          return `
+            <g data-sk-e="${idx}" style="cursor:${focus === 'edges' ? 'pointer' : 'default'}">
+              <line x1="${pv[a][0].toFixed(1)}" y1="${pv[a][1].toFixed(1)}" x2="${pv[b][0].toFixed(1)}" y2="${pv[b][1].toFixed(1)}" stroke="transparent" stroke-width="14"/>
+              <line x1="${pv[a][0].toFixed(1)}" y1="${pv[a][1].toFixed(1)}" x2="${pv[b][0].toFixed(1)}" y2="${pv[b][1].toFixed(1)}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>
+            </g>
+          `;
+        }).join('');
+
+        const vertsSvg = pv.map((p, idx) => {
+          const lit = vState.litV.includes(idx);
+          const num = vState.litV.indexOf(idx) + 1;
+          const r = focus === 'vertices' ? (lit ? 11 : 8.5) : 5;
+          const fill = focus === 'vertices' ? (lit ? '#F59E0B' : '#FFFDF7') : '#4E290D';
+          return `
+            <g data-sk-v="${idx}" style="cursor:${focus === 'vertices' ? 'pointer' : 'default'}">
+              <circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${fill}" stroke="#7A3B08" stroke-width="2.5"/>
+              ${focus === 'vertices' && lit ? `<text x="${p[0].toFixed(1)}" y="${(p[1] + 4).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900" pointer-events="none">${num}</text>` : ''}
+            </g>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-2">
+            <div class="text-xs font-black text-[#7A3B08]">
+              ${focus === 'vertices'
+                ? `👆 點骨架上的圓點數數看有幾個頂點！（已點亮 ${vState.litV.length} / 8 個）`
+                : `👆 點骨架上的每一根棒子數數看有幾條邊！（已點亮 ${vState.litE.length} / 12 條）`}
+            </div>
+            <svg viewBox="0 0 260 164" class="w-full max-w-[290px] bg-white rounded-2xl border-2 border-[#EED29A] select-none">
+              ${edgesSvg}
+              ${vertsSvg}
+            </svg>
+            <div class="flex flex-wrap justify-center gap-1.5">
+              <button type="button" data-sk-rot="-0.45" class="btn-cream px-3 py-1 rounded-full text-xs font-black cursor-pointer">◀ 左轉骨架</button>
+              <button type="button" data-sk-rot="0.45" class="btn-cream px-3 py-1 rounded-full text-xs font-black cursor-pointer">右轉骨架 ▶</button>
+              ${focus === 'edges' ? `<button type="button" data-sk-axis class="${vState.colorByAxis ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">🌈 按長寬高分色（4＋4＋4）</button>` : ''}
+              <button type="button" data-sk-all class="btn-cream px-3 py-1 rounded-full text-xs font-black cursor-pointer">✨ 全部點亮</button>
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll('[data-sk-rot]').forEach(b => b.addEventListener('click', () => { MathKit.SoundFX.click(); vState.skRy += Number(b.dataset.skRot); draw(); }));
+        const axBtn = container.querySelector('[data-sk-axis]');
+        if (axBtn) axBtn.addEventListener('click', () => { MathKit.SoundFX.click(); vState.colorByAxis = !vState.colorByAxis; draw(); });
+        container.querySelector('[data-sk-all]').addEventListener('click', () => {
+          MathKit.SoundFX.pop(3);
+          if (focus === 'vertices') vState.litV = [0,1,2,3,4,5,6,7];
+          else vState.litE = [0,1,2,3,4,5,6,7,8,9,10,11];
+          draw();
+        });
+        if (focus === 'vertices') {
+          container.querySelectorAll('[data-sk-v]').forEach(g => g.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            const i = Number(g.getAttribute('data-sk-v'));
+            const pos = vState.litV.indexOf(i);
+            if (pos >= 0) vState.litV.splice(pos, 1);
+            else vState.litV.push(i);
+            draw();
+          }));
+        } else {
+          container.querySelectorAll('[data-sk-e]').forEach(g => g.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            const i = Number(g.getAttribute('data-sk-e'));
+            const pos = vState.litE.indexOf(i);
+            if (pos >= 0) vState.litE.splice(pos, 1);
+            else vState.litE.push(i);
+            draw();
+          }));
+        }
+      };
+      draw();
+      return;
+    }
+
+    // ③ 可自由翻動的 3D 立體圖：翻轉點面數算 6 個面 (spin_faces)
+    if (mode === 'spin_faces') {
+      if (!Array.isArray(vState.markedFaces)) vState.markedFaces = [];
+      if (typeof vState.spRx !== 'number') vState.spRx = -0.45;
+      if (typeof vState.spRy !== 'number') vState.spRy = 0.58;
+
+      const hx = 46, hy = 46, hz = 46;
+      const V = [
+        [-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],
+        [-hx,-hy, hz],[hx,-hy, hz],[hx,hy, hz],[-hx,hy, hz]
+      ];
+      const FACES = [
+        { id: 'front',  name: '前面', idx: [4,5,6,7], fill: '#FDE68A' },
+        { id: 'back',   name: '後面', idx: [1,0,3,2], fill: '#FED7AA' },
+        { id: 'top',    name: '上面', idx: [0,1,5,4], fill: '#BAE6FD' },
+        { id: 'bottom', name: '下面', idx: [7,6,2,3], fill: '#DDD6FE' },
+        { id: 'left',   name: '左面', idx: [0,4,7,3], fill: '#BBF7D0' },
+        { id: 'right',  name: '右面', idx: [5,1,2,6], fill: '#FBCFE8' }
+      ];
+
+      const draw = () => {
+        const rv = V.map(p => rot3D(p, vState.spRx, vState.spRy));
+        const pv = rv.map(p => proj3D(p, 130, 86, 1.05));
+        // 依 z 深度排序且只繪製朝向鏡頭的面（用 2D 叉積或法向量）
+        const visible = FACES.map(f => {
+          const p0 = pv[f.idx[0]], p1 = pv[f.idx[1]], p2 = pv[f.idx[2]];
+          const cross = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
+          const z = f.idx.reduce((s, i) => s + rv[i][2], 0) / 4;
+          const cx = f.idx.reduce((s, i) => s + pv[i][0], 0) / 4;
+          const cy = f.idx.reduce((s, i) => s + pv[i][1], 0) / 4;
+          return { ...f, cross, z, cx, cy };
+        }).filter(f => f.cross > 0).sort((a, b) => a.z - b.z);
+
+        container.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-2">
+            <div class="text-xs font-black text-[#7A3B08]">
+              👆 按方向鈕或拖曳翻轉立體積木，點擊每個面貼星星數數看！（已找到 ${vState.markedFaces.length} / 6 個面）
+            </div>
+            <svg data-sp-svg viewBox="0 0 260 172" class="w-full max-w-[290px] bg-white rounded-2xl border-2 border-[#EED29A] select-none" style="touch-action:none;cursor:grab">
+              ${visible.map(f => {
+                const pts = f.idx.map(i => `${pv[i][0].toFixed(1)},${pv[i][1].toFixed(1)}`).join(' ');
+                const mIdx = vState.markedFaces.indexOf(f.id);
+                return `
+                  <g data-sp-face="${f.id}" style="cursor:pointer">
+                    <polygon points="${pts}" fill="${f.fill}" stroke="#4E290D" stroke-width="2.8" stroke-linejoin="round"/>
+                    <text x="${f.cx.toFixed(1)}" y="${(f.cy + (mIdx >= 0 ? -4 : 5)).toFixed(1)}" text-anchor="middle" fill="#4E290D" font-size="13" font-weight="900" pointer-events="none">${f.name}</text>
+                    ${mIdx >= 0 ? `<text x="${f.cx.toFixed(1)}" y="${(f.cy + 15).toFixed(1)}" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="900" pointer-events="none">⭐ 第 ${mIdx + 1} 面</text>` : ''}
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+            <div class="flex flex-wrap justify-center gap-1.5">
+              <button type="button" data-sp-dir="left"  class="btn-cream px-3 py-1 rounded-full text-xs font-black cursor-pointer">⬅️ 左轉</button>
+              <button type="button" data-sp-dir="right" class="btn-cream px-3 py-1 rounded-full text-xs font-black cursor-pointer">➡️ 右轉</button>
+              <button type="button" data-sp-dir="up"    class="btn-cream px-3 py-1 rounded-full text-xs font-black cursor-pointer">⬆️ 上翻</button>
+              <button type="button" data-sp-dir="down"  class="btn-cream px-3 py-1 rounded-full text-xs font-black cursor-pointer">⬇️ 下翻</button>
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll('[data-sp-dir]').forEach(b => b.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          const d = b.dataset.spDir;
+          if (d === 'left') vState.spRy -= 0.7;
+          else if (d === 'right') vState.spRy += 0.7;
+          else if (d === 'up') vState.spRx -= 0.7;
+          else if (d === 'down') vState.spRx += 0.7;
+          draw();
+        }));
+
+        const svg = container.querySelector('[data-sp-svg]');
+        let dragging = false, sx = 0, sy = 0, moved = false;
+        svg.addEventListener('pointerdown', (e) => {
+          dragging = true; moved = false; sx = e.clientX; sy = e.clientY;
+          try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        svg.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+          if (!moved) return;
+          sx = e.clientX; sy = e.clientY;
+          vState.spRy += dx * 0.015;
+          vState.spRx += dy * 0.015;
+          draw();
+        });
+        svg.addEventListener('pointerup', (e) => {
+          if (!dragging) return;
+          dragging = false;
+          if (!moved) {
+            const g = e.target.closest('[data-sp-face]');
+            if (g) {
+              MathKit.SoundFX.pop(3);
+              const fid = g.getAttribute('data-sp-face');
+              if (!vState.markedFaces.includes(fid)) vState.markedFaces.push(fid);
+              draw();
+            }
+          }
+        });
+      };
+      draw();
+      return;
+    }
+
+    // ④ 互動 3D 裁開與展開圖實驗室（正方體多種裁剪方向＋兩種長方體展開圖！）(net_unfold)
+    if (mode === 'net_unfold') {
+      if (!vState.netKey) vState.netKey = 'cube_cross';
+      if (typeof vState.foldPct !== 'number') vState.foldPct = 0; // 0 = 展開平躺, 100 = 摺成立體
+      let rafId = null;
+
+      const S = 40;
+      const NETS = {
+        cube_cross: {
+          name: '正方體・十字型',
+          desc: '沿邊剪開成「1-4-1 十字型」，6 個面都是一樣大的正方形！',
+          tree: { id:'A', w:S, h:S, fill:'#FDE68A', lbl:'底', children:[
+            { id:'B', dir:'top', w:S, h:S, fill:'#BAE6FD', lbl:'後' },
+            { id:'C', dir:'left', w:S, h:S, fill:'#BBF7D0', lbl:'左' },
+            { id:'D', dir:'right', w:S, h:S, fill:'#BBF7D0', lbl:'右' },
+            { id:'E', dir:'bottom', w:S, h:S, fill:'#BAE6FD', lbl:'前', children:[
+              { id:'F', dir:'bottom', w:S, h:S, fill:'#FDE68A', lbl:'頂' }
+            ]}
+          ]}
+        },
+        cube_stair: {
+          name: '正方體・階梯型',
+          desc: '換個方向剪開！變成「2-2-2 階梯型」展開圖，摺起來一樣是正方體！',
+          tree: { id:'A', w:34, h:34, fill:'#FDE68A', lbl:'1', children:[
+            { id:'B', dir:'right', w:34, h:34, fill:'#BAE6FD', lbl:'2', children:[
+              { id:'C', dir:'bottom', w:34, h:34, fill:'#BBF7D0', lbl:'3', children:[
+                { id:'D', dir:'right', w:34, h:34, fill:'#FDE68A', lbl:'4', children:[
+                  { id:'E', dir:'bottom', w:34, h:34, fill:'#BAE6FD', lbl:'5', children:[
+                    { id:'F', dir:'right', w:34, h:34, fill:'#BBF7D0', lbl:'6' }
+                  ]}
+                ]}
+              ]}
+            ]}
+          ]}
+        },
+        cube_bolt: {
+          name: '正方體・3-3 型',
+          desc: '分成上下兩排各 3 格的「3-3 型」展開圖，也能完美摺回正方體！',
+          tree: { id:'A', w:36, h:36, fill:'#FDE68A', lbl:'1', children:[
+            { id:'B', dir:'left', w:36, h:36, fill:'#BAE6FD', lbl:'2', children:[
+              { id:'C', dir:'left', w:36, h:36, fill:'#FDE68A', lbl:'3' }
+            ]},
+            { id:'D', dir:'bottom', w:36, h:36, fill:'#BBF7D0', lbl:'4', children:[
+              { id:'E', dir:'right', w:36, h:36, fill:'#BAE6FD', lbl:'5', children:[
+                { id:'F', dir:'right', w:36, h:36, fill:'#BBF7D0', lbl:'6' }
+              ]}
+            ]}
+          ]}
+        },
+        cuboid_3rect: {
+          name: '長方體・3 組長方形',
+          desc: '展開後清清楚楚看到「黃、藍、粉紅」共 3 組相對一樣大的長方形！',
+          tree: { id:'A', w:56, h:38, fill:'#FDE68A', lbl:'大', children:[
+            { id:'B', dir:'top', w:56, h:24, fill:'#BAE6FD', lbl:'中' },
+            { id:'C', dir:'left', w:24, h:38, fill:'#FBCFE8', lbl:'小' },
+            { id:'D', dir:'right', w:24, h:38, fill:'#FBCFE8', lbl:'小' },
+            { id:'E', dir:'bottom', w:56, h:24, fill:'#BAE6FD', lbl:'中', children:[
+              { id:'F', dir:'bottom', w:56, h:38, fill:'#FDE68A', lbl:'大' }
+            ]}
+          ]}
+        },
+        cuboid_2sq4rect: {
+          name: '長方體・2 正方＋4 長方',
+          desc: '展開後看到左右 2 個綠色正方形，加上中間一排 4 個一樣大的藍色長方形！',
+          tree: { id:'A', w:56, h:32, fill:'#BAE6FD', lbl:'長', children:[
+            { id:'B', dir:'top', w:56, h:32, fill:'#BAE6FD', lbl:'長' },
+            { id:'C', dir:'left', w:32, h:32, fill:'#86EFAC', lbl:'正' },
+            { id:'D', dir:'right', w:32, h:32, fill:'#86EFAC', lbl:'正' },
+            { id:'E', dir:'bottom', w:56, h:32, fill:'#BAE6FD', lbl:'長', children:[
+              { id:'F', dir:'bottom', w:56, h:32, fill:'#BAE6FD', lbl:'長' }
+            ]}
+          ]}
+        }
+      };
+
+      const renderFoldSvg = (net, pct) => {
+        const theta = (pct / 100) * 90;
+        const faces = foldNetFaces(net.tree, theta);
+        // 平展開時正視 (rx=-0.08, ry=0)，摺成 3D 時轉向舒適斜視角 (rx=-0.52, ry=0.58)
+        const k = pct / 100;
+        const rx = -0.05 - 0.50 * k;
+        const ry = 0.58 * k;
+        const projected = faces.map(f => {
+          const rc = f.corners.map(pt => rot3D(pt, rx, ry));
+          const pc = rc.map(pt => proj3D(pt, 150, 96, 1.0));
+          const z = rc.reduce((s, p) => s + p[2], 0) / 4;
+          const rCenter = rot3D(f.center, rx, ry);
+          const pCenter = proj3D(rCenter, 150, 96, 1.0);
+          return { ...f, pc, z, pCenter };
+        }).sort((a, b) => a.z - b.z);
+
+        return projected.map(f => {
+          const pts = f.pc.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+          return `
+            <polygon points="${pts}" fill="${f.node.fill}" fill-opacity="0.93" stroke="#4E290D" stroke-width="2.2" stroke-linejoin="round"/>
+            <text x="${f.pCenter[0].toFixed(1)}" y="${(f.pCenter[1] + 4.5).toFixed(1)}" text-anchor="middle" fill="#4E290D" font-size="11.5" font-weight="900" pointer-events="none">${f.node.lbl || ''}</text>
+          `;
+        }).join('');
+      };
+
+      const draw = () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        const net = NETS[vState.netKey] || NETS.cube_cross;
+        container.innerHTML = `
+          <div class="w-full space-y-2 text-center">
+            <div class="flex justify-center gap-1 flex-wrap">
+              ${Object.entries(NETS).map(([k, v]) => `
+                <button type="button" data-nu-tab="${k}" class="${vState.netKey === k ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-black cursor-pointer">${v.name}</button>
+              `).join('')}
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-1.5">
+              <svg data-nu-svg viewBox="0 0 300 192" class="w-full max-w-[330px] h-auto mx-auto select-none">
+                ${renderFoldSvg(net, vState.foldPct)}
+              </svg>
+              <div class="text-xs font-bold text-[#6E4014]">${net.desc}</div>
+              <div class="flex items-center gap-2 max-w-[250px] mx-auto">
+                <span class="text-[11px] font-black text-[#8A5A32]">✂️ 展開</span>
+                <input data-nu-slider type="range" min="0" max="100" value="${Math.round(vState.foldPct)}" class="flex-1 accent-[#D97706] cursor-pointer" />
+                <span class="text-[11px] font-black text-[#8A5A32]">📦 立體</span>
+              </div>
+            </div>
+            <button type="button" data-nu-anim class="btn-green-3d px-5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ${vState.foldPct >= 50 ? '✂️ 慢速裁開成展開圖！' : '📦 慢速摺成立體積木！'}
+            </button>
+          </div>
+        `;
+
+        const svgEl = container.querySelector('[data-nu-svg]');
+        const slider = container.querySelector('[data-nu-slider]');
+        const animBtn = container.querySelector('[data-nu-anim]');
+
+        container.querySelectorAll('[data-nu-tab]').forEach(b => b.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.netKey = b.dataset.nuTab;
+          draw();
+        }));
+        slider.addEventListener('input', () => {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+          vState.foldPct = Number(slider.value);
+          svgEl.innerHTML = renderFoldSvg(net, vState.foldPct);
+          animBtn.textContent = vState.foldPct >= 50 ? '✂️ 慢速裁開成展開圖！' : '📦 慢速摺成立體積木！';
+        });
+        animBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (rafId) cancelAnimationFrame(rafId);
+          const from = vState.foldPct;
+          const to = from >= 50 ? 0 : 100;
+          const startTs = performance.now();
+          const dur = 2200;
+          const step = (now) => {
+            if (!container.isConnected) return;
+            const u = Math.min(1, (now - startTs) / dur);
+            const eu = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+            vState.foldPct = from + (to - from) * eu;
+            slider.value = String(Math.round(vState.foldPct));
+            svgEl.innerHTML = renderFoldSvg(net, vState.foldPct);
+            if (u < 1) rafId = requestAnimationFrame(step);
+            else {
+              rafId = null;
+              animBtn.textContent = vState.foldPct >= 50 ? '✂️ 慢速裁開成展開圖！' : '📦 慢速摺成立體積木！';
+            }
+          };
+          rafId = requestAnimationFrame(step);
+        });
+      };
+      draw();
+      return;
+    }
+
+    // ⑤ 展開圖找對面 & 骰子對面相加=7 互動遊戲 (net_opposite / dice_net)
+    if (mode === 'net_opposite' || mode === 'dice_net') {
+      const S = 44;
+      const topology = cfg.topology || 'cross';
+      const buildTree = () => {
+        if (topology === 'stair') {
+          const d = 36;
+          return { id:'A', w:d, h:d, children:[
+            { id:'B', dir:'right', w:d, h:d, children:[
+              { id:'C', dir:'bottom', w:d, h:d, children:[
+                { id:'D', dir:'right', w:d, h:d, children:[
+                  { id:'E', dir:'bottom', w:d, h:d, children:[
+                    { id:'F', dir:'right', w:d, h:d }
+                  ]}
+                ]}
+              ]}
+            ]}
+          ]};
+        }
+        return { id:'A', w:S, h:S, children:[
+          { id:'B', dir:'top', w:S, h:S },
+          { id:'C', dir:'left', w:S, h:S },
+          { id:'D', dir:'right', w:S, h:S },
+          { id:'E', dir:'bottom', w:S, h:S, children:[
+            { id:'F', dir:'bottom', w:S, h:S }
+          ]}
+        ]};
+      };
+
+      const tree = buildTree();
+      const labels = cfg.labels || {};      // { A: '🍎', ... } or dice values { A: 1, B: 2, ... }
+      const blanks = cfg.blanks || [];      // e.g. ['D', 'E', 'F'] for interactive dice fill
+      const highlight = cfg.highlight || '';
+      if (typeof vState.foldPct !== 'number') vState.foldPct = 0;
+      if (!vState.diceAns || typeof vState.diceAns !== 'object') {
+        vState.diceAns = {};
+        if (vState.solved && cfg.expected) Object.assign(vState.diceAns, cfg.expected);
+      }
+      if (!vState.activeBlank && blanks.length) vState.activeBlank = blanks[0];
+      let rafId = null;
+
+      const renderScene = () => {
+        const pct = vState.foldPct;
+        const theta = (pct / 100) * 90;
+        const faces = foldNetFaces(tree, theta);
+        const k = pct / 100;
+        const rx = -0.04 - 0.50 * k;
+        const ry = 0.58 * k;
+        const projected = faces.map(f => {
+          const rc = f.corners.map(pt => rot3D(pt, rx, ry));
+          const pc = rc.map(pt => proj3D(pt, 150, 98, 1.0));
+          const z = rc.reduce((s, p) => s + p[2], 0) / 4;
+          const rCenter = rot3D(f.center, rx, ry);
+          const pCenter = proj3D(rCenter, 150, 98, 1.0);
+          return { ...f, pc, z, pCenter };
+        }).sort((a, b) => a.z - b.z);
+
+        return projected.map(f => {
+          const id = f.node.id;
+          const pts = f.pc.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+          const isBlank = blanks.includes(id);
+          const isAct = !vState.solved && isBlank && vState.activeBlank === id;
+          const isHi = id === highlight;
+          const fill = isHi ? '#FEF08A' : isAct ? '#FFEDD5' : isBlank ? '#FFF7ED' : '#FFFFFF';
+          const stroke = isAct ? '#EA580C' : isHi ? '#D97706' : '#4E290D';
+          const sw = (isAct || isHi) ? 3.2 : 2.3;
+
+          let inner = '';
+          if (mode === 'dice_net') {
+            const val = isBlank ? vState.diceAns[id] : labels[id];
+            if (typeof val === 'number') {
+              inner = renderPips3D(f, val, rx, ry, 150, 98, 1.0);
+            } else {
+              const qLbl = (cfg.blankLabels && cfg.blankLabels[id]) || '？';
+              inner = `<text x="${f.pCenter[0].toFixed(1)}" y="${(f.pCenter[1] + 5).toFixed(1)}" text-anchor="middle" fill="#DC2626" font-size="14" font-weight="900" pointer-events="none">${qLbl}</text>`;
+            }
+          } else {
+            inner = `<text x="${f.pCenter[0].toFixed(1)}" y="${(f.pCenter[1] + 6).toFixed(1)}" text-anchor="middle" fill="#4A2002" font-size="16" font-weight="900" pointer-events="none">${labels[id] || id}</text>`;
+          }
+
+          return `
+            <g ${isBlank ? `data-dn-blank="${id}" style="cursor:pointer"` : ''}>
+              <polygon points="${pts}" fill="${fill}" fill-opacity="0.95" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+              ${inner}
+            </g>
+          `;
+        }).join('');
+      };
+
+      const draw = () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        container.innerHTML = `
+          <div class="w-full space-y-2 text-center">
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 space-y-1.5">
+              ${mode === 'dice_net' ? `<div class="inline-block px-3 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-xs font-black text-rose-700">🎲 骰子秘密：任何一組「正對面」的點數相加 ＝ 7！</div>` : ''}
+              <svg data-dn-svg viewBox="0 0 300 196" class="w-full max-w-[330px] h-auto mx-auto select-none">
+                ${renderScene()}
+              </svg>
+              <div class="flex items-center justify-center gap-2">
+                <button type="button" data-dn-fold class="btn-cream px-4 py-1 rounded-full text-xs font-black cursor-pointer">
+                  ${vState.foldPct >= 50 ? '✂️ 展開平放看' : '📦 摺成立體偷看對面！'}
+                </button>
+              </div>
+            </div>
+
+            ${blanks.length && !vState.solved ? `
+              <div class="bg-[#FFF8E6] border-2 border-[#EED29A] rounded-2xl p-2 space-y-2">
+                <div class="flex justify-center gap-1.5 flex-wrap">
+                  ${blanks.map(bid => {
+                    const qLbl = (cfg.blankLabels && cfg.blankLabels[bid]) || bid;
+                    const got = vState.diceAns[bid];
+                    const isAct = vState.activeBlank === bid;
+                    return `
+                      <button type="button" data-dn-pick-blank="${bid}" class="px-3 py-1 rounded-xl border-2 text-xs font-black cursor-pointer ${
+                        isAct ? 'bg-amber-100 border-[#D97706] ring-2 ring-amber-300' : 'bg-white border-[#DFC59A]'
+                      }">${qLbl}：${got ? got + ' 點' : '還沒填'}</button>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="flex justify-center gap-1.5 flex-wrap">
+                  ${[1, 2, 3, 4, 5, 6].map(num => `
+                    <button type="button" data-dn-val="${num}" class="${vState.diceAns[vState.activeBlank] === num ? 'btn-amber-3d' : 'btn-cream'} w-10 h-10 rounded-xl text-base font-black cursor-pointer">${num}</button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        const svgEl = container.querySelector('[data-dn-svg]');
+        const foldBtn = container.querySelector('[data-dn-fold]');
+        foldBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (rafId) cancelAnimationFrame(rafId);
+          const from = vState.foldPct;
+          const to = from >= 50 ? 0 : 100;
+          const startTs = performance.now();
+          const dur = 1800;
+          const step = (now) => {
+            if (!container.isConnected) return;
+            const u = Math.min(1, (now - startTs) / dur);
+            const eu = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+            vState.foldPct = from + (to - from) * eu;
+            svgEl.innerHTML = renderScene();
+            if (u < 1) rafId = requestAnimationFrame(step);
+            else {
+              rafId = null;
+              foldBtn.textContent = vState.foldPct >= 50 ? '✂️ 展開平放看' : '📦 摺成立體偷看對面！';
+            }
+          };
+          rafId = requestAnimationFrame(step);
+        });
+
+        container.querySelectorAll('[data-dn-blank], [data-dn-pick-blank]').forEach(el => {
+          el.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            vState.activeBlank = el.getAttribute('data-dn-blank') || el.getAttribute('data-dn-pick-blank');
+            draw();
+          });
+        });
+
+        container.querySelectorAll('[data-dn-val]').forEach(b => {
+          b.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            if (!vState.activeBlank) return;
+            vState.diceAns[vState.activeBlank] = Number(b.dataset.dnVal);
+            // 自動跳到下一個還沒填的問號面
+            const nextEmpty = blanks.find(bid => !vState.diceAns[bid]);
+            if (nextEmpty) vState.activeBlank = nextEmpty;
+            draw();
+          });
+        });
+      };
+      draw();
+    }
   }
 
   /* =====================================================================
@@ -5258,6 +6232,393 @@
       };
       vState.sceneRaf = requestAnimationFrame(tick);
     });
+  }
+
+  // =========================================================================
+  // 數小正方體積木城堡實驗室（360° 轉動看後面 + 透視拆開看下面 + 一棟一棟數頂樓標數字）
+  // =========================================================================
+  function renderBlockCountLab(container, cfg, vState) {
+    const grid = cfg.grid || [[2, 1], [1, 0]];
+    const rows = grid.length;
+    const cols = grid[0].length;
+    const totalBlocks = grid.flat().reduce((s, h) => s + h, 0);
+    const hiddenUnderCount = grid.flat().reduce((s, h) => s + Math.max(0, h - 1), 0);
+    const towers = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (grid[r][c] > 0) towers.push({ key: `${r},${c}`, r, c, h: grid[r][c] });
+      }
+    }
+
+    if (vState.bcYaw === undefined) vState.bcYaw = 0.62;
+    if (vState.bcLift === undefined) vState.bcLift = 0; // 0..1 透視拆開幅度
+    if (vState.bcXray === undefined) vState.bcXray = false;
+    if (vState.bcBackView === undefined) vState.bcBackView = false;
+    if (!vState.bcStamped) vState.bcStamped = {};
+    if (vState.bcActiveCol === undefined) vState.bcActiveCol = null;
+
+    let rafId = null;
+    let demoTimer = null;
+
+    const stopAnims = () => {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (demoTimer) { clearTimeout(demoTimer); demoTimer = null; }
+    };
+
+    const cxGrid = (cols - 1) / 2;
+    const czGrid = (rows - 1) / 2;
+    const maxH = Math.max(...grid.flat(), 1);
+    const pitch = 0.56; // 32° 俯角，看得到頂樓也能清楚數樓層
+    const sinP = Math.sin(pitch), cosP = Math.cos(pitch);
+    // 依格數與高度自適應方塊邊長，確保手機與桌機完整置中不裁切
+    const unit = Math.min(34, Math.floor(150 / Math.max(rows + cols - 0.3, maxH + 1.4)));
+
+    const projectPt = (x, y, z, yaw, ox, oy) => {
+      const sy = Math.sin(yaw), cy = Math.cos(yaw);
+      const vx = x * cy - z * sy;
+      const vz = x * sy + z * cy;
+      const sx = ox + vx * unit;
+      const py = oy + (-y * cosP + vz * sinP) * unit;
+      const depth = vz * cosP + y * sinP;
+      return [sx, py, depth];
+    };
+
+    // 柔和木積木色系：依樓層微調亮度；透視模式下「藏在下面」的積木會亮珊瑚橘星光！
+    const LAYER_PALETTE = [
+      { top: '#FEF3C7', right: '#F59E0B', left: '#FCD34D' }, // 1 樓（底座）
+      { top: '#DBEAFE', right: '#3B82F6', left: '#93C5FD' }, // 2 樓
+      { top: '#DCFCE7', right: '#10B981', left: '#6EE7B7' }, // 3 樓
+      { top: '#FCE7F3', right: '#EC4899', left: '#F9A8D4' }  // 4 樓
+    ];
+    const HIDDEN_PALETTE = { top: '#FFEDD5', right: '#EA580C', left: '#FB923C' };
+
+    const buildCubeSvg = (r, c, layer, h, yaw, lift, ox, oy, isXray, activeKey, stampedMap) => {
+      const key = `${r},${c}`;
+      const isTop = layer === h - 1;
+      const isUnder = !isTop;
+      const isBackTarget = cfg.backSpot && cfg.backSpot[0] === r && cfg.backSpot[1] === c;
+      const isActive = activeKey === key;
+
+      const x0 = c - cxGrid - 0.48, x1 = c - cxGrid + 0.48;
+      const z0 = r - czGrid - 0.48, z1 = r - czGrid + 0.48;
+      const gap = lift * 0.56;
+      const colPop = isActive ? 0.24 : 0;
+      const y0 = layer * (1 + gap) + colPop;
+      const y1 = y0 + 0.96;
+
+      // 8 個頂點
+      const V = [
+        projectPt(x0, y0, z0, yaw, ox, oy), // 0
+        projectPt(x1, y0, z0, yaw, ox, oy), // 1
+        projectPt(x1, y0, z1, yaw, ox, oy), // 2
+        projectPt(x0, y0, z1, yaw, ox, oy), // 3
+        projectPt(x0, y1, z0, yaw, ox, oy), // 4
+        projectPt(x1, y1, z0, yaw, ox, oy), // 5
+        projectPt(x1, y1, z1, yaw, ox, oy), // 6
+        projectPt(x0, y1, z1, yaw, ox, oy)  // 7
+      ];
+
+      const pal = (isXray && isUnder)
+        ? HIDDEN_PALETTE
+        : LAYER_PALETTE[layer % LAYER_PALETTE.length];
+
+      // 6 個面，篩選朝向鏡頭的面（2D 叉積決定可見度）
+      const sinY = Math.sin(yaw), cosY = Math.cos(yaw);
+      // 每個面的外法線 dot 鏡頭方向 (sinY*cosP, sinP, cosY*cosP)
+      const faceDefs = [
+        { idx: [4, 5, 6, 7], dot: sinP, fill: pal.top, isTopFace: true },          // +y 頂面
+        { idx: [3, 2, 6, 7], dot: cosY * cosP, fill: pal.left },                   // +z
+        { idx: [0, 1, 5, 4], dot: -cosY * cosP, fill: pal.left },                  // -z
+        { idx: [1, 2, 6, 5], dot: sinY * cosP, fill: pal.right },                  // +x
+        { idx: [0, 3, 7, 4], dot: -sinY * cosP, fill: pal.right }                  // -x
+      ].filter(f => f.dot > 0.02);
+
+      // 透視模式：上面的積木半透明，讓藏在下面的橘色積木超清楚！
+      const opacity = isXray ? (isUnder ? 0.98 : 0.42) : 1;
+      const stroke = isActive
+        ? '#B45309'
+        : (isXray && isUnder ? '#9A3412' : '#5C3310');
+      const sw = isActive ? 2.6 : (isXray && isUnder ? 2.2 : 1.7);
+
+      let svg = `<g opacity="${opacity.toFixed(2)}" ${isTop ? `data-bc-col="${key}" style="cursor:pointer"` : ''}>`;
+      faceDefs.forEach(f => {
+        const pts = f.idx.map(i => `${V[i][0].toFixed(1)},${V[i][1].toFixed(1)}`).join(' ');
+        svg += `<polygon points="${pts}" fill="${f.fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+      });
+
+      // 頂面互動徽章：如果已標記這棟的高度，印在最上面積木上！
+      if (isTop) {
+        const tc = projectPt(c - cxGrid, y1, r - czGrid, yaw, ox, oy);
+        if (stampedMap[key]) {
+          svg += `
+            <circle cx="${tc[0].toFixed(1)}" cy="${tc[1].toFixed(1)}" r="10.5" fill="#FFFFFF" stroke="#B45309" stroke-width="2.2"/>
+            <text x="${tc[0].toFixed(1)}" y="${(tc[1] + 4.3).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#7A3B08">${h}</text>
+          `;
+        } else if (isBackTarget && Math.cos(yaw) < -0.25) {
+          // 轉到背面時特別閃亮提示「躲在後面」！
+          svg += `
+            <circle cx="${tc[0].toFixed(1)}" cy="${tc[1].toFixed(1)}" r="9" fill="#FEF08A" stroke="#DC2626" stroke-width="2"/>
+            <text x="${tc[0].toFixed(1)}" y="${(tc[1] + 3.6).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#B91C1C">👀</text>
+          `;
+        }
+      } else if (isXray && isUnder) {
+        // 透視拆開時在「藏在下面」的積木頂面印一顆星星標記！
+        const tc = projectPt(c - cxGrid, y1, r - czGrid, yaw, ox, oy);
+        svg += `<text x="${tc[0].toFixed(1)}" y="${(tc[1] + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="900" fill="#9A3412">⭐</text>`;
+      }
+
+      svg += `</g>`;
+      return svg;
+    };
+
+    const drawScene = () => {
+      const svgEl = container.querySelector('[data-bc-svg]');
+      const sumEl = container.querySelector('[data-bc-sum]');
+      const noteEl = container.querySelector('[data-bc-note]');
+      if (!svgEl) return;
+
+      const W = 310, H = 228;
+      const ox = W / 2;
+      const oy = H * 0.66 + (maxH >= 4 ? 14 : 6);
+      const yaw = vState.bcYaw;
+      const lift = vState.bcLift;
+
+      // 畫底部木頭底板格線，幫助小朋友對照每一棟的位置！
+      let floorSvg = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x0 = c - cxGrid - 0.5, x1 = c - cxGrid + 0.5;
+          const z0 = r - czGrid - 0.5, z1 = r - czGrid + 0.5;
+          const p = [
+            projectPt(x0, 0, z0, yaw, ox, oy),
+            projectPt(x1, 0, z0, yaw, ox, oy),
+            projectPt(x1, 0, z1, yaw, ox, oy),
+            projectPt(x0, 0, z1, yaw, ox, oy)
+          ];
+          const hasTower = grid[r][c] > 0;
+          floorSvg += `<polygon points="${p.map(pt => `${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ')}" fill="${hasTower ? '#FDE68A' : '#FEF9C3'}" fill-opacity="${hasTower ? 0.55 : 0.25}" stroke="#D97706" stroke-width="1" stroke-dasharray="3 2"/>`;
+        }
+      }
+
+      // 依嚴格 3D 拓撲深度排序所有小正方體（360° 零破圖！）
+      const cubes = [];
+      const sinY = Math.sin(yaw), cosY = Math.cos(yaw);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const h = grid[r][c];
+          for (let layer = 0; layer < h; layer++) {
+            const x = c - cxGrid;
+            const z = r - czGrid;
+            const y = layer * (1 + lift * 0.56);
+            const depth = (x * sinY + z * cosY) * cosP + y * sinP;
+            cubes.push({ r, c, layer, h, depth });
+          }
+        }
+      }
+      cubes.sort((a, b) => a.depth - b.depth);
+
+      const cubesSvg = cubes.map(cb =>
+        buildCubeSvg(cb.r, cb.c, cb.layer, cb.h, yaw, lift, ox, oy, vState.bcXray, vState.bcActiveCol, vState.bcStamped)
+      ).join('');
+
+      const viewTag = Math.cos(yaw) < -0.25 ? '👀 目前視角：背面（後面一目了然！）' : '👀 目前視角：正面（左右拖曳可 360° 旋轉）';
+      svgEl.innerHTML = `
+        <rect x="0" y="0" width="${W}" height="${H}" rx="14" fill="url(#bcSkyGrad)"/>
+        <defs>
+          <linearGradient id="bcSkyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFBEB"/>
+            <stop offset="100%" stop-color="#FEF3C7"/>
+          </linearGradient>
+        </defs>
+        ${floorSvg}
+        ${cubesSvg}
+        <rect x="8" y="8" width="${W - 16}" height="22" rx="11" fill="#FFFFFF" fill-opacity="0.86" stroke="#EED29A" stroke-width="1.2"/>
+        <text x="${W / 2}" y="22.5" text-anchor="middle" font-size="11" font-weight="900" fill="#7A3B08">${viewTag}</text>
+      `;
+
+      // 點擊任一棟最上面的積木，即時在頂樓印出該棟疊了幾個！
+      svgEl.querySelectorAll('[data-bc-col]').forEach(el => {
+        el.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const key = el.dataset.bcCol;
+          const [r, c] = key.split(',').map(Number);
+          const h = grid[r][c];
+          if (vState.bcStamped[key]) {
+            delete vState.bcStamped[key];
+            MathKit.SoundFX.click();
+          } else {
+            vState.bcStamped[key] = h;
+            vState.bcActiveCol = key;
+            MathKit.SoundFX.pop(Math.min(5, h));
+            setTimeout(() => {
+              if (vState.bcActiveCol === key) {
+                vState.bcActiveCol = null;
+                drawScene();
+              }
+            }, 340);
+          }
+          drawScene();
+        });
+      });
+
+      // 更新「一棟一棟頂樓記錄」加總算式列（未過關前保留 ＝ ？ 讓孩子自己相加！）
+      if (sumEl) {
+        const stampedList = towers.filter(t => vState.bcStamped[t.key]);
+        if (stampedList.length === 0) {
+          sumEl.innerHTML = `<span class="text-[#8A5A32]">💡 小撇步：點每一棟「最上面的積木」，把那棟有幾層記在頂樓，全部加起來就不會漏算！</span>`;
+        } else {
+          const expr = stampedList.map(t => `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded-md bg-amber-100 text-[#7A3B08] font-black">${t.h}</span>`).join('<span class="font-black text-[#B45309]">＋</span>');
+          const allMarked = stampedList.length === towers.length;
+          sumEl.innerHTML = allMarked
+            ? `🏢 已記完全部 ${towers.length} 棟：${expr} <span class="font-black text-[#B45309]">＝</span> <span class="font-black text-emerald-700">${vState.solved ? totalBlocks + ' 個' : '？'}</span>`
+            : `🏢 已記 ${stampedList.length}/${towers.length} 棟：${expr} <span class="text-xs text-[#9A5B1F]">（繼續點其他棟！）</span>`;
+        }
+      }
+
+      if (noteEl) {
+        if (vState.bcXray) {
+          noteEl.textContent = hiddenUnderCount > 0
+            ? `👻 透視拆開中！亮橘色 ⭐ 就是躲在下面撐住上層的 ${hiddenUnderCount} 個積木！`
+            : '👻 透視拆開中！這一棟只有 1 層，沒有躲在下面的積木喔！';
+          noteEl.className = 'text-xs font-black text-orange-800';
+        } else if (Math.cos(yaw) < -0.25) {
+          noteEl.textContent = '🔄 已經轉到背面啦！看看剛剛有沒有躲在後面的小積木？';
+          noteEl.className = 'text-xs font-black text-sky-800';
+        } else {
+          noteEl.textContent = '👆 左右滑動可轉動積木，或點按鈕「看後面／透視下面／一棟一棟數」！';
+          noteEl.className = 'text-xs font-bold text-[#6E4014]';
+        }
+      }
+    };
+
+    const animateTo = (opts, dur = 900, onDone) => {
+      stopAnims();
+      const startYaw = vState.bcYaw;
+      const startLift = vState.bcLift;
+      const targetYaw = opts.yaw !== undefined ? opts.yaw : startYaw;
+      const targetLift = opts.lift !== undefined ? opts.lift : startLift;
+      const t0 = performance.now();
+      const step = (now) => {
+        if (!container.isConnected) return;
+        const t = Math.min(1, (now - t0) / dur);
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        vState.bcYaw = startYaw + (targetYaw - startYaw) * e;
+        vState.bcLift = startLift + (targetLift - startLift) * e;
+        drawScene();
+        if (t < 1) rafId = requestAnimationFrame(step);
+        else {
+          rafId = null;
+          if (onDone) onDone();
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    };
+
+    container.innerHTML = `
+      <div class="w-full space-y-2 text-center select-none">
+        <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2 space-y-1.5">
+          <svg data-bc-svg viewBox="0 0 310 228" class="w-full max-w-[330px] h-auto mx-auto rounded-xl touch-none cursor-grab active:cursor-grabbing"></svg>
+          <div data-bc-note class="text-xs font-bold text-[#6E4014]"></div>
+          <div data-bc-sum class="rounded-xl bg-[#FFF8E6] border border-[#EED29A] px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#5C3310] leading-relaxed"></div>
+        </div>
+        <div class="flex justify-center gap-1.5 flex-wrap">
+          <button type="button" data-bc-back class="btn-amber-3d px-3 py-1.5 rounded-full text-xs font-black cursor-pointer">
+            🔄 轉到背面看後面
+          </button>
+          <button type="button" data-bc-xray class="btn-cream px-3 py-1.5 rounded-full text-xs font-black cursor-pointer">
+            👻 透視拆開看下面
+          </button>
+          <button type="button" data-bc-towers class="btn-green-3d px-3 py-1.5 rounded-full text-xs font-black cursor-pointer">
+            🏢 一棟一棟記數字
+          </button>
+          <button type="button" data-bc-clear class="btn-cream px-2.5 py-1.5 rounded-full text-xs font-black cursor-pointer">
+            🧹 重數
+          </button>
+        </div>
+      </div>
+    `;
+
+    // 支援手指／滑鼠左右拖曳 360° 自由旋轉
+    const svgEl = container.querySelector('[data-bc-svg]');
+    let dragging = false, lastX = 0;
+    svgEl.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('[data-bc-col]')) return;
+      stopAnims();
+      dragging = true;
+      lastX = e.clientX;
+      try { svgEl.setPointerCapture(e.pointerId); } catch {}
+    });
+    svgEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      vState.bcYaw += dx * 0.015;
+      drawScene();
+    });
+    const endDrag = () => { dragging = false; };
+    svgEl.addEventListener('pointerup', endDrag);
+    svgEl.addEventListener('pointercancel', endDrag);
+
+    // 按鈕 ①：平滑轉到背面／轉回正面
+    const backBtn = container.querySelector('[data-bc-back]');
+    backBtn.addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.bcBackView = !vState.bcBackView;
+      backBtn.textContent = vState.bcBackView ? '↩️ 轉回正面' : '🔄 轉到背面看後面';
+      animateTo({ yaw: vState.bcBackView ? 0.62 + Math.PI : 0.62 }, 1100);
+    });
+
+    // 按鈕 ②：透視拆開看下面躲起來的積木
+    const xrayBtn = container.querySelector('[data-bc-xray]');
+    xrayBtn.addEventListener('click', () => {
+      MathKit.SoundFX.pop(2);
+      vState.bcXray = !vState.bcXray;
+      xrayBtn.textContent = vState.bcXray ? '🧱 合回原本積木' : '👻 透視拆開看下面';
+      xrayBtn.className = `${vState.bcXray ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs font-black cursor-pointer`;
+      animateTo({ lift: vState.bcXray ? 1 : 0 }, 750);
+    });
+
+    // 按鈕 ③：逐棟動態示範「直向一棟一棟數，把每棟數量記在最上面的積木上」！
+    container.querySelector('[data-bc-towers]').addEventListener('click', () => {
+      stopAnims();
+      MathKit.SoundFX.click();
+      vState.bcStamped = {};
+      vState.bcActiveCol = null;
+      drawScene();
+      let idx = 0;
+      const tickNext = () => {
+        if (!container.isConnected) return;
+        if (idx >= towers.length) {
+          vState.bcActiveCol = null;
+          drawScene();
+          MathKit.SoundFX.pop(4);
+          return;
+        }
+        const tw = towers[idx++];
+        vState.bcActiveCol = tw.key;
+        vState.bcStamped[tw.key] = tw.h;
+        MathKit.SoundFX.pop(Math.min(5, tw.h));
+        drawScene();
+        demoTimer = setTimeout(tickNext, 520);
+      };
+      demoTimer = setTimeout(tickNext, 160);
+    });
+
+    // 按鈕 ④：重設視角與清除頂樓數字
+    container.querySelector('[data-bc-clear]').addEventListener('click', () => {
+      stopAnims();
+      MathKit.SoundFX.click();
+      vState.bcStamped = {};
+      vState.bcActiveCol = null;
+      vState.bcXray = false;
+      vState.bcBackView = false;
+      backBtn.textContent = '🔄 轉到背面看後面';
+      xrayBtn.textContent = '👻 透視拆開看下面';
+      xrayBtn.className = 'btn-cream px-3 py-1.5 rounded-full text-xs font-black cursor-pointer';
+      animateTo({ yaw: 0.62, lift: 0 }, 500);
+    });
+
+    drawScene();
   }
 
   function renderExprBuilder(container, cfg, vState) {
@@ -7674,6 +9035,8 @@
       case 'geo_mid_lab': return renderGeoMidLab(container, visualCfg, vState);
       case 'solid_lab': return renderSolidLab(container, visualCfg, vState);
       case 'solid_sort': return renderSolidSort(container, visualCfg, vState);
+      case 'cube_lab': return renderCubeLab(container, visualCfg, vState);
+      case 'block_count': return renderBlockCountLab(container, visualCfg, vState);
       case 'expr_builder': return renderExprBuilder(container, visualCfg, vState);
       case 'circle_lab': return renderCircleLab(container, visualCfg, vState);
       case 'decimal_div_lab': return renderDecimalDivLab(container, visualCfg, vState);

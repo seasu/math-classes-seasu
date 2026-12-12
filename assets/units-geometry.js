@@ -275,6 +275,227 @@ Object.assign(window.MATH_UNITS, {
     ]
   },
 
+  'geo-low-3': {
+    id: 'geo-low-3',
+    grade: 'low',
+    gradeLabel: '低年級（1–2 年級）',
+    topic: '正方長方體',
+    order: 8,
+    icon: '🎲',
+    title: '低年級｜正方體與長方體大揭密',
+    coverTitle: '正方體與長方體大揭密',
+    coverDesc: '認識兩種長方體、用骨架數邊和頂點、翻轉數 6 個面，\n再把立體裁開看各種展開圖、找對面並破解骰子相加 7 點！',
+    subtitle: '兩種長方體、骨架數邊頂點、3D 展開圖與骰子對面 7 點！',
+    badgeIcon: '🎲',
+    badgeName: '展開圖骰子偵探勳章',
+    summary: '認識正方體與兩種長方體（3 組長方形；2 個正方形＋4 個長方形），透過骨架圖數 8 個頂點與 12 條邊、可翻動立體圖數 6 個面、多方向 3D 裁開展開圖、找對面遊戲與骰子對面相加 7 點推理！',
+    missions: [
+      {
+        id: 'gl3_1',
+        chapter: '正方體與「兩種」長方體',
+        prompt: '點上方三個按鈕轉轉看！長方體有兩種：一種是「3 組長方形」，另一種長條餅乾盒是哪幾種面組成的？',
+        hint: '點「長方體②（2 正方＋4 長方）」看看：左右兩頭是 2 個一樣大的正方形，中間圍一圈是 4 個一樣大的長方形喔！',
+        visual: { kind: 'cube_lab', mode: 'types' },
+        inputType: 'choice',
+        choices: [
+          { label: '2 個正方形 ＋ 4 個長方形', value: '2s4r' },
+          { label: '6 個全部都是圓形', value: '6c' },
+          { label: '3 個正方形 ＋ 3 個三角形', value: '3s3t' }
+        ],
+        answer: '2s4r',
+        answerText: '2 個正方形 ＋ 4 個長方形（另一種長方體則是 3 組共 6 個長方形）'
+      },
+      {
+        id: 'gl3_2',
+        chapter: '透視骨架圖：數數有幾個頂點',
+        prompt: '點上面透視骨架的圓點做記號（還可以左右轉動骨架看背面）！正方體和長方體一共有幾個「頂點」？',
+        hint: '上面有 4 個尖尖的角（頂點），下面也有 4 個頂點，4 ＋ 4 ＝ 8 個頂點喔！',
+        visual: { kind: 'cube_lab', mode: 'skeleton', focus: 'vertices' },
+        inputType: 'number',
+        unit: '個頂點',
+        answer: 8,
+        answerText: '8 個頂點（上面 4 個 ＋ 下面 4 個）'
+      },
+      {
+        id: 'gl3_3',
+        chapter: '透視骨架圖：數數有幾條邊',
+        prompt: '點骨架上的棒子數數看，也可以按「🌈 按長寬高分色」！正方體和長方體一共有幾條「邊」？',
+        hint: '按長寬高分成 3 種顏色：紅色 4 條 ＋ 藍色 4 條 ＋ 綠色 4 條 ＝ 12 條邊喔！',
+        visual: { kind: 'cube_lab', mode: 'skeleton', focus: 'edges' },
+        inputType: 'number',
+        unit: '條邊',
+        answer: 12,
+        answerText: '12 條邊（長 4 條 ＋ 寬 4 條 ＋ 高 4 條）'
+      },
+      {
+        id: 'gl3_4',
+        chapter: '翻動立體積木：數數有幾個面',
+        prompt: '用手指拖曳或按方向鈕翻轉上面的立體積木，把每一個面都點出星星！正方體和長方體一共有幾個「面」？',
+        hint: '上、下、前、後、左、右各 1 個面，加起來一共有 6 個面喔！',
+        visual: { kind: 'cube_lab', mode: 'spin_faces' },
+        inputType: 'number',
+        unit: '個面',
+        answer: 6,
+        answerText: '6 個面（上、下、前、後、左、右）'
+      },
+      {
+        id: 'gl3_5',
+        chapter: '裁開展開圖：不同方向剪開看看！',
+        prompt: '點上方切換 5 種展開圖（十字型、階梯型、3-3 型與兩種長方體），並按「📦 慢速摺成立體積木！」觀察！同一個正方體能剪出幾種展開圖？',
+        hint: '從不同條邊剪開，正方體可以展開成十字型、階梯型、3-3 型等多種不同形狀的展開圖（全部都是 6 個正方形）喔！',
+        visual: { kind: 'cube_lab', mode: 'net_unfold' },
+        inputType: 'choice',
+        choices: [
+          { label: '可以從不同方向剪開，變出多種不同的展開圖', value: 'many' },
+          { label: '只能剪出一種十字型，其他都摺不起來', value: 'only_one' },
+          { label: '剪開後會變成 8 個面', value: 'eight' }
+        ],
+        answer: 'many',
+        answerText: '可以從不同方向剪開，變出十字型、階梯型、3-3 型等多種不同的展開圖！'
+      },
+      {
+        id: 'gl3_6',
+        chapter: '展開圖遊戲：找找正對面的面！',
+        prompt: '把這張正方體展開圖摺回立體積木時，哪一個水果會在黃色框「🍇 葡萄」的「正對面」？（想不到可以按「📦 摺成立體偷看對面！」）',
+        hint: '看展開圖同一排中間隔著「🍎」的兩個面：左邊的「🍇 葡萄」摺起來會和右邊的「🍊 橘子」面對面喔！',
+        visual: {
+          kind: 'cube_lab',
+          mode: 'net_opposite',
+          topology: 'cross',
+          highlight: 'C',
+          labels: { A: '🍎', B: '🍌', C: '🍇', D: '🍊', E: '🍓', F: '🥝' }
+        },
+        inputType: 'choice',
+        choices: [
+          { label: '🍊 橘子', value: 'D' },
+          { label: '🍎 蘋果', value: 'A' },
+          { label: '🥝 奇異果', value: 'F' },
+          { label: '🍌 香蕉', value: 'B' }
+        ],
+        answer: 'D',
+        answerText: '🍊 橘子（在 🍇 葡萄的正對面！）'
+      },
+      {
+        id: 'gl3_7',
+        chapter: '骰子規則①：對面相加 ＝ 7 點',
+        prompt: '骰子的秘密：任何一組「正對面」的點數加起來一定是 7 點！看展開圖，問號「？」在「2 點」的正對面，請問「？」是幾點？',
+        hint: '點「📦 摺成立體偷看對面！」看看，問號「？」剛好在「2 點」的正對面，7 − 2 ＝ 5 點喔！',
+        visual: {
+          kind: 'cube_lab',
+          mode: 'dice_net',
+          topology: 'cross',
+          highlight: 'B',
+          labels: { A: 1, B: 2, C: 3, D: 4, E: null, F: 6 }
+        },
+        inputType: 'number',
+        unit: '點',
+        answer: 5,
+        answerText: '5 點（2 ＋ 5 ＝ 7 點！）'
+      },
+      {
+        id: 'gl3_8',
+        chapter: '骰子偵探大挑戰：填出全部對面點數！',
+        prompt: '進階階梯展開圖！已經給了 1 點、3 點、5 點，請依照「正對面相加 ＝ 7 點」的骰子規則，點問號面填出「？①、？②、？③」各是幾點！',
+        hint: '先按「📦 摺成立體偷看對面！」找到配對：1 點的對面是 ？①（7−1＝6）；3 點的對面是 ？②（7−3＝4）；5 點的對面是 ？③（7−5＝2）！',
+        visual: {
+          kind: 'cube_lab',
+          mode: 'dice_net',
+          topology: 'stair',
+          labels: { A: 1, B: 3, C: 5 },
+          blanks: ['D', 'E', 'F'],
+          blankLabels: { D: '？①', E: '？②', F: '？③' },
+          expected: { D: 6, E: 4, F: 2 }
+        },
+        inputType: 'dice_fill',
+        answerText: '？①＝6 點、？②＝4 點、？③＝2 點（1+6=7、3+4=7、5+2=7）！'
+      }
+    ]
+  },
+
+  'geo-low-4': {
+    id: 'geo-low-4',
+    grade: 'low',
+    gradeLabel: '低年級（1–2 年級）',
+    topic: '數小積木',
+    order: 9,
+    icon: '🏰',
+    title: '低年級｜數小積木城堡',
+    coverTitle: '數小積木城堡',
+    coverDesc: '用 360° 旋轉看後面、透視拆開找躲在下面的積木！\n學會超強秘訣：「一棟一棟直向數，記在頂樓再加總」！',
+    subtitle: '360° 轉動、透視下面積木與一棟一棟頂樓記數字加總！',
+    badgeIcon: '🏰',
+    badgeName: '積木數數小建築師勳章',
+    summary: '由簡易到進階數算小正方體積木堆疊，搭配 360° 旋轉看背面與透視拆解動畫看見隱藏積木，並學會直向一棟一棟數算、在頂樓記錄數字再加總！',
+    missions: [
+      {
+        id: 'gl4_1',
+        chapter: '入門第 1 關：誰躲在下面撐住它？',
+        prompt: '先按「👻 透視拆開看下面」看看！最高那棟下面還躲著 1 個小積木撐著它喔！請問一共有幾個小正方體積木？',
+        hint: '點每一棟頂樓記數字：後面高樓有 2 個，旁邊兩棟各有 1 個，2 ＋ 1 ＋ 1 ＝ 4 個喔！',
+        visual: { kind: 'block_count', grid: [[2, 1], [1, 0]] },
+        inputType: 'number',
+        unit: '個積木',
+        answer: 4,
+        answerText: '4 個小積木（2 ＋ 1 ＋ 1 ＝ 4，裡面有 1 個躲在下面！）'
+      },
+      {
+        id: 'gl4_2',
+        chapter: '必學秘訣：一棟一棟數，寫在頂樓再加總！',
+        prompt: '試試按「🏢 一棟一棟記數字」（或親手點每一棟最上面的積木）！把每一棟疊了幾個記在頂樓，再全部加起來是多少？',
+        hint: '四棟頂樓寫著 3、1、1、1，全部加起來：3 ＋ 1 ＋ 1 ＋ 1 ＝ 6 個喔！',
+        visual: { kind: 'block_count', grid: [[3, 1], [1, 1]] },
+        inputType: 'number',
+        unit: '個積木',
+        answer: 6,
+        answerText: '6 個小積木（3 ＋ 1 ＋ 1 ＋ 1 ＝ 6！）'
+      },
+      {
+        id: 'gl4_3',
+        chapter: '中階第 3 關：轉到背面找躲起來的積木！',
+        prompt: '前面三棟都高高的，後面角落是不是躲了一塊小積木？快按「🔄 轉到背面看後面」檢查，再一棟一棟加總，共有幾個？',
+        hint: '轉到背面會發現後面角落藏著 1 棟（1 個），加上前面三棟都是 2 個：1 ＋ 2 ＋ 2 ＋ 2 ＝ 7 個！',
+        visual: { kind: 'block_count', grid: [[1, 2], [2, 2]], backSpot: [0, 0] },
+        inputType: 'number',
+        unit: '個積木',
+        answer: 7,
+        answerText: '7 個小積木（後面角落 1 個 ＋ 前面 2 ＋ 2 ＋ 2 ＝ 7！）'
+      },
+      {
+        id: 'gl4_4',
+        chapter: '中階第 4 關：兩排積木小樓房',
+        prompt: '變高變寬囉！用「一棟一棟記數字」把 6 棟頂樓的層數通通標出來，再全部加起來一共有幾個小積木？',
+        hint: '後排三棟是 3、2、1（共 6 個），前排三棟是 2、1、1（共 4 個），6 ＋ 4 ＝ 10 個！',
+        visual: { kind: 'block_count', grid: [[3, 2, 1], [2, 1, 1]] },
+        inputType: 'number',
+        unit: '個積木',
+        answer: 10,
+        answerText: '10 個小積木（3＋2＋1＋2＋1＋1 ＝ 10！）'
+      },
+      {
+        id: 'gl4_5',
+        chapter: '進階第 5 關：三層階梯小金字塔',
+        prompt: '哇！有好多積木躲在下面喔！記得按「👻 透視拆開看下面」和「🏢 一棟一棟記數字」，算算看一共有幾個小積木？',
+        hint: '三排每一棟頂樓數字分別是（3＋2＋1）＋（2＋2＋1）＋（1＋1）＝ 6 ＋ 5 ＋ 2 ＝ 13 個！',
+        visual: { kind: 'block_count', grid: [[3, 2, 1], [2, 2, 1], [1, 1, 0]] },
+        inputType: 'number',
+        unit: '個積木',
+        answer: 13,
+        answerText: '13 個小積木（6 ＋ 5 ＋ 2 ＝ 13！）'
+      },
+      {
+        id: 'gl4_6',
+        chapter: '大魔王第 6 關：雙塔大城堡終極挑戰！',
+        prompt: '終極 4 層雙塔大城堡登場！善用轉動看背面、透視拆開和「一棟一棟記在頂樓」秘訣，算出這座城堡一共有幾個小積木？',
+        hint: '三排頂樓數字加總：第 1 排 4＋2＋1＝7，第 2 排 2＋3＋1＝6，第 3 排 1＋1＋1＝3，7＋6＋3 ＝ 16 個！',
+        visual: { kind: 'block_count', grid: [[4, 2, 1], [2, 3, 1], [1, 1, 1]] },
+        inputType: 'number',
+        unit: '個積木',
+        answer: 16,
+        answerText: '16 個小積木（7 ＋ 6 ＋ 3 ＝ 16，你是積木數數大師！）'
+      }
+    ]
+  },
+
   'geo-mid-2': {
     id: 'geo-mid-2',
     grade: 'mid',
