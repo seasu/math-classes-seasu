@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/shared.css?v=1.19.0" />
-  <script defer src="./assets/site-version.js?v=1.20.2"></script>
+  <script defer src="./assets/site-version.js?v=1.21.0"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-5">
@@ -124,12 +124,12 @@
   </div>
 
   <script src="./assets/shared-kit.js?v=1.20.0"></script>
-  <script src="./assets/units-early.js?v=20261207u"></script>
+  <script src="./assets/units-early.js?v=1.21.0"></script>
   <script src="./assets/units-low-arith.js?v=20261210a"></script>
   <script src="./assets/units-ops.js?v=20261207u"></script>
   <script src="./assets/units-fractions.js?v=20261208s"></script>
   <script src="./assets/units-decimals.js?v=20261208t"></script>
-  <script src="./assets/units-geometry.js?v=20261207u"></script>
+  <script src="./assets/units-geometry.js?v=1.21.0"></script>
   <script src="./assets/units-circles.js?v=20261207y"></script>
   <script>
     (function () {
@@ -151,7 +151,8 @@
         'early-low-4':   '用 10 元與 1 元硬幣玩出 30 以內進位與借位',
         'early-low-6':   '二位數位值、錢幣換錢與直式進退位',
         'early-low-7':   '百位 100 元、進位到百位與連續借位慢速動畫',
-        'early-low-5':   '24 小時日夜動畫、上午中午下午、整點半點與作息',
+        'early-low-5':   '排時間長短、24 小時日夜、整點半點與擺放時鐘指針',
+        'geo-low-1':     '認識正方長方三角圓形，玩分類、數數、切割、拼裝與創作',
         'mul-low-1':     '手指、橘子與筷子連加變乘法，熟練 2～5 乘法',
         'mul-low-2':     '雞蛋盒、章魚腳與甜甜圈圖解，熟練 6～9 乘法',
         'mul-low-3':     '空盤 0 顆、草莓 1 顆與糖果 10 顆，搞懂 0/1/10 乘法',
@@ -163,6 +164,7 @@
         'dec-mid-1':     '百格板看 0.01，破解 0.3 比大小',
         'dec-mid-2':     '小數點對齊加減與商店找錢計算',
         'geo-mid-1':     '分清楚外圍周長與裡面方格面積',
+        'geo-mid-2':     '平行垂直、對角線、五大四邊形分類、六大三角形與內角和 180°',
         'circle-mid-1':  '認識圓心、圓周、直徑半徑、滾動約 3 倍動畫與應用',
         'frac-high-1':   '最簡約分、通分與異分母加減',
         'frac-high-mul': '圖像操作整數倍與單位分數，統整分子×分子、分母×分母',
@@ -226,10 +228,10 @@
 
       // 從具體觀察到運算，再進入多步驟應用與資優挑戰。
       const difficultyOrder = [
-        'early-low-1', 'early-low-2', 'early-low-5', 'early-low-3', 'early-low-4',
+        'early-low-1', 'early-low-2', 'early-low-5', 'geo-low-1', 'early-low-3', 'early-low-4',
         'early-low-6', 'early-low-7', 'mul-low-1', 'mul-low-3', 'mul-low-2',
         'frac-low-1', 'frac-low-2', 'dec-low-1', 'low-gifted',
-        'geo-mid-1', 'circle-mid-1', 'frac-mid-1', 'dec-mid-1', 'frac-mid-2',
+        'geo-mid-2', 'geo-mid-1', 'circle-mid-1', 'frac-mid-1', 'dec-mid-1', 'frac-mid-2',
         'dec-mid-2', 'ops-mid-1', 'middle-gifted',
         'dec-high-1', 'geo-high-1', 'frac-high-1', 'frac-high-mul', 'dec-high-1-1',
         'frac-high-2', 'dec-high-2', 'circle-high-1', 'high-gifted'
@@ -272,6 +274,8 @@
         '分數':       'bg-orange-100 text-orange-800 border-orange-300',
         '小數':       'bg-cyan-100 text-cyan-800 border-cyan-300',
         '周長與面積': 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        '平面圖形':   'bg-pink-100 text-pink-800 border-pink-300',
+        '幾何百科':   'bg-indigo-100 text-indigo-800 border-indigo-300',
         '資優動腦':   'bg-amber-100 text-amber-900 border-amber-400'
       };
 

@@ -492,12 +492,45 @@
     icon: '⏰',
     title: '低年級｜認識時間與一天',
     coverTitle: '認識時間與一天',
-    coverDesc: '拖拉 24 小時天空看太陽月亮升落，\n認識上午、中午、下午、整點半點和一天作息！',
-    subtitle: '太陽月亮升落、上午中午下午與整點半點！',
+    coverDesc: '先排時間長短順序，再看太陽月亮升落，\n最後自己動手擺放時鐘短針與長針！',
+    subtitle: '排時間長短、一天作息與動手擺指針！',
     badgeIcon: '⏰',
     badgeName: '小小時間管理員勳章',
-    summary: '透過 24 小時日夜動畫認識上午、中午、下午、白天與天黑，並搭配時鐘練習整點、半點與作息。',
+    summary: '先比較生活事件的時間長短順序，再認識 24 小時日夜與整點半點，最後親手在時鐘上擺放短針和長針！',
     missions: [
+      {
+        id: 'el5_dur_1',
+        chapter: '時間長短排一排（暖身）',
+        prompt: '先來暖身！把「喝水、洗澡、晚上睡覺」由花費時間「最短 → 最長」排好順序！',
+        hint: '喝一口水只要幾秒鐘最短；洗澡大概要十幾分鐘；晚上睡覺要睡好幾個小時最長喔！',
+        visual: {
+          kind: 'time_duration_order',
+          items: [
+            { id: 'bath',  art: 'bath',  label: '洗泡泡澡', rank: 2, durationNote: '約 15 分鐘' },
+            { id: 'sleep', art: 'sleep', label: '晚上睡覺', rank: 3, durationNote: '約 9 小時' },
+            { id: 'drink', art: 'drink', label: '喝一杯水', rank: 1, durationNote: '約幾秒鐘' }
+          ]
+        },
+        inputType: 'time_order',
+        answerText: '喝一杯水 ➔ 洗泡泡澡 ➔ 晚上睡覺'
+      },
+      {
+        id: 'el5_dur_2',
+        chapter: '一天活動比長短（4 張）',
+        prompt: '挑戰 4 張卡！把「洗手、下課玩溜滑梯、上一節課、晚上睡覺」從最短排到最長！',
+        hint: '洗手不到一分鐘最短；下課休息 10 分鐘；上一節課要 40 分鐘；晚上睡覺最長喔！',
+        visual: {
+          kind: 'time_duration_order',
+          items: [
+            { id: 'class',  art: 'class',  label: '上一節課', rank: 3, durationNote: '約 40 分鐘' },
+            { id: 'wash',   art: 'wash',   label: '搓泡泡洗手', rank: 1, durationNote: '約半分鐘' },
+            { id: 'sleep',  art: 'sleep',  label: '晚上睡覺', rank: 4, durationNote: '約 9 小時' },
+            { id: 'recess', art: 'recess', label: '下課玩溜滑梯', rank: 2, durationNote: '約 10 分鐘' }
+          ]
+        },
+        inputType: 'time_order',
+        answerText: '搓泡泡洗手 ➔ 下課玩溜滑梯 ➔ 上一節課 ➔ 晚上睡覺'
+      },
       {
         id: 'el5_1',
         chapter: '認識「上午」的秘密',
@@ -588,6 +621,48 @@
         ],
         answer: 'c',
         answerText: '🛌 刷牙上床睡覺（晚上 9 點）'
+      },
+      {
+        id: 'el5_clk_1',
+        chapter: '動手擺指針：整點 3 點鐘',
+        prompt: '換你當小時鐘師傅！請把「短針（紅）」和「長針（藍）」擺成「下午 3 點整（3:00）」！',
+        hint: '整點口訣：長針（藍）指著 12，幾點鐘就把短針（紅）指準那個數字（3）！',
+        visual: {
+          kind: 'clock_hands_place',
+          targetLabel: '3:00（3 點整）',
+          targetHourPos: 3,
+          targetMinutePos: 12
+        },
+        inputType: 'clock_place',
+        answerText: '短針指 3、長針指 12（3:00）'
+      },
+      {
+        id: 'el5_clk_2',
+        chapter: '動手擺指針：半點 9 點半',
+        prompt: '進階挑戰！請在時鐘上擺出「晚上 9 點半（9:30）」！注意半點時短針會走到哪裡喔！',
+        hint: '半點口訣：長針（藍）指著 6，短針（紅）會走到 9 和 10 的正中間（橘色圓點）喔！',
+        visual: {
+          kind: 'clock_hands_place',
+          targetLabel: '9:30（9 點半）',
+          targetHourPos: 9.5,
+          targetMinutePos: 6
+        },
+        inputType: 'clock_place',
+        answerText: '短針在 9 和 10 中間、長針指 6（9:30）'
+      },
+      {
+        id: 'el5_clk_3',
+        chapter: '動手擺指針：半點 6 點半',
+        prompt: '最後一關！請在時鐘上擺出「6 點半（6:30）」吃晚餐時間！小心長針和短針很靠近喔！',
+        hint: '長針（藍）指著 6，短針（紅）走過 6 一半，要停在 6 和 7 的正中間！',
+        visual: {
+          kind: 'clock_hands_place',
+          targetLabel: '6:30（6 點半）',
+          targetHourPos: 6.5,
+          targetMinutePos: 6
+        },
+        inputType: 'clock_place',
+        answerText: '短針在 6 和 7 中間、長針指 6（6:30）'
       }
     ]
   };

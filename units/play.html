@@ -130,7 +130,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.20.2"></script>
+  <script defer src="../assets/site-version.js?v=1.21.0"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -209,14 +209,14 @@
   </div>
 
   <script src="../assets/shared-kit.js?v=1.20.0"></script>
-  <script src="../assets/zhuyin-low.js?v=20261208u"></script>
-  <script src="../assets/visuals.js?v=20261210a"></script>
-  <script src="../assets/units-early.js?v=20261208k"></script>
+  <script src="../assets/zhuyin-low.js?v=1.21.0"></script>
+  <script src="../assets/visuals.js?v=1.21.0"></script>
+  <script src="../assets/units-early.js?v=1.21.0"></script>
   <script src="../assets/units-low-arith.js?v=20261210a"></script>
   <script src="../assets/units-ops.js?v=20261207w"></script>
   <script src="../assets/units-fractions.js?v=20261208s"></script>
   <script src="../assets/units-decimals.js?v=20261208t"></script>
-  <script src="../assets/units-geometry.js?v=20261208k"></script>
+  <script src="../assets/units-geometry.js?v=1.21.0"></script>
   <script src="../assets/units-circles.js?v=20261208b"></script>
   <script>
     (function () {
@@ -504,6 +504,7 @@
           'early-low-3': 'cottage_terracotta.webp',
           'early-low-4': 'cottage_bakery.webp',
           'early-low-5': 'cottage_slate.webp',
+          'geo-low-1':   'cottage_terracotta.webp',
           'frac-low-1':  'cottage_terracotta.webp',
           'frac-low-2':  'cottage_bakery.webp',
           'dec-low-1':   'cottage_slate.webp',
@@ -513,6 +514,7 @@
           'dec-mid-1':   'cottage_slate.webp',
           'dec-mid-2':   'cottage_bakery.webp',
           'geo-mid-1':     'cottage_terracotta.webp',
+          'geo-mid-2':     'cottage_bakery.webp',
           'circle-mid-1':  'cottage_terracotta.webp',
           'frac-high-1':   'cottage_terracotta.webp',
           'frac-high-2':   'cottage_bakery.webp',
@@ -699,8 +701,18 @@
           `;
         }
 
-        if (m.inputType === 'pie_select' || m.inputType === 'egg_select' || m.inputType === 'grid_select') {
-          const btnText = m.inputType === 'pie_select' ? '🍰 確認出餐！' : m.inputType === 'egg_select' ? '📦 確認裝盒！' : '✅ 確認塗色！';
+        if (m.inputType === 'pie_select' || m.inputType === 'egg_select' || m.inputType === 'grid_select' ||
+            m.inputType === 'time_order' || m.inputType === 'clock_place' || m.inputType === 'shape_sort' || m.inputType === 'shape_craft') {
+          const btnMap = {
+            pie_select: '🍰 確認出餐！',
+            egg_select: '📦 確認裝盒！',
+            grid_select: '✅ 確認塗色！',
+            time_order: '✅ 確認順序！',
+            clock_place: '⏰ 確認指針！',
+            shape_sort: '✅ 確認分類！',
+            shape_craft: (m.visual && m.visual.mode === 'create') ? '🎨 完成我的作品！' : '🧩 確認拼裝！'
+          };
+          const btnText = btnMap[m.inputType] || '✅ 確認答案！';
           return isSolved ? '' : `
             <div class="flex items-center justify-center gap-2 max-w-md mx-auto">
               <button id="btn-check-interactive" type="button" class="btn-amber-3d flex-1 sm:flex-none sm:px-8 min-h-[48px] py-2.5 rounded-full text-base font-black cursor-pointer">
@@ -914,6 +926,99 @@
               const cnt = state.vState.count || 0;
               if (cnt === m.targetCount) markCorrect(m, e.currentTarget);
               else markWrong(`目前塗了 ${cnt} 格，再調整看看是不是 ${m.targetCount} 格喔！`);
+            });
+          } else if (m.inputType === 'time_order') {
+            document.getElementById('btn-check-interactive').addEventListener('click', (e) => {
+              const items = (m.visual && m.visual.items) || [];
+              const expected = items.slice().sort((a, b) => a.rank - b.rank).map(it => it.id);
+              const cur = Array.isArray(state.vState.order) ? state.vState.order : [];
+              if (cur.length !== expected.length || cur.some(x => !x)) {
+                markWrong('還沒排完喔！請把所有圖片卡片都放進上面的順序格子裡。');
+                return;
+              }
+              const wrongSlots = cur.map((id, i) => id !== expected[i]);
+              if (!wrongSlots.some(Boolean)) {
+                markCorrect(m, e.currentTarget);
+              } else {
+                state.vState.wrongSlots = wrongSlots;
+                const stageEl = document.getElementById('visual-stage');
+                if (stageEl) MathVisuals.renderVisual(stageEl, m.visual, state.vState);
+                markWrong('紅框的順序不太對喔！想想看哪一件事花的時間最短、哪一件最長，點格子可以退回重排！');
+              }
+            });
+          } else if (m.inputType === 'clock_place') {
+            document.getElementById('btn-check-interactive').addEventListener('click', (e) => {
+              const h = state.vState.hourPos;
+              const min = state.vState.minutePos;
+              if (h == null || min == null) {
+                markWrong('短針（紅）和長針（藍）都要放到時鐘上喔！');
+                return;
+              }
+              const tH = m.visual.targetHourPos;
+              const tM = m.visual.targetMinutePos;
+              const okH = Math.abs(h - tH) < 0.01;
+              const okM = Math.abs(min - tM) < 0.01;
+              if (okH && okM) {
+                markCorrect(m, e.currentTarget);
+              } else if (!okM && okH) {
+                markWrong(tM === 12
+                  ? '短針位置對了！整點時「長針（藍）」要指著 12 喔！'
+                  : '短針位置對了！半點（30 分）時「長針（藍）」要指著 6 喔！');
+              } else if (okM && !okH) {
+                const isHalf = Math.abs(tH - Math.floor(tH) - 0.5) < 0.1;
+                if (isHalf) {
+                  const w = Math.floor(tH);
+                  const nxt = w === 12 ? 1 : w + 1;
+                  markWrong(`長針位置對了！半點時「短針（紅）」要走到 ${w} 和 ${nxt} 的正中間（橘色小圓點）喔！`);
+                } else {
+                  markWrong(`長針位置對了！再調整「短針（紅）」指準數字 ${tH} 喔！`);
+                }
+              } else {
+                markWrong('短針和長針的位置都再檢查看看喔！按「💡 提示」看口訣！');
+              }
+            });
+          } else if (m.inputType === 'shape_sort') {
+            document.getElementById('btn-check-interactive').addEventListener('click', (e) => {
+              const items = (m.visual && m.visual.items) || [];
+              const placed = state.vState.placed || {};
+              if (items.some(it => !placed[it.id])) {
+                markWrong('還有圖形卡沒放進分類籃喔！全部放完再檢查！');
+                return;
+              }
+              const wrongIds = items.filter(it => placed[it.id] !== it.bin).map(it => it.id);
+              if (!wrongIds.length) {
+                markCorrect(m, e.currentTarget);
+              } else {
+                state.vState.wrongIds = wrongIds;
+                const stageEl = document.getElementById('visual-stage');
+                if (stageEl) MathVisuals.renderVisual(stageEl, m.visual, state.vState);
+                markWrong(`有 ${wrongIds.length} 張紅框圖形放錯籃子囉！點紅框圖形可以拿出來重新分類！`);
+              }
+            });
+          } else if (m.inputType === 'shape_craft') {
+            document.getElementById('btn-check-interactive').addEventListener('click', (e) => {
+              if (m.visual && m.visual.mode === 'assemble') {
+                const slots = m.visual.slots || [];
+                const filled = state.vState.filled || {};
+                if (slots.some(s => !filled[s.id])) {
+                  markWrong('還有虛線格子沒放上積木喔！選下方積木點進框裡！');
+                  return;
+                }
+                const wrong = slots.filter(s => filled[s.id] !== s.need);
+                if (!wrong.length) markCorrect(m, e.currentTarget);
+                else markWrong('有積木形狀不合喔！看清楚屋頂、牆壁和大門分別是什麼形狀，點一下格子就能換！');
+              } else {
+                const reqs = (m.visual && m.visual.require) || ['triangle', 'square', 'rect', 'circle'];
+                const stamps = Array.isArray(state.vState.stamps) ? state.vState.stamps : [];
+                const have = new Set(stamps.map(s => s.shape));
+                const missing = reqs.filter(r => !have.has(r));
+                if (!missing.length) {
+                  markCorrect(m, e.currentTarget);
+                } else {
+                  const nameMap = { triangle: '三角形', square: '正方形', rect: '長方形', circle: '圓形' };
+                  markWrong(`畫作還少了「${missing.map(r => nameMap[r]).join('、')}」喔！補上就能完成創作！`);
+                }
+              }
             });
           } else if (m.inputType === 'fraction') {
             const nEl = document.getElementById('frac-num');

@@ -2412,6 +2412,1274 @@
   }
 
   /* =====================================================================
+     14B. 低年級「排時間長短順序」互動教具 (time_duration_order)
+     ===================================================================== */
+  const TIME_ACTIVITY_SVG = {
+    drink: `<svg viewBox="0 0 84 84" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto" aria-hidden="true">
+      <rect x="4" y="4" width="76" height="76" rx="18" fill="#E0F2FE"/>
+      <path d="M24 24 L60 24 L54 68 Q42 73 30 68 Z" fill="#FFFFFF" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M27 39 Q35 35 42 39 Q49 43 57 39 L53 66 Q42 70 31 66 Z" fill="#38BDF8"/>
+      <path d="M27 39 Q35 35 42 39 Q49 43 57 39" fill="none" stroke="#0284C7" stroke-width="2.5"/>
+      <path d="M59 30 Q68 32 67 44 Q66 54 56 54" fill="none" stroke="#4E290D" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="36" cy="52" r="2.2" fill="#0C4A6E"/><circle cx="48" cy="52" r="2.2" fill="#0C4A6E"/>
+      <path d="M38 57 Q42 61 46 57" fill="none" stroke="#0C4A6E" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M40 12 Q43 17 40 20 Q37 17 40 12 Z" fill="#0EA5E9"/>
+      <path d="M51 15 Q53.5 19 51 21.5 Q48.5 19 51 15 Z" fill="#38BDF8"/>
+    </svg>`,
+    wash: `<svg viewBox="0 0 84 84" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto" aria-hidden="true">
+      <rect x="4" y="4" width="76" height="76" rx="18" fill="#ECFEFF"/>
+      <path d="M18 18 L46 18 Q54 18 54 26 L54 31 L44 31 L44 26 L18 26 Z" fill="#94A3B8" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+      <rect x="30" y="12" width="12" height="6" rx="3" fill="#CBD5E1" stroke="#4E290D" stroke-width="2.2"/>
+      <path d="M46 32 Q49 42 46 50 M52 32 Q50 42 52 50" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="34" cy="59" rx="14" ry="9" transform="rotate(-14 34 59)" fill="#FDBA74" stroke="#4E290D" stroke-width="2.6"/>
+      <ellipse cx="52" cy="60" rx="14" ry="9" transform="rotate(14 52 60)" fill="#FED7AA" stroke="#4E290D" stroke-width="2.6"/>
+      <circle cx="38" cy="49" r="6" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2"/>
+      <circle cx="48" cy="46" r="7" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2"/>
+      <circle cx="58" cy="52" r="4.5" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2"/>
+      <circle cx="28" cy="50" r="4" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.8"/>
+    </svg>`,
+    recess: `<svg viewBox="0 0 84 84" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto" aria-hidden="true">
+      <rect x="4" y="4" width="76" height="76" rx="18" fill="#FEF9C3"/>
+      <rect x="4" y="58" width="76" height="22" rx="10" fill="#86EFAC"/>
+      <circle cx="66" cy="18" r="8" fill="#FACC15" stroke="#D97706" stroke-width="2"/>
+      <path d="M22 64 L22 26 L36 26 L36 64" fill="none" stroke="#4E290D" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 36 L36 36 M22 46 L36 46 M22 56 L36 56" stroke="#4E290D" stroke-width="2.5"/>
+      <path d="M36 28 Q50 32 58 60 L66 60" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M36 28 Q50 32 58 60 L66 60" fill="none" stroke="#FCA5A5" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="20" cy="64" r="6" fill="#38BDF8" stroke="#4E290D" stroke-width="2.2"/>
+    </svg>`,
+    bath: `<svg viewBox="0 0 84 84" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto" aria-hidden="true">
+      <rect x="4" y="4" width="76" height="76" rx="18" fill="#FCE7F3"/>
+      <circle cx="24" cy="40" r="9" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="2"/>
+      <circle cx="38" cy="36" r="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="2"/>
+      <circle cx="52" cy="38" r="9" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="2"/>
+      <circle cx="62" cy="42" r="7" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="2"/>
+      <circle cx="44" cy="27" r="7" fill="#FDE047" stroke="#4E290D" stroke-width="2.2"/>
+      <path d="M50 27 L55 28.5 L50 30 Z" fill="#F97316"/>
+      <circle cx="46" cy="25.5" r="1.3" fill="#4E290D"/>
+      <path d="M13 44 L71 44 L66 66 Q42 72 18 66 Z" fill="#FFFFFF" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="10" y="40" width="64" height="7" rx="3.5" fill="#F8FAFC" stroke="#4E290D" stroke-width="2.6"/>
+      <path d="M22 68 L19 74 M62 68 L65 74" stroke="#4E290D" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>`,
+    class: `<svg viewBox="0 0 84 84" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto" aria-hidden="true">
+      <rect x="4" y="4" width="76" height="76" rx="18" fill="#FEF3C7"/>
+      <rect x="12" y="14" width="60" height="38" rx="6" fill="#166534" stroke="#92400E" stroke-width="4"/>
+      <text x="42" y="38" text-anchor="middle" fill="#FFFDF7" font-size="16" font-weight="900">1+2=3</text>
+      <rect x="20" y="58" width="44" height="14" rx="4" fill="#D97706" stroke="#4E290D" stroke-width="2.5"/>
+      <rect x="28" y="51" width="18" height="10" rx="2" fill="#FFFFFF" stroke="#4E290D" stroke-width="2"/>
+      <path d="M54 48 L62 60" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
+    </svg>`,
+    sleep: `<svg viewBox="0 0 84 84" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto" aria-hidden="true">
+      <rect x="4" y="4" width="76" height="76" rx="18" fill="#1E1B4B"/>
+      <path d="M56 14 A11 11 0 1 0 68 27 A8.5 8.5 0 1 1 56 14 Z" fill="#FDE047"/>
+      <circle cx="24" cy="20" r="2.2" fill="#FEF08A"/><circle cx="38" cy="15" r="1.8" fill="#FEF08A"/><circle cx="32" cy="28" r="1.5" fill="#FEF08A"/>
+      <text x="16" y="37" fill="#A5B4FC" font-size="10" font-weight="900">Zz</text>
+      <rect x="12" y="46" width="60" height="24" rx="6" fill="#92400E" stroke="#4E290D" stroke-width="2.5"/>
+      <rect x="15" y="42" width="18" height="11" rx="5" fill="#FFFDF7" stroke="#4E290D" stroke-width="2"/>
+      <path d="M30 43 L69 43 Q72 43 72 48 L72 64 L15 64 L15 53 Q24 43 30 43 Z" fill="#818CF8" stroke="#4E290D" stroke-width="2.2"/>
+      <path d="M15 54 L72 54" stroke="#C7D2FE" stroke-width="3"/>
+    </svg>`
+  };
+
+  function renderTimeDurationOrder(container, cfg, vState) {
+    const items = cfg.items || [];
+    const n = items.length;
+    if (!Array.isArray(vState.order) || vState.order.length !== n) {
+      vState.order = vState.solved ? items.slice().sort((a, b) => a.rank - b.rank).map(it => it.id) : Array(n).fill(null);
+    }
+    const byId = new Map(items.map(it => [it.id, it]));
+    const placedSet = new Set(vState.order.filter(Boolean));
+    const wrongSlots = Array.isArray(vState.wrongSlots) ? vState.wrongSlots : [];
+
+    const draw = () => {
+      const placed = new Set(vState.order.filter(Boolean));
+      const slotLabels = n === 3 ? ['① 最短', '② 中間', '③ 最長'] : ['① 最短', '② 第 2 短', '③ 第 3 短', '④ 最長'];
+      container.innerHTML = `
+        <div class="w-full space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-xs sm:text-sm font-black text-[#6B3A18]">
+              ⏱️ 由短到長排一排（點下方圖片放進格子，點格子可退回）
+            </span>
+            ${!vState.solved ? `<button type="button" data-tdo-reset class="px-3 py-1 rounded-full bg-[#FFF8E6] border-2 border-[#DFC59A] text-xs font-black text-[#7A3B08] cursor-pointer">🔄 重排</button>` : ''}
+          </div>
+
+          <!-- 順序槽（短 → 長） -->
+          <div class="grid ${n === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'} gap-2">
+            ${vState.order.map((id, idx) => {
+              const it = id ? byId.get(id) : null;
+              const isWrong = !vState.solved && wrongSlots[idx];
+              const borderCls = vState.solved
+                ? 'border-emerald-400 bg-emerald-50/70'
+                : isWrong
+                  ? 'border-rose-400 bg-rose-50'
+                  : it
+                    ? 'border-[#D98A2B] bg-white shadow-sm'
+                    : 'border-dashed border-[#D6B98C] bg-[#FFF9EB]';
+              return `
+                <button type="button" data-tdo-slot="${idx}" ${vState.solved ? 'disabled' : ''}
+                  class="rounded-2xl border-[2.5px] ${borderCls} p-2 min-h-[118px] flex flex-col items-center justify-between gap-1 cursor-pointer transition active:scale-95">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-black ${
+                    idx === 0 ? 'bg-sky-100 text-sky-900' : (idx === n - 1 ? 'bg-violet-100 text-violet-900' : 'bg-amber-100 text-amber-900')
+                  }">${slotLabels[idx]}</span>
+                  ${it
+                    ? `${TIME_ACTIVITY_SVG[it.art] || ''}
+                       <div class="text-sm font-black text-[#4A2002] leading-tight">${it.label}</div>
+                       ${vState.solved && it.durationNote ? `<span class="text-[11px] font-extrabold text-emerald-700">${it.durationNote}</span>` : ''}`
+                    : `<div class="my-auto text-xs font-extrabold text-[#B08A60]">點下方圖片<br/>放到這裡</div>`
+                  }
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 待選圖片卡片區 -->
+          ${!vState.solved ? `
+            <div class="bg-[#FFF8E6] border-2 border-[#EED29A] rounded-2xl p-2.5">
+              <div class="text-xs font-black text-[#8A5A32] mb-2 text-center">
+                ${placed.size === n ? '🎉 全部排好囉！點下方「✅ 確認順序！」檢查答案！' : '👇 點選圖片卡片，依序排到上面的格子裡：'}
+              </div>
+              <div class="grid ${n === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'} gap-2">
+                ${items.map(it => {
+                  const used = placed.has(it.id);
+                  return `
+                    <button type="button" data-tdo-pick="${it.id}" ${used ? 'disabled' : ''}
+                      class="rounded-2xl border-2 p-2 flex flex-col items-center gap-1 transition ${
+                        used
+                          ? 'bg-stone-100 border-stone-200 opacity-35 cursor-default'
+                          : 'bg-white border-[#C99D63] shadow-[0_3px_0_#C99D63] cursor-pointer active:translate-y-0.5'
+                      }">
+                      ${TIME_ACTIVITY_SVG[it.art] || ''}
+                      <span class="text-sm font-black text-[#4A2002]">${it.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      container.querySelectorAll('[data-tdo-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const emptyIdx = vState.order.indexOf(null);
+          if (emptyIdx < 0) return;
+          MathKit.SoundFX.click();
+          vState.order[emptyIdx] = btn.dataset.tdoPick;
+          vState.wrongSlots = [];
+          draw();
+        });
+      });
+
+      container.querySelectorAll('[data-tdo-slot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.tdoSlot);
+          if (!vState.order[idx] || vState.solved) return;
+          MathKit.SoundFX.click();
+          vState.order[idx] = null;
+          vState.wrongSlots = [];
+          draw();
+        });
+      });
+
+      const resetBtn = container.querySelector('[data-tdo-reset]');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.order = Array(n).fill(null);
+          vState.wrongSlots = [];
+          draw();
+        });
+      }
+    };
+
+    draw();
+  }
+
+  /* =====================================================================
+     14C. 低年級「自己擺放時鐘短針與長針」互動教具 (clock_hands_place)
+     ===================================================================== */
+  function formatClockPosLabel(pos, isHour) {
+    if (pos == null) return '還沒放上';
+    const norm = ((pos - 1) % 12 + 12) % 12 + 1; // 1..12.5
+    const whole = Math.floor(norm);
+    const isHalf = Math.abs(norm - whole - 0.5) < 0.1;
+    if (isHour && isHalf) {
+      const next = whole === 12 ? 1 : whole + 1;
+      return `${whole} 和 ${next} 的中間`;
+    }
+    return `指著 ${whole}`;
+  }
+
+  function renderClockHandsPlace(container, cfg, vState) {
+    if (!vState.activeHand) vState.activeHand = 'hour';
+    if (vState.solved) {
+      vState.hourPos = cfg.targetHourPos;
+      vState.minutePos = cfg.targetMinutePos;
+    } else {
+      if (vState.hourPos === undefined) vState.hourPos = null;
+      if (vState.minutePos === undefined) vState.minutePos = null;
+    }
+
+    const CX = 112, CY = 112, R = 94;
+    const posToRad = (pos) => ((pos % 12) * 30 - 90) * Math.PI / 180;
+    const polar = (pos, rad) => {
+      const a = posToRad(pos);
+      return { x: CX + Math.cos(a) * rad, y: CY + Math.sin(a) * rad };
+    };
+
+    let dragging = false;
+    let placedHourFirstTime = false;
+
+    const draw = () => {
+      const hPos = vState.hourPos;
+      const mPos = vState.minutePos;
+      const isH = vState.activeHand === 'hour';
+
+      // 12 數字與 12 個半點中間圓點
+      let dialMarks = '';
+      for (let i = 1; i <= 12; i++) {
+        const pTickOut = polar(i, R - 4);
+        const pTickIn = polar(i, R - 13);
+        const pNum = polar(i, R - 26);
+        const isMajor = i % 3 === 0;
+        dialMarks += `<line x1="${pTickIn.x.toFixed(1)}" y1="${pTickIn.y.toFixed(1)}" x2="${pTickOut.x.toFixed(1)}" y2="${pTickOut.y.toFixed(1)}" stroke="#7A3B08" stroke-width="${isMajor ? 3.2 : 2}" stroke-linecap="round"/>`;
+        dialMarks += `<text x="${pNum.x.toFixed(1)}" y="${(pNum.y + 6).toFixed(1)}" text-anchor="middle" fill="#4A2002" font-size="${isMajor ? 18 : 15}" font-weight="900" style="pointer-events:none;user-select:none">${i}</text>`;
+
+        // 兩數字正中間小圓點（擺放半點短針的清楚參考點！）
+        const pMid = polar(i + 0.5, R - 10);
+        dialMarks += `<circle cx="${pMid.x.toFixed(1)}" cy="${pMid.y.toFixed(1)}" r="${isH && !vState.solved ? 3.6 : 2.3}" fill="${isH && !vState.solved ? '#F97316' : '#D6B98C'}" opacity="${isH && !vState.solved ? 0.9 : 0.65}"/>`;
+      }
+
+      // 長針（藍）與短針（紅橘）
+      let handsSvg = '';
+      if (mPos != null) {
+        const tip = polar(mPos, 74);
+        const tail = polar(mPos + 6, 12);
+        handsSvg += `
+          <line x1="${tail.x.toFixed(1)}" y1="${tail.y.toFixed(1)}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="${tip.x.toFixed(1)}" cy="${tip.y.toFixed(1)}" r="6" fill="#60A5FA" stroke="#1D4ED8" stroke-width="2.5"/>
+        `;
+      }
+      if (hPos != null) {
+        const tip = polar(hPos, 48);
+        const tail = polar(hPos + 6, 10);
+        handsSvg += `
+          <line x1="${tail.x.toFixed(1)}" y1="${tail.y.toFixed(1)}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="#DC2626" stroke-width="8.5" stroke-linecap="round"/>
+          <circle cx="${tip.x.toFixed(1)}" cy="${tip.y.toFixed(1)}" r="6.5" fill="#FCA5A5" stroke="#B91C1C" stroke-width="2.5"/>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+          <!-- 左：互動大時鐘 -->
+          <div class="flex flex-col items-center gap-1.5 shrink-0">
+            <svg data-clock-svg viewBox="0 0 224 224" class="w-[216px] h-[216px] sm:w-[232px] sm:h-[232px] select-none" style="touch-action:none;cursor:${vState.solved ? 'default' : 'pointer'}">
+              <circle cx="${CX}" cy="${CY}" r="${R + 10}" fill="#D98A2B" stroke="#7A3B08" stroke-width="4"/>
+              <circle cx="${CX}" cy="${CY}" r="${R}" fill="#FFFDF7" stroke="#EED29A" stroke-width="2.5"/>
+              ${dialMarks}
+              ${handsSvg}
+              <circle cx="${CX}" cy="${CY}" r="7.5" fill="#FBBF24" stroke="#7A3B08" stroke-width="3"/>
+            </svg>
+            ${!vState.solved ? `<div class="text-xs font-extrabold text-[#8A5A32]">👆 點選或拖曳鐘面擺放目前選中的指針</div>` : ''}
+          </div>
+
+          <!-- 右：目標時間＋短針／長針選擇器＋微調鈕 -->
+          <div class="w-full max-w-[260px] space-y-2">
+            <div class="rounded-2xl bg-[#FFF7DF] border-2 border-[#E5B869] px-3 py-2 text-center">
+              <div class="text-xs font-black text-[#8A5A32]">題目目標時間</div>
+              <div class="text-xl sm:text-2xl font-black text-[#4A2002] tabular-nums">${cfg.targetLabel || ''}</div>
+            </div>
+
+            <button type="button" data-pick-hand="hour" ${vState.solved ? 'disabled' : ''}
+              class="w-full rounded-2xl border-[2.5px] px-3 py-2 flex items-center justify-between gap-2 text-left cursor-pointer transition ${
+                isH && !vState.solved ? 'bg-rose-50 border-rose-500 shadow-sm' : 'bg-white border-[#E5CFA8]'
+              }">
+              <span class="flex items-center gap-2 font-black text-sm text-[#4A2002]">
+                <span class="w-4 h-2 rounded-full bg-red-600 inline-block"></span>
+                短針（時針）
+              </span>
+              <span class="text-xs font-extrabold ${hPos != null ? 'text-rose-700' : 'text-[#A08060]'}">${formatClockPosLabel(hPos, true)}</span>
+            </button>
+
+            <button type="button" data-pick-hand="minute" ${vState.solved ? 'disabled' : ''}
+              class="w-full rounded-2xl border-[2.5px] px-3 py-2 flex items-center justify-between gap-2 text-left cursor-pointer transition ${
+                !isH && !vState.solved ? 'bg-blue-50 border-blue-500 shadow-sm' : 'bg-white border-[#E5CFA8]'
+              }">
+              <span class="flex items-center gap-2 font-black text-sm text-[#4A2002]">
+                <span class="w-5 h-1.5 rounded-full bg-blue-600 inline-block"></span>
+                長針（分針）
+              </span>
+              <span class="text-xs font-extrabold ${mPos != null ? 'text-blue-700' : 'text-[#A08060]'}">${formatClockPosLabel(mPos, false)}</span>
+            </button>
+
+            ${!vState.solved ? `
+              <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+                <button type="button" data-clock-step="-1" class="btn-cream py-1.5 rounded-xl text-xs font-black cursor-pointer">◀ 轉回</button>
+                <button type="button" data-clock-step="1" class="btn-cream py-1.5 rounded-xl text-xs font-black cursor-pointer">轉前 ▶</button>
+                <button type="button" data-clock-clear class="btn-cream py-1.5 rounded-xl text-xs font-black cursor-pointer">🔄 重擺</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      if (vState.solved) return;
+
+      container.querySelectorAll('[data-pick-hand]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.activeHand = btn.dataset.pickHand;
+          draw();
+        });
+      });
+
+      const applyPointer = (e, isDown) => {
+        const svg = container.querySelector('[data-clock-svg]');
+        if (!svg) return;
+        const rect = svg.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 224;
+        const y = ((e.clientY - rect.top) / rect.height) * 224;
+        const dx = x - CX, dy = y - CY;
+        if (Math.hypot(dx, dy) < 10) return;
+
+        // 若兩根針都已放上且按下位置非常靠近另一根針的針頭，自動改拖曳那一根針
+        if (isDown && vState.hourPos != null && vState.minutePos != null) {
+          const hTip = polar(vState.hourPos, 48);
+          const mTip = polar(vState.minutePos, 74);
+          const dh = Math.hypot(x - hTip.x, y - hTip.y);
+          const dm = Math.hypot(x - mTip.x, y - mTip.y);
+          if (dh < 20 && dh < dm) vState.activeHand = 'hour';
+          else if (dm < 20 && dm < dh) vState.activeHand = 'minute';
+        }
+
+        let deg = (Math.atan2(dy, dx) * 180 / Math.PI) + 90;
+        if (deg < 0) deg += 360;
+
+        if (vState.activeHand === 'hour') {
+          const rawHalf = Math.round(deg / 15) * 0.5; // 0, 0.5, ..., 11.5
+          const val = rawHalf < 1 ? rawHalf + 12 : rawHalf; // 1..12.5
+          if (isDown && vState.hourPos === null && vState.minutePos === null) placedHourFirstTime = true;
+          if (vState.hourPos !== val) {
+            vState.hourPos = val;
+            MathKit.SoundFX.click();
+            draw();
+          }
+        } else {
+          let whole = Math.round(deg / 30);
+          if (whole === 0 || whole === 12) whole = 12;
+          if (vState.minutePos !== whole) {
+            vState.minutePos = whole;
+            MathKit.SoundFX.click();
+            draw();
+          }
+        }
+      };
+
+      const svg = container.querySelector('[data-clock-svg]');
+      svg.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        dragging = true;
+        placedHourFirstTime = false;
+        try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+        applyPointer(e, true);
+      });
+      svg.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        applyPointer(e, false);
+      });
+      const stopDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (placedHourFirstTime && vState.hourPos != null && vState.minutePos === null) {
+          placedHourFirstTime = false;
+          vState.activeHand = 'minute';
+          draw();
+        }
+      };
+      svg.addEventListener('pointerup', stopDrag);
+      svg.addEventListener('pointercancel', stopDrag);
+
+      container.querySelectorAll('[data-clock-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          const dir = Number(btn.dataset.clockStep);
+          if (vState.activeHand === 'hour') {
+            const cur = vState.hourPos == null ? 12 : vState.hourPos;
+            let next = cur + dir * 0.5;
+            if (next < 1) next += 12;
+            if (next >= 13) next -= 12;
+            vState.hourPos = next;
+          } else {
+            const cur = vState.minutePos == null ? 12 : vState.minutePos;
+            let next = cur + dir;
+            if (next < 1) next = 12;
+            if (next > 12) next = 1;
+            vState.minutePos = next;
+          }
+          draw();
+        });
+      });
+
+      const clrBtn = container.querySelector('[data-clock-clear]');
+      if (clrBtn) {
+        clrBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.hourPos = null;
+          vState.minutePos = null;
+          vState.activeHand = 'hour';
+          draw();
+        });
+      }
+    };
+
+    draw();
+  }
+
+  /* =====================================================================
+     14D. 平面圖形共用渲染與教具（低年級認識／數數／切割／分類／拼裝創作 ＋ 中年級詳細百科）
+     ===================================================================== */
+  function miniShapeSVG(shape, opts) {
+    const o = opts || {};
+    const fill = o.fill || '#FDBA74';
+    const stroke = o.stroke || '#4E290D';
+    const rot = o.rot || 0;
+    const sz = o.size || 64;
+    let body = '';
+    if (shape === 'square') body = `<rect x="18" y="18" width="44" height="44" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="3.2"/>`;
+    else if (shape === 'rect') body = `<rect x="10" y="24" width="60" height="32" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="3.2"/>`;
+    else if (shape === 'triangle') body = `<polygon points="40,14 68,64 12,64" fill="${fill}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    else if (shape === 'right_tri') body = `<polygon points="18,16 18,64 64,64" fill="${fill}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/><path d="M18,54 L28,54 L28,64" fill="none" stroke="${stroke}" stroke-width="2.2"/>`;
+    else if (shape === 'circle') body = `<circle cx="40" cy="40" r="24" fill="${fill}" stroke="${stroke}" stroke-width="3.2"/>`;
+    else if (shape === 'parallelogram') body = `<polygon points="24,22 70,22 56,58 10,58" fill="${fill}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    else if (shape === 'trapezoid') body = `<polygon points="24,22 56,22 70,58 10,58" fill="${fill}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    else if (shape === 'rhombus') body = `<polygon points="40,12 64,40 40,68 16,40" fill="${fill}" stroke="${stroke}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    return `<svg viewBox="0 0 80 80" width="${sz}" height="${sz}" class="mx-auto shrink-0" aria-hidden="true"><g transform="rotate(${rot} 40 40)">${body}</g></svg>`;
+  }
+
+  function renderShapeExplore(container, cfg, vState) {
+    if (cfg.mode === 'compare') {
+      if (vState.showMarks === undefined) vState.showMarks = true;
+      const draw = () => {
+        const m = vState.showMarks;
+        const shapesHtml = cfg.group === 'quads'
+          ? `
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 text-center space-y-1.5">
+                <svg viewBox="0 0 120 100" class="w-28 h-24 mx-auto">
+                  <rect x="26" y="16" width="68" height="68" fill="#FDE68A" stroke="#7A3B08" stroke-width="3.5"/>
+                  ${m ? `
+                    <path d="M26,28 L38,28 L38,16 M94,28 L82,28 L82,16 M26,72 L38,72 L38,84 M94,72 L82,72 L82,84" fill="none" stroke="#DC2626" stroke-width="2.4"/>
+                    <line x1="60" y1="10" x2="60" y2="22" stroke="#059669" stroke-width="3"/>
+                    <line x1="60" y1="78" x2="60" y2="90" stroke="#059669" stroke-width="3"/>
+                    <line x1="20" y1="50" x2="32" y2="50" stroke="#059669" stroke-width="3"/>
+                    <line x1="88" y1="50" x2="100" y2="50" stroke="#059669" stroke-width="3"/>
+                  ` : ''}
+                </svg>
+                <div class="text-base font-black text-[#4A2002]">正方形</div>
+                <div class="text-xs font-bold text-[#6E4014]">4 個邊一樣長・4 個方方的角</div>
+              </div>
+              <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 text-center space-y-1.5">
+                <svg viewBox="0 0 120 100" class="w-28 h-24 mx-auto">
+                  <rect x="12" y="24" width="96" height="52" fill="#BAE6FD" stroke="#7A3B08" stroke-width="3.5"/>
+                  ${m ? `
+                    <path d="M12,35 L23,35 L23,24 M108,35 L97,35 L97,24 M12,65 L23,65 L23,76 M108,65 L97,65 L97,76" fill="none" stroke="#DC2626" stroke-width="2.4"/>
+                    <line x1="56" y1="18" x2="56" y2="30" stroke="#2563EB" stroke-width="2.8"/><line x1="64" y1="18" x2="64" y2="30" stroke="#2563EB" stroke-width="2.8"/>
+                    <line x1="56" y1="70" x2="56" y2="82" stroke="#2563EB" stroke-width="2.8"/><line x1="64" y1="70" x2="64" y2="82" stroke="#2563EB" stroke-width="2.8"/>
+                    <line x1="6" y1="50" x2="18" y2="50" stroke="#059669" stroke-width="2.8"/>
+                    <line x1="102" y1="50" x2="114" y2="50" stroke="#059669" stroke-width="2.8"/>
+                  ` : ''}
+                </svg>
+                <div class="text-base font-black text-[#4A2002]">長方形</div>
+                <div class="text-xs font-bold text-[#6E4014]">兩長兩短・4 個方方的角</div>
+              </div>
+            </div>`
+          : `
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 text-center space-y-1.5">
+                <svg viewBox="0 0 120 100" class="w-28 h-24 mx-auto">
+                  <polygon points="60,14 102,84 18,84" fill="#BBF7D0" stroke="#7A3B08" stroke-width="3.5" stroke-linejoin="round"/>
+                  ${m ? `
+                    <circle cx="60" cy="18" r="5" fill="#EF4444"/><circle cx="22" cy="81" r="5" fill="#EF4444"/><circle cx="98" cy="81" r="5" fill="#EF4444"/>
+                  ` : ''}
+                </svg>
+                <div class="text-base font-black text-[#4A2002]">三角形</div>
+                <div class="text-xs font-bold text-[#6E4014]">3 條直直的邊・3 個尖尖的角</div>
+              </div>
+              <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 text-center space-y-1.5">
+                <svg viewBox="0 0 120 100" class="w-28 h-24 mx-auto">
+                  <circle cx="60" cy="50" r="34" fill="#FBCFE8" stroke="#7A3B08" stroke-width="3.5"/>
+                  ${m ? `<circle cx="60" cy="50" r="27" fill="none" stroke="#DB2777" stroke-width="2.2" stroke-dasharray="5 4"/>` : ''}
+                </svg>
+                <div class="text-base font-black text-[#4A2002]">圓形</div>
+                <div class="text-xs font-bold text-[#6E4014]">圓圓的・沒有直直的邊和角</div>
+              </div>
+            </div>`;
+        container.innerHTML = `
+          <div class="w-full space-y-2">
+            ${shapesHtml}
+            <div class="text-center">
+              <button type="button" data-toggle-marks class="btn-cream px-4 py-1.5 rounded-full text-xs font-black cursor-pointer">
+                ${m ? '👀 隱藏邊與角記號' : '🔍 顯示邊與角記號'}
+              </button>
+            </div>
+          </div>
+        `;
+        container.querySelector('[data-toggle-marks]').addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.showMarks = !vState.showMarks;
+          draw();
+        });
+      };
+      draw();
+      return;
+    }
+
+    if (cfg.mode === 'count_scene') {
+      if (!Array.isArray(vState.marked)) vState.marked = [];
+      // 固定可愛小房子風景畫：4 個三角形（屋頂1＋松樹3）、2 個正方形（房子本體1＋窗戶1）、2 個長方形（大門1＋樹幹1）、2 個圓形（太陽1＋花心1）
+      const parts = [
+        { id: 'roof', kind: 'triangle', el: '<polygon points="105,36 168,88 42,88" fill="#FB7185" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>', cx: 105, cy: 68 },
+        { id: 'wall', kind: 'square', el: '<rect x="60" y="88" width="90" height="90" fill="#FEF3C7" stroke="#4E290D" stroke-width="3"/>', cx: 105, cy: 110 },
+        { id: 'win',  kind: 'square', el: '<rect x="70" y="102" width="26" height="26" fill="#BAE6FD" stroke="#4E290D" stroke-width="2.5"/>', cx: 83, cy: 115 },
+        { id: 'door', kind: 'rect', el: '<rect x="112" y="124" width="28" height="54" fill="#D97706" stroke="#4E290D" stroke-width="2.6"/>', cx: 126, cy: 151 },
+        { id: 'tree1', kind: 'triangle', el: '<polygon points="244,44 274,84 214,84" fill="#4ADE80" stroke="#4E290D" stroke-width="2.8" stroke-linejoin="round"/>', cx: 244, cy: 68 },
+        { id: 'tree2', kind: 'triangle', el: '<polygon points="244,74 282,118 206,118" fill="#22C55E" stroke="#4E290D" stroke-width="2.8" stroke-linejoin="round"/>', cx: 244, cy: 100 },
+        { id: 'tree3', kind: 'triangle', el: '<polygon points="244,106 288,150 200,150" fill="#16A34A" stroke="#4E290D" stroke-width="2.8" stroke-linejoin="round"/>', cx: 244, cy: 132 },
+        { id: 'trunk', kind: 'rect', el: '<rect x="234" y="150" width="20" height="28" fill="#92400E" stroke="#4E290D" stroke-width="2.6"/>', cx: 244, cy: 164 },
+        { id: 'sun',   kind: 'circle', el: '<circle cx="44" cy="36" r="18" fill="#FACC15" stroke="#D97706" stroke-width="2.8"/>', cx: 44, cy: 36 },
+        { id: 'ball',  kind: 'circle', el: '<circle cx="182" cy="164" r="13" fill="#F472B6" stroke="#4E290D" stroke-width="2.6"/>', cx: 182, cy: 164 }
+      ];
+      const draw = () => {
+        container.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-2">
+            <div class="text-xs font-black text-[#8A5A32]">👆 點擊畫裡的圖形可以做記號幫忙數數喔！（已標記 ${vState.marked.length} 個）</div>
+            <svg viewBox="0 0 310 194" class="w-full max-w-[330px] rounded-2xl border-2 border-[#EED29A] bg-gradient-to-b from-[#E0F2FE] to-[#DCFCE7] select-none">
+              <rect x="0" y="176" width="310" height="18" fill="#86EFAC"/>
+              ${parts.map(p => {
+                const idx = vState.marked.indexOf(p.id);
+                return `
+                  <g data-mark-part="${p.id}" style="cursor:pointer">
+                    ${p.el}
+                    ${idx >= 0 ? `<circle cx="${p.cx}" cy="${p.cy}" r="11" fill="#7A3B08" stroke="#FFFDF7" stroke-width="2"/><text x="${p.cx}" y="${p.cy + 4.5}" text-anchor="middle" fill="#FDE047" font-size="13" font-weight="900">${idx + 1}</text>` : ''}
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+          </div>
+        `;
+        container.querySelectorAll('[data-mark-part]').forEach(g => {
+          g.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            const id = g.getAttribute('data-mark-part');
+            const pos = vState.marked.indexOf(id);
+            if (pos >= 0) vState.marked.splice(pos, 1);
+            else vState.marked.push(id);
+            draw();
+          });
+        });
+      };
+      draw();
+      return;
+    }
+
+    if (cfg.mode === 'cut') {
+      if (!vState.cutMode) vState.cutMode = 'whole';
+      const draw = () => {
+        const cm = vState.cutMode;
+        const svgInner = cm === 'diag'
+          ? `<g transform="translate(-8,-5)"><polygon points="50,24 170,24 50,144" fill="#FDE68A" stroke="#7A3B08" stroke-width="3.5" stroke-linejoin="round"/><text x="86" y="72" text-anchor="middle" fill="#7A3B08" font-size="14" font-weight="900">三角形</text></g>
+             <g transform="translate(8,5)"><polygon points="170,24 170,144 50,144" fill="#FDBA74" stroke="#7A3B08" stroke-width="3.5" stroke-linejoin="round"/><text x="134" y="114" text-anchor="middle" fill="#7A3B08" font-size="14" font-weight="900">三角形</text></g>`
+          : cm === 'mid'
+            ? `<g transform="translate(-8,0)"><rect x="50" y="24" width="60" height="120" fill="#BAE6FD" stroke="#7A3B08" stroke-width="3.5"/><text x="80" y="90" text-anchor="middle" fill="#1E3A8A" font-size="13" font-weight="900">長方形</text></g>
+               <g transform="translate(8,0)"><rect x="110" y="24" width="60" height="120" fill="#93C5FD" stroke="#7A3B08" stroke-width="3.5"/><text x="140" y="90" text-anchor="middle" fill="#1E3A8A" font-size="13" font-weight="900">長方形</text></g>`
+            : `<rect x="50" y="24" width="120" height="120" fill="#FDE68A" stroke="#7A3B08" stroke-width="3.5"/>
+               <line x1="170" y1="24" x2="50" y2="144" stroke="#DC2626" stroke-width="3" stroke-dasharray="7 5"/>
+               <text x="110" y="18" text-anchor="middle" fill="#DC2626" font-size="12" font-weight="900">✂️ 沿紅虛線對角剪開試試看！</text>`;
+        container.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-2">
+            <svg viewBox="0 0 220 168" class="w-56 h-42 bg-white rounded-2xl border-2 border-[#EED29A]">
+              ${svgInner}
+            </svg>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button type="button" data-cut="diag" class="${cm === 'diag' ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">✂️ 沿對角斜線剪</button>
+              <button type="button" data-cut="mid" class="${cm === 'mid' ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">✂️ 沿中間直線剪</button>
+              <button type="button" data-cut="whole" class="btn-cream px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">🔄 還原紙張</button>
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('[data-cut]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            vState.cutMode = btn.dataset.cut;
+            draw();
+          });
+        });
+      };
+      draw();
+    }
+  }
+
+  /* =====================================================================
+     14E. 通用平面圖形互動分類籃 (shape_sort：低年級 4 基本形 & 中年級進階幾何共用)
+     ===================================================================== */
+  function renderShapeSort(container, cfg, vState) {
+    const items = cfg.items || [];
+    const bins = cfg.bins || [];
+    if (!vState.placed || typeof vState.placed !== 'object') {
+      vState.placed = {};
+      if (vState.solved) items.forEach(it => { vState.placed[it.id] = it.bin; });
+    }
+    if (!vState.wrongIds) vState.wrongIds = [];
+
+    const pickNextUnplaced = () => {
+      const next = items.find(it => !vState.placed[it.id]);
+      return next ? next.id : null;
+    };
+    if (!vState.activeItemId || vState.placed[vState.activeItemId]) {
+      vState.activeItemId = pickNextUnplaced();
+    }
+
+    const draw = () => {
+      const unplaced = items.filter(it => !vState.placed[it.id]);
+      if (!vState.activeItemId || vState.placed[vState.activeItemId]) {
+        vState.activeItemId = unplaced.length ? unplaced[0].id : null;
+      }
+      const wrongSet = new Set(vState.wrongIds || []);
+      container.innerHTML = `
+        <div class="w-full space-y-2.5">
+          <!-- 待分類圖形卡 -->
+          ${!vState.solved ? `
+            <div class="bg-[#FFF8E6] border-2 border-[#EED29A] rounded-2xl p-2.5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-black text-[#7A3B08]">
+                  ${unplaced.length ? '👆 ① 選一張圖形卡 → ② 點下面對應的分類籃！' : '🎉 全部放進籃子了！點下方「✅ 確認分類！」檢查！'}
+                </span>
+                <button type="button" data-ss-reset class="px-2.5 py-0.5 rounded-full bg-white border border-[#DFC59A] text-xs font-black text-[#7A3B08] cursor-pointer">🔄 重分</button>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${items.map(it => {
+                  const isPlaced = !!vState.placed[it.id];
+                  const isSel = vState.activeItemId === it.id;
+                  return `
+                    <button type="button" data-ss-item="${it.id}" ${isPlaced ? 'disabled' : ''}
+                      class="rounded-2xl border-2 p-1.5 flex flex-col items-center transition ${
+                        isPlaced
+                          ? 'bg-stone-100 border-stone-200 opacity-30 cursor-default'
+                          : isSel
+                            ? 'bg-amber-50 border-[#D97706] ring-2 ring-amber-300 scale-105 cursor-pointer'
+                            : 'bg-white border-[#D6B98C] cursor-pointer'
+                      }">
+                      ${miniShapeSVG(it.shape, { fill: it.fill, rot: it.rot || 0, size: 52 })}
+                      ${it.tag ? `<span class="text-[11px] font-black text-[#5C3310]">${it.tag}</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 分類籃 -->
+          <div class="grid ${bins.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'} gap-2">
+            ${bins.map(b => {
+              const inside = items.filter(it => vState.placed[it.id] === b.id);
+              return `
+                <div data-ss-bin="${b.id}" class="rounded-2xl border-[2.5px] p-2 min-h-[108px] flex flex-col gap-1.5 transition ${
+                  !vState.solved && vState.activeItemId
+                    ? 'bg-white border-[#C99D63] hover:border-[#D97706] cursor-pointer'
+                    : 'bg-[#FFFDF7] border-[#E5CFA8]'
+                }">
+                  <div class="text-center rounded-xl px-2 py-1 text-xs sm:text-sm font-black" style="background:${b.bg || '#FEF3C7'};color:#4A2002">
+                    ${b.label}
+                  </div>
+                  <div class="flex flex-wrap justify-center gap-1 my-auto">
+                    ${inside.length
+                      ? inside.map(it => `
+                          <button type="button" data-ss-remove="${it.id}" ${vState.solved ? 'disabled' : ''}
+                            title="點擊取出"
+                            class="rounded-xl border-2 p-0.5 cursor-pointer ${wrongSet.has(it.id) ? 'border-rose-500 bg-rose-50' : 'border-emerald-300 bg-emerald-50/40'}">
+                            ${miniShapeSVG(it.shape, { fill: it.fill, rot: it.rot || 0, size: 38 })}
+                          </button>
+                        `).join('')
+                      : `<span class="text-[11px] font-bold text-[#B08A60]">點這裡放入</span>`
+                    }
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      if (vState.solved) return;
+
+      container.querySelectorAll('[data-ss-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.activeItemId = btn.dataset.ssItem;
+          draw();
+        });
+      });
+
+      container.querySelectorAll('[data-ss-bin]').forEach(binEl => {
+        binEl.addEventListener('click', (e) => {
+          if (e.target.closest('[data-ss-remove]')) return;
+          if (!vState.activeItemId) return;
+          MathKit.SoundFX.click();
+          vState.placed[vState.activeItemId] = binEl.dataset.ssBin;
+          vState.wrongIds = [];
+          vState.activeItemId = pickNextUnplaced();
+          draw();
+        });
+      });
+
+      container.querySelectorAll('[data-ss-remove]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          MathKit.SoundFX.click();
+          const id = btn.dataset.ssRemove;
+          delete vState.placed[id];
+          vState.activeItemId = id;
+          vState.wrongIds = [];
+          draw();
+        });
+      });
+
+      const resetBtn = container.querySelector('[data-ss-reset]');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.placed = {};
+          vState.wrongIds = [];
+          vState.activeItemId = items[0] ? items[0].id : null;
+          draw();
+        });
+      }
+    };
+
+    draw();
+  }
+
+  /* =====================================================================
+     14F. 低年級「平面圖形拼裝與自由創作畫板」 (shape_craft)
+     ===================================================================== */
+  function renderShapeCraft(container, cfg, vState) {
+    if (cfg.mode === 'assemble') {
+      // 拼裝任務：用 3 個基本圖形（三角形屋頂＋正方形房子＋長方形門）拼出指定目標圖案！
+      const slots = cfg.slots || [];
+      if (!vState.filled || typeof vState.filled !== 'object') {
+        vState.filled = {};
+        if (vState.solved) slots.forEach(s => { vState.filled[s.id] = s.need; });
+      }
+      if (!vState.pickedShape) vState.pickedShape = 'triangle';
+      const palette = [
+        { shape: 'triangle', label: '三角形', fill: '#FB7185' },
+        { shape: 'square',   label: '正方形', fill: '#FDE68A' },
+        { shape: 'rect',     label: '長方形', fill: '#93C5FD' },
+        { shape: 'circle',   label: '圓形',   fill: '#FACC15' }
+      ];
+      const fillOf = (sh) => (palette.find(p => p.shape === sh) || {}).fill || '#FDBA74';
+
+      const draw = () => {
+        container.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-2.5">
+            <div class="text-xs font-black text-[#7A3B08]">👆 ① 選一個下方積木 → ② 點虛線拼圖框放上去，拼出可愛小房子！</div>
+            <svg viewBox="0 0 260 190" class="w-full max-w-[290px] rounded-2xl border-2 border-[#EED29A] bg-gradient-to-b from-[#E0F2FE] to-[#DCFCE7] select-none">
+              <rect x="0" y="172" width="260" height="18" fill="#86EFAC"/>
+              ${slots.map(s => {
+                const got = vState.filled[s.id];
+                const col = got ? fillOf(got) : 'rgba(255,255,255,0.65)';
+                const dash = got ? '' : 'stroke-dasharray="6 4"';
+                const stroke = got ? '#4E290D' : '#D97706';
+                return `
+                  <g data-asm-slot="${s.id}" style="cursor:${vState.solved ? 'default' : 'pointer'}">
+                    ${s.geom.replace('__FILL__', col).replace('__STROKE__', stroke).replace('__DASH__', dash)}
+                    ${!got ? `<text x="${s.tx}" y="${s.ty}" text-anchor="middle" fill="#B45309" font-size="12" font-weight="900">${s.hint}</text>` : ''}
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+            ${!vState.solved ? `
+              <div class="flex flex-wrap justify-center gap-2">
+                ${palette.map(p => `
+                  <button type="button" data-asm-pick="${p.shape}"
+                    class="rounded-2xl border-2 px-2.5 py-1.5 flex items-center gap-1.5 text-xs sm:text-sm font-black cursor-pointer ${
+                      vState.pickedShape === p.shape ? 'bg-amber-100 border-[#D97706] ring-2 ring-amber-300' : 'bg-white border-[#DFC59A]'
+                    }">
+                    ${miniShapeSVG(p.shape, { fill: p.fill, size: 28 })}
+                    <span>${p.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+        if (vState.solved) return;
+        container.querySelectorAll('[data-asm-pick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            vState.pickedShape = btn.dataset.asmPick;
+            draw();
+          });
+        });
+        container.querySelectorAll('[data-asm-slot]').forEach(g => {
+          g.addEventListener('click', () => {
+            const sid = g.getAttribute('data-asm-slot');
+            MathKit.SoundFX.click();
+            if (vState.filled[sid] === vState.pickedShape) delete vState.filled[sid];
+            else vState.filled[sid] = vState.pickedShape;
+            draw();
+          });
+        });
+      };
+      draw();
+      return;
+    }
+
+    // 自由創作畫板 (mode === 'create')
+    if (!Array.isArray(vState.stamps)) {
+      vState.stamps = vState.solved
+        ? [
+            { shape: 'triangle', fill: '#FB7185', x: 150, y: 78 },
+            { shape: 'square',   fill: '#FDE68A', x: 150, y: 132 },
+            { shape: 'rect',     fill: '#93C5FD', x: 150, y: 150 },
+            { shape: 'circle',   fill: '#FACC15', x: 56,  y: 44 }
+          ]
+        : [];
+    }
+    if (!vState.curShape) vState.curShape = 'triangle';
+    if (!vState.curColor) vState.curColor = '#FB7185';
+
+    const shapeOpts = [
+      { id: 'triangle', label: '三角形', defCol: '#FB7185' },
+      { id: 'square',   label: '正方形', defCol: '#FDE68A' },
+      { id: 'rect',     label: '長方形', defCol: '#93C5FD' },
+      { id: 'circle',   label: '圓形',   defCol: '#FACC15' }
+    ];
+    const reqs = cfg.require || ['triangle', 'square', 'rect', 'circle'];
+
+    const renderStampEl = (st) => {
+      if (st.shape === 'square') return `<rect x="${st.x - 24}" y="${st.y - 24}" width="48" height="48" fill="${st.fill}" stroke="#4E290D" stroke-width="2.6"/>`;
+      if (st.shape === 'rect') return `<rect x="${st.x - 30}" y="${st.y - 16}" width="60" height="32" fill="${st.fill}" stroke="#4E290D" stroke-width="2.6"/>`;
+      if (st.shape === 'triangle') return `<polygon points="${st.x},${st.y - 28} ${st.x + 30},${st.y + 22} ${st.x - 30},${st.y + 22}" fill="${st.fill}" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>`;
+      return `<circle cx="${st.x}" cy="${st.y}" r="22" fill="${st.fill}" stroke="#4E290D" stroke-width="2.6"/>`;
+    };
+
+    const draw = () => {
+      const counts = { triangle: 0, square: 0, rect: 0, circle: 0 };
+      vState.stamps.forEach(s => { if (counts[s.shape] !== undefined) counts[s.shape]++; });
+      const labelMap = { triangle: '三角形', square: '正方形', rect: '長方形', circle: '圓形' };
+
+      container.innerHTML = `
+        <div class="w-full flex flex-col items-center gap-2">
+          <!-- 創作任務清單 -->
+          <div class="flex flex-wrap justify-center gap-1.5">
+            ${reqs.map(r => {
+              const ok = counts[r] >= 1;
+              return `<span class="px-2.5 py-0.5 rounded-full text-xs font-black border ${
+                ok ? 'bg-emerald-100 border-emerald-400 text-emerald-800' : 'bg-amber-50 border-amber-300 text-[#7A3B08]'
+              }">${ok ? '✅' : '⬜'} ${labelMap[r]}（${counts[r]}）</span>`;
+            }).join('')}
+          </div>
+
+          <!-- 創作畫布 -->
+          <svg data-craft-canvas viewBox="0 0 300 185" class="w-full max-w-[340px] rounded-2xl border-[2.5px] border-[#C99D63] bg-gradient-to-b from-[#E0F2FE] via-[#F0FDF4] to-[#BBF7D0] select-none" style="cursor:${vState.solved ? 'default' : 'crosshair'};touch-action:manipulation">
+            <rect x="0" y="160" width="300" height="25" fill="#86EFAC"/>
+            ${vState.stamps.map(renderStampEl).join('')}
+            ${!vState.stamps.length ? `<text x="150" y="96" text-anchor="middle" fill="#8A5A32" font-size="14" font-weight="900">👆 選一個圖形，再點畫布自由創作！</text>` : ''}
+          </svg>
+
+          ${!vState.solved ? `
+            <div class="flex flex-wrap justify-center gap-1.5">
+              ${shapeOpts.map(s => `
+                <button type="button" data-cr-shape="${s.id}"
+                  class="rounded-xl border-2 px-2.5 py-1 flex items-center gap-1 text-xs font-black cursor-pointer ${
+                    vState.curShape === s.id ? 'bg-amber-100 border-[#D97706]' : 'bg-white border-[#DFC59A]'
+                  }">
+                  ${miniShapeSVG(s.id, { fill: s.defCol, size: 22 })}
+                  <span>${s.label}</span>
+                </button>
+              `).join('')}
+              <button type="button" data-cr-undo class="btn-cream px-2.5 py-1 rounded-xl text-xs font-black cursor-pointer">↩️ 退回</button>
+              <button type="button" data-cr-clear class="btn-cream px-2.5 py-1 rounded-xl text-xs font-black cursor-pointer">🗑️ 清空</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      if (vState.solved) return;
+
+      container.querySelectorAll('[data-cr-shape]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          const s = shapeOpts.find(x => x.id === btn.dataset.crShape);
+          if (s) { vState.curShape = s.id; vState.curColor = s.defCol; }
+          draw();
+        });
+      });
+      container.querySelector('[data-cr-undo]').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.stamps.pop();
+        draw();
+      });
+      container.querySelector('[data-cr-clear]').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.stamps = [];
+        draw();
+      });
+      const cv = container.querySelector('[data-craft-canvas]');
+      cv.addEventListener('click', (e) => {
+        const rect = cv.getBoundingClientRect();
+        const x = Math.max(26, Math.min(274, Math.round(((e.clientX - rect.left) / rect.width) * 300)));
+        const y = Math.max(26, Math.min(160, Math.round(((e.clientY - rect.top) / rect.height) * 185)));
+        MathKit.SoundFX.pop(3);
+        vState.stamps.push({ shape: vState.curShape, fill: vState.curColor, x, y });
+        if (vState.stamps.length > 24) vState.stamps.shift();
+        draw();
+      });
+    };
+    draw();
+  }
+
+  /* =====================================================================
+     14G. 中年級「平面圖形詳細介紹」互動幾何百科 (geo_mid_lab)
+     ===================================================================== */
+  function renderGeoMidLab(container, cfg, vState) {
+    const topic = cfg.topic || 'angles';
+
+    if (topic === 'angles') {
+      if (!vState.angTab) vState.angTab = 'right';
+      const specs = {
+        acute:  { title: '銳角（小於 90°）', desc: '比直角小、尖尖的角（例如 45°、60°）', deg: 50, col: '#059669' },
+        right:  { title: '直角（剛好 90°）', desc: '像課本角落和三角板的方角，記作 ∟', deg: 90, col: '#DC2626' },
+        obtuse: { title: '鈍角（大於 90° 且小於 180°）', desc: '比直角大、張得開開的角（例如 130°）', deg: 130, col: '#7C3AED' }
+      };
+      const draw = () => {
+        const s = specs[vState.angTab] || specs.right;
+        const rad = s.deg * Math.PI / 180;
+        const ox = 110, oy = 116, L = 76;
+        const x2 = ox + Math.cos(-rad) * L;
+        const y2 = oy + Math.sin(-rad) * L;
+        container.innerHTML = `
+          <div class="w-full space-y-2">
+            <div class="flex justify-center gap-2">
+              ${Object.entries(specs).map(([k, v]) => `
+                <button type="button" data-ang="${k}" class="${vState.angTab === k ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">${v.title.split('（')[0]}</button>
+              `).join('')}
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <svg viewBox="0 0 220 136" class="w-52 h-32 shrink-0">
+                <line x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy - 72}" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 4"/>
+                <line x1="${ox}" y1="${oy}" x2="${ox + L}" y2="${oy}" stroke="#4E290D" stroke-width="4" stroke-linecap="round"/>
+                <line x1="${ox}" y1="${oy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${s.col}" stroke-width="4" stroke-linecap="round"/>
+                ${s.deg === 90
+                  ? `<path d="M${ox},${oy - 18} L${ox + 18},${oy - 18} L${ox + 18},${oy}" fill="none" stroke="#DC2626" stroke-width="3"/>`
+                  : `<path d="M${ox + 26},${oy} A26,26 0 0,0 ${(ox + Math.cos(-rad) * 26).toFixed(1)},${(oy + Math.sin(-rad) * 26).toFixed(1)}" fill="none" stroke="${s.col}" stroke-width="3"/>`}
+                <circle cx="${ox}" cy="${oy}" r="4.5" fill="#4E290D"/>
+                <text x="${ox + 38}" y="${oy - 32}" fill="${s.col}" font-size="14" font-weight="900">${s.deg}°</text>
+              </svg>
+              <div class="text-left space-y-1">
+                <div class="text-base font-black" style="color:${s.col}">${s.title}</div>
+                <div class="text-xs sm:text-sm font-bold text-[#5C3310] leading-snug">${s.desc}</div>
+              </div>
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('[data-ang]').forEach(b => b.addEventListener('click', () => { MathKit.SoundFX.click(); vState.angTab = b.dataset.ang; draw(); }));
+      };
+      draw();
+      return;
+    }
+
+    if (topic === 'lines') {
+      container.innerHTML = `
+        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 text-center space-y-1">
+            <svg viewBox="0 0 180 110" class="w-40 h-24 mx-auto">
+              <line x1="20" y1="68" x2="160" y2="68" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+              <line x1="90" y1="14" x2="90" y2="100" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+              <path d="M90,52 L106,52 L106,68" fill="none" stroke="#DC2626" stroke-width="2.6"/>
+              <text x="122" y="48" fill="#DC2626" font-size="12" font-weight="900">90° 直角</text>
+            </svg>
+            <div class="text-base font-black text-[#4A2002]">互相垂直（⊥）</div>
+            <div class="text-xs font-bold text-[#6E4014]">兩條直線相交成 90° 直角</div>
+          </div>
+          <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 text-center space-y-1">
+            <svg viewBox="0 0 180 110" class="w-40 h-24 mx-auto">
+              <line x1="20" y1="30" x2="160" y2="30" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+              <line x1="20" y1="78" x2="160" y2="78" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+              <line x1="56" y1="30" x2="56" y2="78" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="4 3"/>
+              <line x1="124" y1="30" x2="124" y2="78" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="4 3"/>
+              <path d="M56,38 L64,38 L64,30 M124,70 L132,70 L132,78" fill="none" stroke="#D97706" stroke-width="2"/>
+              <text x="90" y="58" text-anchor="middle" fill="#B45309" font-size="12" font-weight="900">同垂直線・等距</text>
+            </svg>
+            <div class="text-base font-black text-[#4A2002]">互相平行（∥）</div>
+            <div class="text-xs font-bold text-[#6E4014]">同時垂直於同一條直線，間距處處相等、永不相交</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (topic === 'tri_sum') {
+      if (vState.merged === undefined) vState.merged = false;
+      const draw = () => {
+        const m = vState.merged;
+        container.innerHTML = `
+          <div class="w-full space-y-2 text-center">
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3">
+              ${!m ? `
+                <svg viewBox="0 0 260 128" class="w-64 h-32 mx-auto">
+                  <polygon points="120,18 228,112 36,112" fill="#FEF3C7" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M120,18 L104,35 A24,24 0 0,0 137,33 Z" fill="#FB7185" opacity="0.85"/>
+                  <path d="M36,112 L62,112 A26,26 0 0,0 53,93 Z" fill="#38BDF8" opacity="0.85"/>
+                  <path d="M228,112 L209,95 A26,26 0 0,0 202,112 Z" fill="#4ADE80" opacity="0.85"/>
+                  <text x="120" y="49" text-anchor="middle" fill="#BE123C" font-size="12" font-weight="900">∠1</text>
+                  <text x="66" y="106" text-anchor="middle" fill="#0369A1" font-size="12" font-weight="900">∠2</text>
+                  <text x="194" y="106" text-anchor="middle" fill="#15803D" font-size="12" font-weight="900">∠3</text>
+                </svg>
+                <div class="text-xs sm:text-sm font-bold text-[#6E4014]">把三個內角剪下來拼在一起，看看會排成幾度？</div>
+              ` : `
+                <svg viewBox="0 0 260 128" class="w-64 h-32 mx-auto">
+                  <line x1="20" y1="96" x2="240" y2="96" stroke="#4E290D" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M130,96 L70,96 A60,60 0 0,1 102,43 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+                  <path d="M130,96 L102,43 A60,60 0 0,1 170,51 Z" fill="#FB7185" stroke="#BE123C" stroke-width="2"/>
+                  <path d="M130,96 L170,51 A60,60 0 0,1 190,96 Z" fill="#4ADE80" stroke="#15803D" stroke-width="2"/>
+                  <text x="98" y="84" text-anchor="middle" fill="#0C4A6E" font-size="12" font-weight="900">∠2</text>
+                  <text x="134" y="68" text-anchor="middle" fill="#881337" font-size="12" font-weight="900">∠1</text>
+                  <text x="166" y="84" text-anchor="middle" fill="#14532D" font-size="12" font-weight="900">∠3</text>
+                  <text x="130" y="24" text-anchor="middle" fill="#B45309" font-size="14" font-weight="900">∠1 ＋ ∠2 ＋ ∠3 ＝ 180°（平角一直線）</text>
+                </svg>
+                <div class="text-xs sm:text-sm font-black text-emerald-700">因為內角和固定 180°，所以一個三角形最多只有 1 個直角或 1 個鈍角！</div>
+              `}
+            </div>
+            <button type="button" data-tri-merge class="btn-amber-3d px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ${m ? '🔄 還原三角形' : '✂️ 剪下三個內角拼成一直線！'}
+            </button>
+          </div>
+        `;
+        container.querySelector('[data-tri-merge]').addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.merged = !vState.merged;
+          draw();
+        });
+      };
+      draw();
+      return;
+    }
+
+    if (topic === 'triangles') {
+      if (!vState.triTab) vState.triTab = 'equi';
+      const tris = {
+        equi:     { name: '正三角形',     pts: '90,14 146,110 34,110', fill: '#BBF7D0', note: '依邊長：3 邊等長、3 角相等；180° ÷ 3 ＝ 每個內角 60°！', extra: '<text x="90" y="42" text-anchor="middle" fill="#166534" font-size="11" font-weight="900">60°</text><text x="56" y="102" fill="#166534" font-size="11" font-weight="900">60°</text><text x="116" y="102" fill="#166534" font-size="11" font-weight="900">60°</text>' },
+        iso:      { name: '等腰三角形',   pts: '90,12 138,112 42,112', fill: '#FDE68A', note: '依邊長：有 2 條相等的腰、1 個頂角與 2 個相等的底角（兩腰對出去的角相等）！', extra: '<line x1="60" y1="62" x2="72" y2="66" stroke="#DC2626" stroke-width="3"/><line x1="120" y1="62" x2="108" y2="66" stroke="#DC2626" stroke-width="3"/><text x="90" y="38" text-anchor="middle" fill="#B45309" font-size="11" font-weight="900">頂角</text><text x="60" y="104" fill="#DC2626" font-size="11" font-weight="900">底角</text><text x="104" y="104" fill="#DC2626" font-size="11" font-weight="900">底角</text>' },
+        acute:    { name: '銳角三角形',   pts: '82,16 148,108 32,108', fill: '#A7F3D0', note: '依角度：3 個內角全部都小於 90°（3 個都是銳角）！', extra: '<text x="86" y="76" text-anchor="middle" fill="#065F46" font-size="12" font-weight="900">3 個角都＜90°</text>' },
+        right:    { name: '直角三角形',   pts: '42,18 42,110 148,110', fill: '#BAE6FD', note: '依角度：有 1 個 90° 直角，另外 2 個角都是銳角（兩銳角和＝90°）！', extra: '<path d="M42,94 L58,94 L58,110" fill="none" stroke="#DC2626" stroke-width="2.8"/><text x="72" y="102" fill="#DC2626" font-size="11" font-weight="900">90°</text>' },
+        obtuse:   { name: '鈍角三角形',   pts: '30,36 74,108 158,108', fill: '#DDD6FE', note: '依角度：有 1 個大於 90° 的鈍角，另外 2 個角都是銳角！', extra: '<text x="76" y="96" fill="#6D28D9" font-size="12" font-weight="900">＞90° 鈍角</text>' },
+        isoRight: { name: '等腰直角三角形', pts: '46,20 46,110 136,110', fill: '#FBCFE8', note: '同時滿足等腰＋直角：兩股等長，頂角 90°，兩個底角都是 (180°−90°)÷2 ＝ 45°！', extra: '<path d="M46,94 L62,94 L62,110" fill="none" stroke="#DC2626" stroke-width="2.8"/><line x1="40" y1="65" x2="52" y2="65" stroke="#BE185D" stroke-width="3"/><line x1="91" y1="104" x2="91" y2="116" stroke="#BE185D" stroke-width="3"/><text x="54" y="46" fill="#9D174D" font-size="11" font-weight="900">45°</text><text x="106" y="103" fill="#9D174D" font-size="11" font-weight="900">45°</text>' }
+      };
+      const draw = () => {
+        const t = tris[vState.triTab] || tris.equi;
+        container.innerHTML = `
+          <div class="w-full space-y-2">
+            <div class="flex justify-center gap-1.5 flex-wrap">
+              ${Object.entries(tris).map(([k, v]) => `
+                <button type="button" data-tri="${k}" class="${vState.triTab === k ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">${v.name}</button>
+              `).join('')}
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <svg viewBox="0 0 180 124" class="w-44 h-28 shrink-0">
+                <polygon points="${t.pts}" fill="${t.fill}" stroke="#4E290D" stroke-width="3.2" stroke-linejoin="round"/>
+                ${t.extra}
+              </svg>
+              <div class="text-left space-y-1">
+                <div class="text-base font-black text-[#4A2002]">${t.name}</div>
+                <div class="text-xs sm:text-sm font-bold text-[#6E4014] leading-snug">${t.note}</div>
+              </div>
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('[data-tri]').forEach(b => b.addEventListener('click', () => { MathKit.SoundFX.click(); vState.triTab = b.dataset.tri; draw(); }));
+      };
+      draw();
+      return;
+    }
+
+    if (topic === 'tri_calc') {
+      if (cfg.mode === 'right') {
+        container.innerHTML = `
+          <div class="w-full rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <svg viewBox="0 0 210 132" class="w-52 h-32 shrink-0">
+              <polygon points="34,20 34,112 178,112" fill="#BAE6FD" stroke="#4E290D" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M34,94 L52,94 L52,112" fill="none" stroke="#DC2626" stroke-width="2.8"/>
+              <text x="58" y="106" fill="#DC2626" font-size="13" font-weight="900">90°</text>
+              <text x="134" y="105" fill="#1D4ED8" font-size="13" font-weight="900">35°</text>
+              <text x="42" y="54" fill="#B45309" font-size="15" font-weight="900">？°</text>
+            </svg>
+            <div class="text-left space-y-1 text-xs sm:text-sm font-bold text-[#5C3310]">
+              <div class="text-base font-black text-[#4A2002]">📐 三角形內角和 ＝ 180°</div>
+              <div>已知兩個角：直角 <span class="text-red-600 font-black">90°</span> 與 <span class="text-blue-700 font-black">35°</span></div>
+              <div class="text-amber-800 font-black">算式：180° − 90° − 35° ＝ ？°</div>
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="w-full rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <svg viewBox="0 0 210 138" class="w-52 h-34 shrink-0">
+              <polygon points="105,16 158,120 52,120" fill="#FDE68A" stroke="#4E290D" stroke-width="3.2" stroke-linejoin="round"/>
+              <!-- 兩條等腰記號 -->
+              <line x1="72" y1="66" x2="84" y2="71" stroke="#DC2626" stroke-width="3.2"/>
+              <line x1="138" y1="66" x2="126" y2="71" stroke="#DC2626" stroke-width="3.2"/>
+              <text x="105" y="48" text-anchor="middle" fill="#B45309" font-size="13" font-weight="900">頂角 40°</text>
+              <text x="64" y="112" fill="#DC2626" font-size="14" font-weight="900">？°</text>
+              <text x="128" y="112" fill="#DC2626" font-size="14" font-weight="900">？°</text>
+            </svg>
+            <div class="text-left space-y-1 text-xs sm:text-sm font-bold text-[#5C3310]">
+              <div class="text-base font-black text-[#4A2002]">🔺 等腰三角形：兩腰等長 ➔ 兩底角相等！</div>
+              <div>頂角是 <span class="text-amber-700 font-black">40°</span>，剩下兩個底角一樣大</div>
+              <div class="text-rose-700 font-black">算式：(180° − 40°) ÷ 2 ＝ ？°</div>
+            </div>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    if (topic === 'quad_5') {
+      if (!vState.qTab) vState.qTab = 'square';
+      const quads = {
+        square:        { name: '正方形',     shape: 'square',        fill: '#FDE68A', sides: '4 條邊一樣長',       angles: '4 個都是 90° 直角',     para: '2 雙對邊互相平行' },
+        rect:          { name: '長方形',     shape: 'rect',          fill: '#BAE6FD', sides: '兩雙對邊一樣長',     angles: '4 個都是 90° 直角',     para: '2 雙對邊互相平行' },
+        rhombus:       { name: '菱形',       shape: 'rhombus',       fill: '#DDD6FE', sides: '4 條邊一樣長',       angles: '對角相等（不一定是直角）', para: '2 雙對邊互相平行' },
+        parallelogram: { name: '平行四邊形', shape: 'parallelogram', fill: '#A7F3D0', sides: '兩雙對邊一樣長',     angles: '對角相等',             para: '2 雙對邊互相平行' },
+        trapezoid:     { name: '梯形',       shape: 'trapezoid',     fill: '#FED7AA', sides: '上底、下底與兩腰',   angles: '不一定相等',           para: '只有 1 雙對邊平行' }
+      };
+      const draw = () => {
+        const q = quads[vState.qTab] || quads.square;
+        container.innerHTML = `
+          <div class="w-full space-y-2">
+            <div class="flex justify-center gap-1.5 flex-wrap">
+              ${Object.entries(quads).map(([k, v]) => `
+                <button type="button" data-q5="${k}" class="${vState.qTab === k ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">${v.name}</button>
+              `).join('')}
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+              ${miniShapeSVG(q.shape, { fill: q.fill, size: 86 })}
+              <div class="text-left space-y-1 text-xs sm:text-sm font-bold text-[#5C3310]">
+                <div class="text-base font-black text-[#4A2002]">${q.name}</div>
+                <div>📏 <b>邊長：</b>${q.sides}</div>
+                <div>📐 <b>角度：</b>${q.angles}</div>
+                <div>🛤️ <b>平行：</b>${q.para}</div>
+              </div>
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('[data-q5]').forEach(b => b.addEventListener('click', () => { MathKit.SoundFX.click(); vState.qTab = b.dataset.q5; draw(); }));
+      };
+      draw();
+      return;
+    }
+
+    if (topic === 'quad_diag') {
+      if (!vState.dTab) vState.dTab = 'square';
+      if (vState.dSplit === undefined) vState.dSplit = true;
+      const dSpecs = {
+        square: {
+          name: '正方形',
+          prop: '兩條對角線等長、互相垂直平分',
+          res: '沿一條對角線剪開 ➔ 2 個全等的「等腰直角三角形」！',
+          svg: (sp) => sp
+            ? `<g transform="translate(-5,-4)"><polygon points="50,20 140,20 50,110" fill="#FDE68A" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/><path d="M50,34 L64,34 L64,20" fill="none" stroke="#DC2626" stroke-width="2.4"/></g>
+               <g transform="translate(5,4)"><polygon points="140,20 140,110 50,110" fill="#FDBA74" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/><path d="M140,96 L126,96 L126,110" fill="none" stroke="#DC2626" stroke-width="2.4"/></g>`
+            : `<rect x="50" y="20" width="90" height="90" fill="#FEF3C7" stroke="#4E290D" stroke-width="3"/><line x1="50" y1="20" x2="140" y2="110" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="5 4"/><line x1="140" y1="20" x2="50" y2="110" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M95,55 L105,65 L95,75" fill="none" stroke="#DC2626" stroke-width="2"/>`
+        },
+        rect: {
+          name: '長方形',
+          prop: '兩條對角線等長、互相平分（不垂直）',
+          res: '沿一條對角線剪開 ➔ 2 個全等的「直角三角形」！',
+          svg: (sp) => sp
+            ? `<g transform="translate(-5,-4)"><polygon points="30,26 160,26 30,104" fill="#BAE6FD" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/><path d="M30,40 L44,40 L44,26" fill="none" stroke="#DC2626" stroke-width="2.4"/></g>
+               <g transform="translate(5,4)"><polygon points="160,26 160,104 30,104" fill="#93C5FD" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/><path d="M160,90 L146,90 L146,104" fill="none" stroke="#DC2626" stroke-width="2.4"/></g>`
+            : `<rect x="30" y="26" width="130" height="78" fill="#E0F2FE" stroke="#4E290D" stroke-width="3"/><line x1="30" y1="26" x2="160" y2="104" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="5 4"/><line x1="160" y1="26" x2="30" y2="104" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="5 4"/>`
+        },
+        rhombus: {
+          name: '菱形',
+          prop: '兩條對角線互相「垂直平分」（不等長）',
+          res: '沿一條對角線剪開 ➔ 2 個全等的「等腰三角形」（兩條全剪變 4 個全等直角三角形）！',
+          svg: (sp) => sp
+            ? `<g transform="translate(-6,0)"><polygon points="95,14 95,116 38,65" fill="#DDD6FE" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/></g>
+               <g transform="translate(6,0)"><polygon points="95,14 152,65 95,116" fill="#C4B5FD" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/></g>`
+            : `<polygon points="95,14 152,65 95,116 38,65" fill="#EDE9FE" stroke="#4E290D" stroke-width="3"/><line x1="95" y1="14" x2="95" y2="116" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="5 4"/><line x1="38" y1="65" x2="152" y2="65" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M95,55 L105,55 L105,65" fill="none" stroke="#DC2626" stroke-width="2"/>`
+        },
+        parallelogram: {
+          name: '平行四邊形',
+          prop: '兩條對角線互相平分（不等長、不垂直）',
+          res: '沿一條對角線剪開 ➔ 2 個「全等三角形」！',
+          svg: (sp) => sp
+            ? `<g transform="translate(-5,-4)"><polygon points="56,24 166,24 26,104" fill="#A7F3D0" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/></g>
+               <g transform="translate(5,4)"><polygon points="166,24 136,104 26,104" fill="#6EE7B7" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/></g>`
+            : `<polygon points="56,24 166,24 136,104 26,104" fill="#D1FAE5" stroke="#4E290D" stroke-width="3"/><line x1="56" y1="24" x2="136" y2="104" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="5 4"/><line x1="166" y1="24" x2="26" y2="104" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="5 4"/>`
+        },
+        trapezoid: {
+          name: '梯形',
+          prop: '兩條對角線一般不互相平分',
+          res: '沿一條對角線剪開 ➔ 2 個「不一定全等」的三角形！',
+          svg: (sp) => sp
+            ? `<g transform="translate(-5,-4)"><polygon points="58,24 132,24 26,104" fill="#FED7AA" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/></g>
+               <g transform="translate(5,4)"><polygon points="132,24 164,104 26,104" fill="#FDBA74" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/></g>`
+            : `<polygon points="58,24 132,24 164,104 26,104" fill="#FFEDD5" stroke="#4E290D" stroke-width="3"/><line x1="58" y1="24" x2="164" y2="104" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="5 4"/><line x1="132" y1="24" x2="26" y2="104" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="5 4"/>`
+        }
+      };
+      const draw = () => {
+        const d = dSpecs[vState.dTab] || dSpecs.square;
+        container.innerHTML = `
+          <div class="w-full space-y-2">
+            <div class="flex justify-center gap-1.5 flex-wrap">
+              ${Object.entries(dSpecs).map(([k, v]) => `
+                <button type="button" data-qd="${k}" class="${vState.dTab === k ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">${v.name}</button>
+              `).join('')}
+            </div>
+            <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <svg viewBox="0 0 192 130" class="w-48 h-32 shrink-0">${d.svg(vState.dSplit)}</svg>
+              <div class="text-left space-y-1.5">
+                <div class="text-sm font-black text-[#4A2002]">${d.name}的對角線</div>
+                <div class="text-xs font-bold text-[#6E4014]">🔹 性質：${d.prop}</div>
+                <div class="text-xs font-black text-emerald-800">✂️ 分割：${d.res}</div>
+                <button type="button" data-qd-toggle class="btn-cream px-3 py-1 rounded-full text-xs font-black cursor-pointer">
+                  ${vState.dSplit ? '👀 看兩條對角線交叉' : '✂️ 沿對角線剪開看看！'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('[data-qd]').forEach(b => b.addEventListener('click', () => { MathKit.SoundFX.click(); vState.dTab = b.dataset.qd; draw(); }));
+        container.querySelector('[data-qd-toggle]').addEventListener('click', () => { MathKit.SoundFX.click(); vState.dSplit = !vState.dSplit; draw(); });
+      };
+      draw();
+      return;
+    }
+
+    // quad_family：四邊形家族包含關係圖
+    container.innerHTML = `
+      <div class="w-full rounded-2xl bg-white border-2 border-[#EED29A] p-3 space-y-2 text-center">
+        <div class="text-xs font-black text-[#8A5A32]">🏰 四邊形家族關係表（越往下條件越嚴格！）</div>
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-xs font-black text-[#4A2002]">四邊形（4 條邊、4 個角）</div>
+        <div class="grid grid-cols-2 gap-2 text-xs font-black">
+          <div class="rounded-xl bg-orange-50 border border-orange-300 p-2 text-orange-900">梯形<br/><span class="font-bold text-[11px]">只有 1 雙對邊平行</span></div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-300 p-2 text-emerald-900">平行四邊形<br/><span class="font-bold text-[11px]">2 雙對邊平行</span></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs font-black">
+          <div class="rounded-xl bg-sky-50 border border-sky-300 p-1.5 text-sky-900">長方形（＋4 個直角）</div>
+          <div class="rounded-xl bg-violet-50 border border-violet-300 p-1.5 text-violet-900">菱形（＋4 邊等長）</div>
+        </div>
+        <div class="rounded-xl bg-gradient-to-r from-amber-100 to-yellow-100 border-2 border-amber-400 p-2 text-xs sm:text-sm font-black text-[#4A2002]">
+          👑 正方形 ＝ 同時滿足「4 邊等長」＋「4 個直角」＋「兩雙對邊平行」
+        </div>
+      </div>
+    `;
+  }
+
+  /* =====================================================================
      15. 互動算式列式積木教具 (expr_builder：支援整數、小數、分數列式並即時驗證)
      ===================================================================== */
   function evalMathExpr(tokens) {
@@ -5376,6 +6644,12 @@
       case 'coin_calc': return renderCoinCalc(container, visualCfg, vState);
       case 'order_ops': return renderOrderOps(container, visualCfg, vState);
       case 'time_day_cycle': return renderTimeDayCycle(container, visualCfg, vState);
+      case 'time_duration_order': return renderTimeDurationOrder(container, visualCfg, vState);
+      case 'clock_hands_place': return renderClockHandsPlace(container, visualCfg, vState);
+      case 'shape_explore': return renderShapeExplore(container, visualCfg, vState);
+      case 'shape_sort': return renderShapeSort(container, visualCfg, vState);
+      case 'shape_craft': return renderShapeCraft(container, visualCfg, vState);
+      case 'geo_mid_lab': return renderGeoMidLab(container, visualCfg, vState);
       case 'expr_builder': return renderExprBuilder(container, visualCfg, vState);
       case 'circle_lab': return renderCircleLab(container, visualCfg, vState);
       case 'decimal_div_lab': return renderDecimalDivLab(container, visualCfg, vState);

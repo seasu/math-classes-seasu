@@ -5,6 +5,308 @@ Object.assign(window.MATH_UNITS, {
   /* =====================================================================
      周長&面積＿中年級：圖形探險島（多長還是多大？）
      ===================================================================== */
+  'geo-low-1': {
+    id: 'geo-low-1',
+    grade: 'low',
+    gradeLabel: '低年級（1–2 年級）',
+    topic: '平面圖形',
+    order: 6,
+    icon: '🔺',
+    title: '低年級｜平面圖形小畫家',
+    coverTitle: '平面圖形小畫家',
+    coverDesc: '認識正方形、長方形、三角形與圓形，\n一起玩分類、數數、切割、拼裝與自由創作！',
+    subtitle: '分類、數數、切割、拼裝與自由創作！',
+    badgeIcon: '🔺',
+    badgeName: '圖形小畫家勳章',
+    summary: '認識正方形、長方形、三角形與圓形的邊角特徵，並透過動手分類、看圖數數、剪紙切割、積木拼裝與自由創作學會平面圖形！',
+    missions: [
+      {
+        id: 'gl1_1',
+        chapter: '認識正方形與長方形',
+        prompt: '觀察上面的兩個圖形！哪一個圖形「四條邊一樣長，而且有四個方方的角」？',
+        hint: '點按鈕顯示記號看看：正方形 4 條綠色邊一樣長，長方形則是兩長兩短喔！',
+        visual: { kind: 'shape_explore', mode: 'compare', group: 'quads' },
+        inputType: 'choice',
+        choices: [
+          { label: '🟧 正方形', value: 'square' },
+          { label: '🟦 長方形', value: 'rect' },
+          { label: '🔺 三角形', value: 'tri' },
+          { label: '🟡 圓形', value: 'circle' }
+        ],
+        answer: 'square',
+        answerText: '正方形（四條邊一樣長、四個方方的角）'
+      },
+      {
+        id: 'gl1_2',
+        chapter: '認識三角形與圓形',
+        prompt: '再來看看三角形和圓形！哪一個圖形「圓圓的，沒有直直的邊，也沒有尖尖的角」？',
+        hint: '三角形有 3 條直直的邊和 3 個尖尖的角；圓形則是圓滾滾的，沒有直邊也沒有角！',
+        visual: { kind: 'shape_explore', mode: 'compare', group: 'tri_circle' },
+        inputType: 'choice',
+        choices: [
+          { label: '🔺 三角形', value: 'tri' },
+          { label: '🟡 圓形', value: 'circle' },
+          { label: '🟧 正方形', value: 'square' },
+          { label: '🟦 長方形', value: 'rect' }
+        ],
+        answer: 'circle',
+        answerText: '圓形（圓圓的、沒有直邊和角）'
+      },
+      {
+        id: 'gl1_3',
+        chapter: '動手分類：圖形回家',
+        prompt: '玩分類！把上面 6 張圖形卡放進正確的分類籃裡（小心：轉歪的正方形還是正方形喔！）。',
+        hint: '數數看邊和角：四邊一樣長＋方角＝正方形（就算斜斜放也是！）；兩長兩短＋方角＝長方形；三邊三角＝三角形；圓圓的＝圓形！',
+        visual: {
+          kind: 'shape_sort',
+          bins: [
+            { id: 'square',   label: '🟧 正方形', bg: '#FEF3C7' },
+            { id: 'rect',     label: '🟦 長方形', bg: '#DBEAFE' },
+            { id: 'triangle', label: '🔺 三角形', bg: '#DCFCE7' },
+            { id: 'circle',   label: '🟡 圓形',   bg: '#FCE7F3' }
+          ],
+          items: [
+            { id: 's1', shape: 'square',   fill: '#FDE68A', rot: 0,  bin: 'square' },
+            { id: 's2', shape: 'triangle', fill: '#86EFAC', rot: 0,  bin: 'triangle' },
+            { id: 's3', shape: 'circle',   fill: '#F9A8D4', rot: 0,  bin: 'circle' },
+            { id: 's4', shape: 'rect',     fill: '#93C5FD', rot: 0,  bin: 'rect' },
+            { id: 's5', shape: 'square',   fill: '#FDBA74', rot: 45, bin: 'square' },
+            { id: 's6', shape: 'rect',     fill: '#7DD3FC', rot: 90, bin: 'rect' }
+          ]
+        },
+        inputType: 'shape_sort',
+        answerText: '正方形（含旋轉 45°）、長方形（橫與直）、三角形與圓形全部分類正確！'
+      },
+      {
+        id: 'gl1_4',
+        chapter: '圖形數數：風景畫找一找',
+        prompt: '點畫裡的圖形做記號數一數！這幅小屋風景畫裡，一共有幾個「三角形」？',
+        hint: '找找看屋頂（1 個）和右邊的綠色松樹（上、中、下共 3 層），加起來一共有 4 個三角形喔！',
+        visual: { kind: 'shape_explore', mode: 'count_scene' },
+        inputType: 'number',
+        unit: '個三角形',
+        answer: 4,
+        answerText: '4 個三角形（1 個屋頂 ＋ 3 層松樹）'
+      },
+      {
+        id: 'gl1_5',
+        chapter: '動手切割：剪開正方形',
+        prompt: '按上面的「✂️ 沿對角斜線剪」剪剪看！把一張正方形色紙沿著對角斜線剪一刀，會變成什麼圖形？',
+        hint: '點一下「沿對角斜線剪」，你會看到正方形裂開變成 2 個一模一樣的三角形喔！',
+        visual: { kind: 'shape_explore', mode: 'cut' },
+        inputType: 'choice',
+        choices: [
+          { label: '🔺 2 個三角形', value: '2_tri' },
+          { label: '🟦 2 個長方形', value: '2_rect' },
+          { label: '🟡 2 個圓形', value: '2_circle' },
+          { label: '🟧 4 個正方形', value: '4_sq' }
+        ],
+        answer: '2_tri',
+        answerText: '2 個三角形（沿中間直線剪則會變成 2 個長方形）'
+      },
+      {
+        id: 'gl1_6',
+        chapter: '動手拼裝：蓋一座小房子',
+        prompt: '換你玩拼裝！挑選下面的圖形積木，放進屋頂、牆壁、大門與太陽的虛線格子裡！',
+        hint: '尖尖屋頂用「三角形」、方方牆壁用「正方形」、高高大門用「長方形」、左上太陽用「圓形」！',
+        visual: {
+          kind: 'shape_craft',
+          mode: 'assemble',
+          slots: [
+            { id: 'roof', need: 'triangle', hint: '屋頂？', tx: 130, ty: 72, geom: '<polygon points="130,28 192,88 68,88" fill="__FILL__" stroke="__STROKE__" stroke-width="3" __DASH__ stroke-linejoin="round"/>' },
+            { id: 'wall', need: 'square',   hint: '牆壁？', tx: 108, ty: 124, geom: '<rect x="88" y="88" width="84" height="84" fill="__FILL__" stroke="__STROKE__" stroke-width="3" __DASH__/>' },
+            { id: 'door', need: 'rect',     hint: '門？',   tx: 146, ty: 148, geom: '<rect x="132" y="120" width="28" height="52" fill="__FILL__" stroke="__STROKE__" stroke-width="3" __DASH__/>' },
+            { id: 'sun',  need: 'circle',   hint: '太陽？', tx: 40,  ty: 44,  geom: '<circle cx="40" cy="40" r="20" fill="__FILL__" stroke="__STROKE__" stroke-width="3" __DASH__/>' }
+          ]
+        },
+        inputType: 'shape_craft',
+        answerText: '三角形屋頂 ＋ 正方形牆壁 ＋ 長方形大門 ＋ 圓形太陽！'
+      },
+      {
+        id: 'gl1_7',
+        chapter: '自由創作：我的幾何畫布',
+        prompt: '小小畫家自由創作！在畫布上擺出你自己的圖畫，只要用到「三角形、正方形、長方形、圓形」各至少 1 個就能過關！',
+        hint: '點下方四種圖形按鈕，再點草地與天空畫布就能蓋印章，上方四個標籤都變綠打勾就完成創作囉！',
+        visual: {
+          kind: 'shape_craft',
+          mode: 'create',
+          require: ['triangle', 'square', 'rect', 'circle']
+        },
+        inputType: 'shape_craft',
+        answerText: '太棒了！你用四種基本平面圖形完成了獨一無二的畫作！'
+      }
+    ]
+  },
+
+  'geo-mid-2': {
+    id: 'geo-mid-2',
+    grade: 'mid',
+    gradeLabel: '中年級（3–4 年級）',
+    topic: '幾何百科',
+    order: 6,
+    icon: '🔷',
+    title: '中年級｜平面圖形大百科',
+    coverTitle: '平面圖形大百科',
+    coverDesc: '詳解平行與垂直、對角線分割與五大四邊形分類，\n還有六大三角形、內角和 180° 與角度推算！',
+    subtitle: '五大四邊形、對角線、六大三角形與內角和 180°！',
+    badgeIcon: '🔷',
+    badgeName: '幾何大百科博士勳章',
+    summary: '深入理解垂直與平行、正方形／長方形／平行四邊形／菱形／梯形的邊角與對角線分割並動手分類；完整認識六大三角形、內角和 180°、等腰頂角底角與未知角度推算！',
+    missions: [
+      {
+        id: 'gm2_1',
+        chapter: '認識角度：銳角、直角、鈍角',
+        prompt: '點上方按鈕比較三種角！如果一個角量起來是「130°」（比 90° 大、小於 180°），它是哪一種角？',
+        hint: '以 90° 直角為基準：小於 90° 是銳角、剛好 90° 是直角、大於 90° 且小於 180° 是鈍角！',
+        visual: { kind: 'geo_mid_lab', topic: 'angles' },
+        inputType: 'choice',
+        choices: [
+          { label: '銳角（小於 90°）', value: 'acute' },
+          { label: '直角（剛好 90°）', value: 'right' },
+          { label: '鈍角（大於 90° 且小於 180°）', value: 'obtuse' }
+        ],
+        answer: 'obtuse',
+        answerText: '鈍角（130° 大於 90° 且小於 180°）'
+      },
+      {
+        id: 'gm2_2',
+        chapter: '平行與垂直的定義',
+        prompt: '看上圖比較兩種直線關係！如果兩條直線「同時垂直於同一條直線，間距處處相等且永不相交」，它們是什麼關係？',
+        hint: '相交成 90° 直角叫「互相垂直（⊥）」；同垂直於一條直線、間距處處相等永不相交叫「互相平行（∥）」！',
+        visual: { kind: 'geo_mid_lab', topic: 'lines' },
+        inputType: 'choice',
+        choices: [
+          { label: '互相垂直（⊥）', value: 'perp' },
+          { label: '互相平行（∥）', value: 'parallel' },
+          { label: '一定會相交成銳角', value: 'cross' }
+        ],
+        answer: 'parallel',
+        answerText: '互相平行（∥，同垂直於一條直線、處處等距永不相交）'
+      },
+      {
+        id: 'gm2_3',
+        chapter: '三角形內角和 180° 與角數上限',
+        prompt: '點「✂️ 剪下三個內角拼成一直線」！因為三角形內角和永遠是 180°，一個三角形「最多」會有幾個直角或幾個鈍角？',
+        hint: '如果出現 2 個直角光兩角就 90°＋90°＝180°，第三角會變 0° 拼不成三角形！鈍角更大也一樣，所以最多都只有 1 個！',
+        visual: { kind: 'geo_mid_lab', topic: 'tri_sum' },
+        inputType: 'choice',
+        choices: [
+          { label: '最多 1 個直角，也最多 1 個鈍角', value: 'one' },
+          { label: '最多 2 個直角，最多 1 個鈍角', value: 'two' },
+          { label: '3 個角都可以是鈍角', value: 'three' }
+        ],
+        answer: 'one',
+        answerText: '最多 1 個直角，最多也只會有 1 個鈍角（因為內角和固定 180°）'
+      },
+      {
+        id: 'gm2_4',
+        chapter: '六大三角形大百科（邊長與角度）',
+        prompt: '點上方 6 種三角形卡片觀察！哪一種三角形「同時有兩條相等的邊、1 個 90° 直角，且兩個底角各是 45°」？',
+        hint: '正三角形 3 角都是 60°；等腰三角形兩腰對出去的兩底角相等；當頂角剛好是 90° 就是「等腰直角三角形」（90°、45°、45°）！',
+        visual: { kind: 'geo_mid_lab', topic: 'triangles' },
+        inputType: 'choice',
+        choices: [
+          { label: '正三角形（60°・60°・60°）', value: 'equi' },
+          { label: '等腰直角三角形（90°・45°・45°）', value: 'isoRight' },
+          { label: '鈍角三角形', value: 'obtuse' }
+        ],
+        answer: 'isoRight',
+        answerText: '等腰直角三角形（頂角 90°，兩個相等底角各為 45°）'
+      },
+      {
+        id: 'gm2_5',
+        chapter: '內角和 180° 角度推算（直角三角形）',
+        prompt: '利用三角形內角和 180° 來推算！右邊這個直角三角形已知一個直角 90° 和一個 35° 角，剩下的「？°」是幾度？',
+        hint: '180° − 90° − 35° ＝ 90° − 35° ＝ 55°！直角三角形另外兩個銳角合起來一定是 90°！',
+        visual: { kind: 'geo_mid_lab', topic: 'tri_calc', mode: 'right' },
+        inputType: 'number',
+        unit: '度（°）',
+        answer: 55,
+        answerText: '55°（180° − 90° − 35° ＝ 55°）'
+      },
+      {
+        id: 'gm2_6',
+        chapter: '等腰三角形頂角與底角推算',
+        prompt: '等腰三角形的兩個底角相等（兩條一樣長的腰對出去的角）！如果頂角是 40°，其中一個底角「？°」是幾度？',
+        hint: '先從內角和 180° 扣掉頂角 40° 得到 140°，再平分給兩個相等的底角：140° ÷ 2 ＝ 70°！',
+        visual: { kind: 'geo_mid_lab', topic: 'tri_calc', mode: 'iso' },
+        inputType: 'number',
+        unit: '度（°）',
+        answer: 70,
+        answerText: '70°（(180° − 40°) ÷ 2 ＝ 70°）'
+      },
+      {
+        id: 'gm2_7',
+        chapter: '五大四邊形詳解（邊長・角度・平行）',
+        prompt: '點上方切換 5 種四邊形觀察性質！哪一種四邊形「四條邊都一樣長，兩雙對邊平行，但四個角不一定是直角」？',
+        hint: '正方形與菱形都是 4 邊等長，但正方形必須有 4 個 90° 直角，菱形則是對角相等、不一定是直角喔！',
+        visual: { kind: 'geo_mid_lab', topic: 'quad_5' },
+        inputType: 'choice',
+        choices: [
+          { label: '正方形', value: 'square' },
+          { label: '菱形', value: 'rhombus' },
+          { label: '梯形', value: 'trapezoid' },
+          { label: '長方形', value: 'rect' }
+        ],
+        answer: 'rhombus',
+        answerText: '菱形（4 邊等長、2 雙對邊平行、對角相等）'
+      },
+      {
+        id: 'gm2_8',
+        chapter: '對角線如何分割五大四邊形',
+        prompt: '在上面切換 5 種四邊形並按「✂️ 沿對角線剪開」觀察！沿「正方形」的一條對角線剪開，會分割成哪兩個全等三角形？',
+        hint: '正方形 4 邊等長又有直角，沿對角線剪開剛好得到 2 個全等的「等腰直角三角形」（菱形則變 2 個等腰三角形、長方形變 2 個直角三角形）！',
+        visual: { kind: 'geo_mid_lab', topic: 'quad_diag' },
+        inputType: 'choice',
+        choices: [
+          { label: '2 個全等的「等腰直角三角形」', value: 'iso_right' },
+          { label: '2 個全等的「正三角形」', value: 'equi' },
+          { label: '2 個不一定全等的「鈍角三角形」', value: 'obtuse' }
+        ],
+        answer: 'iso_right',
+        answerText: '2 個全等的等腰直角三角形（正方形對角線等長且互相垂直平分）'
+      },
+      {
+        id: 'gm2_9',
+        chapter: '四邊形家族包含關係',
+        prompt: '看上面的「四邊形家族關係表」！哪一種四邊形最特別，同時滿足了長方形、菱形與平行四邊形的所有性質？',
+        hint: '4 邊等長（滿足菱形）＋ 4 個直角（滿足長方形）＋ 2 雙對邊平行（滿足平行四邊形），就是正方形！',
+        visual: { kind: 'geo_mid_lab', topic: 'quad_family' },
+        inputType: 'choice',
+        choices: [
+          { label: '梯形', value: 'trap' },
+          { label: '正方形', value: 'square' },
+          { label: '一般的平行四邊形', value: 'para' }
+        ],
+        answer: 'square',
+        answerText: '正方形（同時是特殊的長方形、菱形與平行四邊形）'
+      },
+      {
+        id: 'gm2_10',
+        chapter: '實戰分類：五大四邊形依特性分家',
+        prompt: '最後大考驗！依照「邊長、角度與平行特性」，自己把正方形、長方形、菱形、平行四邊形、梯形分進正確的分類籃裡！',
+        hint: '① 正方形、長方形有「4 個直角」；② 菱形、平行四邊形「2 雙平行但不一定是直角」；③ 梯形「只有 1 雙對邊平行」！',
+        visual: {
+          kind: 'shape_sort',
+          bins: [
+            { id: 'four_right', label: '📐 4 個直角（兩雙平行）', bg: '#DBEAFE' },
+            { id: 'two_tilt',   label: '💎 兩雙平行（角不一定是直角）', bg: '#EDE9FE' },
+            { id: 'one_para',   label: '🟧 只有一雙對邊平行', bg: '#FFEDD5' }
+          ],
+          items: [
+            { id: 'q1', shape: 'square',        fill: '#FDE68A', tag: '正方形',     bin: 'four_right' },
+            { id: 'q2', shape: 'trapezoid',     fill: '#FED7AA', tag: '梯形',       bin: 'one_para' },
+            { id: 'q3', shape: 'rhombus',       fill: '#DDD6FE', tag: '菱形',       bin: 'two_tilt' },
+            { id: 'q4', shape: 'rect',          fill: '#93C5FD', tag: '長方形',     bin: 'four_right' },
+            { id: 'q5', shape: 'parallelogram', fill: '#A7F3D0', tag: '平行四邊形', bin: 'two_tilt' }
+          ]
+        },
+        inputType: 'shape_sort',
+        answerText: '五大四邊形（正方形、長方形、菱形、平行四邊形、梯形）特性全部分類正確！'
+      }
+    ]
+  },
+
   'geo-mid-1': {
     id: 'geo-mid-1',
     grade: 'mid',
