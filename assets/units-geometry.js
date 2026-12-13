@@ -307,7 +307,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl3_2',
         chapter: '透視骨架圖：數數有幾個頂點',
-        prompt: '正方體和長方體一共有幾個「頂點」？',
+        prompt: '正方體或長方體一共有幾個「頂點」？',
         hint: '上面有 4 個尖尖的角（頂點），下面也有 4 個頂點，4 ＋ 4 ＝ 8 個頂點喔！',
         visual: { kind: 'cube_lab', mode: 'skeleton', focus: 'vertices' },
         inputType: 'number',
@@ -318,7 +318,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl3_3',
         chapter: '透視骨架圖：數數有幾條邊',
-        prompt: '正方體和長方體一共有幾條「邊」？',
+        prompt: '正方體或長方體一共有幾條「邊」？',
         hint: '按長寬高分成 3 種顏色：紅色 4 條 ＋ 藍色 4 條 ＋ 綠色 4 條 ＝ 12 條邊喔！',
         visual: { kind: 'cube_lab', mode: 'skeleton', focus: 'edges' },
         inputType: 'number',
@@ -329,7 +329,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl3_4',
         chapter: '翻動立體積木：數數有幾個面',
-        prompt: '正方體和長方體一共有幾個「面」？',
+        prompt: '正方體或長方體一共有幾個「面」？',
         hint: '上、下、前、後、左、右各 1 個面，加起來一共有 6 個面喔！',
         visual: { kind: 'cube_lab', mode: 'spin_faces' },
         inputType: 'number',
