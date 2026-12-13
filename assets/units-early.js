@@ -219,9 +219,9 @@
         visual: { kind: 'length_compare', scene: 'wrapped_sticks' },
         inputType: 'choice',
         choices: [
-          { label: '🟡 黃毛線（3 圈）比較長', value: 'yellow' },
-          { label: '🟢 綠毛線（5 圈）比較長', value: 'green' },
-          { label: '兩條一樣長', value: 'same' }
+          { label: '🟡 黃毛線（3 圈）', value: 'yellow' },
+          { label: '🟢 綠毛線（5 圈）', value: 'green' },
+          { label: '一樣長', value: 'same' }
         ],
         answer: 'green',
         answerText: '🟢 綠毛線（5 圈）比較長'
@@ -558,7 +558,7 @@
         choices: [
           { label: '上午全部都是白天', value: 'a' },
           { label: '下午全部都是天黑', value: 'b' },
-          { label: '白天和天黑，都跨了上午和下午', value: 'c' },
+          { label: '白天、天黑各跨上下午', value: 'c' },
           { label: '半夜和凌晨屬於下午', value: 'd' }
         ],
         answer: 'c',

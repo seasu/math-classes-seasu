@@ -43,10 +43,10 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'circle_lab', mode: 'parts', showNonDiameter: true },
         inputType: 'choice',
         choices: [
-          { label: '1 個圓心、1 條直徑', value: 'a' },
-          { label: '1 個圓心、2 條直徑', value: 'b' },
-          { label: '1 個圓心、無限多條直徑', value: 'c' },
-          { label: '無限多個圓心、無限多條直徑', value: 'd' }
+          { label: '1 圓心、1 直徑', value: 'a' },
+          { label: '1 圓心、2 直徑', value: 'b' },
+          { label: '1 圓心、無限多直徑', value: 'c' },
+          { label: '無限圓心、無限直徑', value: 'd' }
         ],
         answer: 'c',
         answerText: '1 個圓心、無限多條直徑（半徑也是無限多條）'
@@ -178,8 +178,8 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'circle_lab', mode: 'sector_area', defaultN: 8 },
         inputType: 'choice',
         choices: [
-          { label: '長 ≈ 半徑 × 3.14（圓周長一半），寬 ＝ 半徑', value: 'a' },
-          { label: '長 ≈ 直徑 × 3.14（整圈圓周長），寬 ＝ 直徑', value: 'b' },
+          { label: '長 ≈ 圓周長一半，寬 ＝ 半徑', value: 'a' },
+          { label: '長 ≈ 整圈圓周長，寬 ＝ 直徑', value: 'b' },
           { label: '長 ≈ 直徑，寬 ＝ 半徑', value: 'c' },
           { label: '長 ≈ 半徑，寬 ＝ 3.14', value: 'd' }
         ],

@@ -161,9 +161,9 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'solid_lab', mode: 'flat_vs_3d' },
         inputType: 'choice',
         choices: [
-          { label: '📄 畫在紙上扁扁的正方形', value: 'flat' },
-          { label: '🎲 拿在手裡有厚度的骰子和足球', value: 'solid' },
-          { label: '✏️ 紙上畫的一個扁扁圓圈', value: 'circle' }
+          { label: '📄 紙上的扁正方形', value: 'flat' },
+          { label: '🎲 有厚度的骰子、足球', value: 'solid' },
+          { label: '✏️ 紙上的扁圓圈', value: 'circle' }
         ],
         answer: 'solid',
         answerText: '拿在手裡胖胖的、有厚度的骰子和足球（立體形體）'
@@ -192,9 +192,9 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'solid_lab', mode: 'roll_sim' },
         inputType: 'choice',
         choices: [
-          { label: '因為它們有「彎曲的面」', value: 'curve' },
-          { label: '因為它們全部都是「平平的面」', value: 'flat' },
-          { label: '因為它們畫在紙上是扁的', value: 'paper' }
+          { label: '有「彎曲的面」', value: 'curve' },
+          { label: '全部是「平平的面」', value: 'flat' },
+          { label: '畫在紙上是扁的', value: 'paper' }
         ],
         answer: 'curve',
         answerText: '因為它們有「彎曲的面」（球和躺著的圓柱都容易滾動）'
@@ -297,9 +297,9 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'cube_lab', mode: 'types' },
         inputType: 'choice',
         choices: [
-          { label: '2 個正方形 ＋ 4 個長方形', value: '2s4r' },
-          { label: '6 個全部都是圓形', value: '6c' },
-          { label: '3 個正方形 ＋ 3 個三角形', value: '3s3t' }
+          { label: '2 正方形 ＋ 4 長方形', value: '2s4r' },
+          { label: '全部都是圓形', value: '6c' },
+          { label: '3 正方形 ＋ 3 三角形', value: '3s3t' }
         ],
         answer: '2s4r',
         answerText: '2 個正方形 ＋ 4 個長方形（另一種長方體則是 3 組共 6 個長方形）'
@@ -345,9 +345,9 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'cube_lab', mode: 'net_unfold' },
         inputType: 'choice',
         choices: [
-          { label: '可以從不同方向剪開，變出多種不同的展開圖', value: 'many' },
-          { label: '只能剪出一種十字型，其他都摺不起來', value: 'only_one' },
-          { label: '剪開後會變成 8 個面', value: 'eight' }
+          { label: '可剪出多種展開圖', value: 'many' },
+          { label: '只能剪出十字型', value: 'only_one' },
+          { label: '會變成 8 個面', value: 'eight' }
         ],
         answer: 'many',
         answerText: '可以從不同方向剪開，變出十字型、階梯型、3-3 型等多種不同的展開圖！'
@@ -492,7 +492,7 @@ Object.assign(window.MATH_UNITS, {
         choices: [
           { label: '銳角（小於 90°）', value: 'acute' },
           { label: '直角（剛好 90°）', value: 'right' },
-          { label: '鈍角（大於 90° 且小於 180°）', value: 'obtuse' }
+          { label: '鈍角（大於 90°）', value: 'obtuse' }
         ],
         answer: 'obtuse',
         answerText: '鈍角（130° 大於 90° 且小於 180°）'
@@ -520,9 +520,9 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'geo_mid_lab', topic: 'tri_sum' },
         inputType: 'choice',
         choices: [
-          { label: '最多 1 個直角，也最多 1 個鈍角', value: 'one' },
-          { label: '最多 2 個直角，最多 1 個鈍角', value: 'two' },
-          { label: '3 個角都可以是鈍角', value: 'three' }
+          { label: '最多 1 直角、1 鈍角', value: 'one' },
+          { label: '最多 2 直角、1 鈍角', value: 'two' },
+          { label: '3 個角都能是鈍角', value: 'three' }
         ],
         answer: 'one',
         answerText: '最多 1 個直角，最多也只會有 1 個鈍角（因為內角和固定 180°）'
@@ -535,8 +535,8 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'geo_mid_lab', topic: 'triangles' },
         inputType: 'choice',
         choices: [
-          { label: '正三角形（60°・60°・60°）', value: 'equi' },
-          { label: '等腰直角三角形（90°・45°・45°）', value: 'isoRight' },
+          { label: '正三角形', value: 'equi' },
+          { label: '等腰直角三角形', value: 'isoRight' },
           { label: '鈍角三角形', value: 'obtuse' }
         ],
         answer: 'isoRight',
@@ -588,9 +588,9 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'geo_mid_lab', topic: 'quad_diag' },
         inputType: 'choice',
         choices: [
-          { label: '2 個全等的「等腰直角三角形」', value: 'iso_right' },
-          { label: '2 個全等的「正三角形」', value: 'equi' },
-          { label: '2 個不一定全等的「鈍角三角形」', value: 'obtuse' }
+          { label: '2 個等腰直角三角形', value: 'iso_right' },
+          { label: '2 個正三角形', value: 'equi' },
+          { label: '2 個鈍角三角形', value: 'obtuse' }
         ],
         answer: 'iso_right',
         answerText: '2 個全等的等腰直角三角形（正方形對角線等長且互相垂直平分）'
@@ -852,9 +852,9 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'prism_pyramid_lab', mode: 'compare' },
         inputType: 'choice',
         choices: [
-          { label: '柱體有 2 個全等底面、側面是長方形或正方形；錐體只有 1 個底面、側面是三角形', value: 'right' },
-          { label: '柱體只有 1 個底面、側面是三角形；錐體有 2 個全等底面', value: 'swap' },
-          { label: '柱體和錐體都有 2 個全等底面，而且側面都是圓形', value: 'wrong' }
+          { label: '柱體 2 底面・長方側面；錐體 1 底面・三角側面', value: 'right' },
+          { label: '柱體 1 底面・三角側面；錐體 2 底面', value: 'swap' },
+          { label: '兩者皆 2 底面，側面皆圓形', value: 'wrong' }
         ],
         answer: 'right',
         answerText: '柱體有 2 個全等底面、側面是長方形或正方形；錐體只有 1 個底面、側面是三角形'
@@ -931,9 +931,9 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'prism_pyramid_lab', mode: 'cylinder_unfold' },
         inputType: 'choice',
         choices: [
-          { label: '長方形；長方形的「長」等於「底面圓周長」', value: 'rect_circ' },
-          { label: '三角形；底邊等於「底面半徑」', value: 'tri' },
-          { label: '扇形；半徑等於「底面圓周長」', value: 'sector' }
+          { label: '長方形；長 ＝ 底面圓周長', value: 'rect_circ' },
+          { label: '三角形；底 ＝ 底面半徑', value: 'tri' },
+          { label: '扇形；半徑 ＝ 底面圓周長', value: 'sector' }
         ],
         answer: 'rect_circ',
         answerText: '長方形；長方形的「長」＝ 底面圓周長（寬 ＝ 柱高）'
@@ -946,9 +946,9 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'prism_pyramid_lab', mode: 'cone_unfold' },
         inputType: 'choice',
         choices: [
-          { label: '扇形；扇形的「弧長」等於「底面圓周長」', value: 'sector_circ' },
-          { label: '長方形；長等於「圓錐高度」', value: 'rect' },
-          { label: '正方形；邊長等於「底面直徑」', value: 'sq' }
+          { label: '扇形；弧長 ＝ 底面圓周長', value: 'sector_circ' },
+          { label: '長方形；長 ＝ 圓錐高度', value: 'rect' },
+          { label: '正方形；邊長 ＝ 底面直徑', value: 'sq' }
         ],
         answer: 'sector_circ',
         answerText: '扇形；扇形的「弧長」＝ 底面圓周長'

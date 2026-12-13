@@ -188,11 +188,11 @@ Object.assign(window.MATH_UNITS, {
         hint: '把兩人都換算成「每 1 秒跑幾公尺」：可可是 12 ÷ 2 ＝ 6 公尺/秒；狐狸是 15 ÷ 3 ＝ 5 公尺/秒，所以可可比較快！',
         visual: { kind: 'speed_lab', mode: 'compare_race' },
         inputType: 'choice',
-        choices: [
-          { label: '可可比較快（每秒 6 公尺 ＞ 狐狸每秒 5 公尺）', value: 'koko' },
-          { label: '狐狸比較快（因為總共跑了 15 公尺比較長）', value: 'fox' },
-          { label: '兩個人一樣快', value: 'same' }
-        ],
+          choices: [
+            { label: '可可較快（6 ＞ 5 公尺/秒）', value: 'koko' },
+            { label: '狐狸較快（總距離較長）', value: 'fox' },
+            { label: '一樣快', value: 'same' }
+          ],
         answer: 'koko',
         answerText: '可可比較快（12÷2＝6 公尺/秒 ＞ 15÷3＝5 公尺/秒）'
       },
@@ -203,11 +203,11 @@ Object.assign(window.MATH_UNITS, {
         hint: '每走 1 個單位時間就前進 1 個速率，所以把總距離拿去「除以速率」，看看總距離裡包含幾個速率，就是需要幾個單位時間！',
         visual: { kind: 'speed_lab', mode: 'formula_tri' },
         inputType: 'choice',
-        choices: [
-          { label: '距離 ÷ 速率（看總距離裡包含幾個「每單位時間走的距離」）', value: 'd_div_s' },
-          { label: '距離 × 速率（把距離和速率直接乘起來）', value: 'd_mul_s' },
-          { label: '速率 ÷ 距離（用速率去平分距離）', value: 's_div_d' }
-        ],
+          choices: [
+            { label: '距離 ÷ 速率（總距含幾個速率）', value: 'd_div_s' },
+            { label: '距離 × 速率（距離乘上速率）', value: 'd_mul_s' },
+            { label: '速率 ÷ 距離（速率除以距離）', value: 's_div_d' }
+          ],
         answer: 'd_div_s',
         answerText: '時間 ＝ 距離 ÷ 速率（看總距離包含幾個速率）'
       },

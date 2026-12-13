@@ -974,8 +974,32 @@
     return true;
   }
 
+  /* 1b. 姚老師（貓頭鷹校長）頭像 SVG：用於「幫幫我」按鈕與解說彈窗左上角 */
+  function teacherYaoSVG(cls = 'w-6 h-6') {
+    return `
+      <svg viewBox="16 14 68 78" class="${cls} shrink-0 select-none" aria-hidden="true">
+        <ellipse cx="50" cy="66" rx="26" ry="24" fill="#9A6334" stroke="#542D0F" stroke-width="3.2"/>
+        <ellipse cx="50" cy="76" rx="15" ry="12" fill="#FEF3C7"/>
+        <path d="M50 17 L78 33 L50 42 L22 33 Z" fill="#3B2314" stroke="#241309" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M74 34 L77 45" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="77" cy="46.5" r="2.6" fill="#FBBF24"/>
+        <circle cx="38" cy="56" r="11.5" fill="#FFFFFF" stroke="#542D0F" stroke-width="2.6"/>
+        <circle cx="62" cy="56" r="11.5" fill="#FFFFFF" stroke="#542D0F" stroke-width="2.6"/>
+        <circle cx="38" cy="56" r="5" fill="#2B1808"/>
+        <circle cx="62" cy="56" r="5" fill="#2B1808"/>
+        <circle cx="36.2" cy="54.2" r="1.8" fill="#FFFFFF"/>
+        <circle cx="60.2" cy="54.2" r="1.8" fill="#FFFFFF"/>
+        <path d="M45 65.5 L55 65.5 L50 72 Z" fill="#F59E0B" stroke="#B45309" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M42.5 76.5 Q50 82 57.5 76.5" fill="none" stroke="#5C3310" stroke-width="2.3" stroke-linecap="round"/>
+        <ellipse cx="29" cy="72" rx="4.8" ry="2.8" fill="#FDBA74" opacity="0.78"/>
+        <ellipse cx="71" cy="72" rx="4.8" ry="2.8" fill="#FDBA74" opacity="0.78"/>
+      </svg>
+    `;
+  }
+
   global.MathKit = {
     bearSVG,
+    teacherYaoSVG,
     SoundFX,
     VillageBGM,
     createConfetti,

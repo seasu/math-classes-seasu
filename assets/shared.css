@@ -364,3 +364,35 @@ body.grade-low .btn-green-3d .zy-bpmf {
   color: rgba(255, 255, 255, 0.92);
 }
 
+/* 姚老師（貓頭鷹校長）詳解彈窗左上角左右搖動解說動畫 */
+@keyframes yao-explain-sway {
+  0%, 100% { transform: rotate(-7deg) translateY(0px); }
+  50% { transform: rotate(7deg) translateY(-2px); }
+}
+.yao-explain-sway {
+  display: inline-block;
+  transform-origin: 50% 82%;
+  animation: yao-explain-sway 1.45s ease-in-out infinite;
+}
+.yao-avatar-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background: #FFF9E4;
+  border: 2.5px solid #C88435;
+  box-shadow: 0 3px 8px rgba(124, 71, 30, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+@media (min-width: 640px) {
+  .yao-avatar-ring {
+    width: 54px;
+    height: 54px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yao-explain-sway { animation: none; }
+}
+

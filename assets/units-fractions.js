@@ -27,8 +27,8 @@ Object.assign(window.MATH_UNITS, {
         visual: { kind: 'pie', unequal: true, clickable: false },
         inputType: 'choice',
         choices: [
-          { label: '可以，因為分成 3 塊', value: 'yes' },
-          { label: '不可以，因為沒有平分（每塊大小不同）', value: 'no' }
+          { label: '可以，有分成 3 塊', value: 'yes' },
+          { label: '不可以，沒有平分', value: 'no' }
         ],
         answer: 'no',
         answerText: '不可以，因為沒有平分'
@@ -97,8 +97,8 @@ Object.assign(window.MATH_UNITS, {
         },
         inputType: 'choice',
         choices: [
-          { label: '🐱 可可（1/2 條比較多）', value: 'bear' },
-          { label: '🐰 小兔（1/4 條比較多）', value: 'rabbit' },
+          { label: '🐱 可可（1/2 條）', value: 'bear' },
+          { label: '🐰 小兔（1/4 條）', value: 'rabbit' },
           { label: '一樣多', value: 'same' }
         ],
         answer: 'bear',

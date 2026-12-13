@@ -125,9 +125,9 @@
           visual: { kind: 'vertical_arith', mode: 'place_intro', a: 136, sampleB: 23, hundreds: true, showTerm: 'add' },
           inputType: 'choice',
           choices: [
-            { label: '1 張 100 元、3 個 10 元、6 個 1 元', value: '136' },
-            { label: '1 張 100 元、6 個 10 元、3 個 1 元', value: '163' },
-            { label: '3 張 100 元、1 個 10 元、6 個 1 元', value: '316' }
+            { label: '1 百、3 十、6 一', value: '136' },
+            { label: '1 百、6 十、3 一', value: '163' },
+            { label: '3 百、1 十、6 一', value: '316' }
           ],
           answer: '136',
           answerText: '1 張 100 元、3 個 10 元、6 個 1 元'
@@ -221,8 +221,8 @@
           visual: { kind: 'mul_concept', mode: 'group_add', per: 5, groups: 3, iconType: 'fingers' },
           inputType: 'choice',
           choices: [
-            { label: '5 × 3（5 有 3 個）', value: '5x3' },
-            { label: '3 × 5（3 有 5 個）', value: '3x5' },
+            { label: '5 × 3', value: '5x3' },
+            { label: '3 × 5', value: '3x5' },
             { label: '5 ＋ 3', value: '5+3' }
           ],
           answer: '5x3',
