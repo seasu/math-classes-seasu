@@ -130,7 +130,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.26.4"></script>
+  <script defer src="../assets/site-version.js?v=1.26.5"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -233,9 +233,9 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=1.26.4"></script>
+  <script src="../assets/shared-kit.js?v=1.26.5"></script>
   <script src="../assets/zhuyin-low.js?v=1.24.0"></script>
-  <script src="../assets/visuals.js?v=1.26.0"></script>
+  <script src="../assets/visuals.js?v=1.26.5"></script>
   <script src="../assets/units-early.js?v=1.26.4"></script>
   <script src="../assets/units-low-arith.js?v=1.26.4"></script>
   <script src="../assets/units-ops.js?v=1.26.4"></script>
@@ -1259,7 +1259,7 @@
                   : ok ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                   : 'bg-[#FFFDF7] text-[#5C3310] border-[#EEDAB6] hover:bg-amber-50'
               }">
-              <span class="text-sm font-extrabold">${ok ? '✅' : '🎯'} 第 ${i + 1} 題・${m.chapter}</span>
+              <span class="text-sm font-extrabold">${ok ? '✅' : '🎯'} 第 ${i + 1} 題・${fmt(m.chapter)}</span>
               <span class="text-xs font-bold opacity-85">${ok ? '已完成' : '前往 →'}</span>
             </button>
           `;
@@ -1303,7 +1303,7 @@
         const hintBox = document.getElementById('explain-hint-box');
         const yaoBox = document.getElementById('explain-yao-avatar');
         if (yaoBox && !yaoBox.innerHTML) yaoBox.innerHTML = MathKit.teacherYaoSVG('w-10 h-10 sm:w-11 sm:h-11 yao-explain-sway');
-        if (sub) sub.textContent = `${UNIT.icon} ${m.chapter}`;
+        if (sub) sub.innerHTML = MathKit.formatFractions(`${UNIT.icon} ${m.chapter}`);
         if (hintBox) {
           if (m.hint) {
             hintBox.classList.remove('hidden');

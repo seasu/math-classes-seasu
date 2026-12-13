@@ -8,6 +8,20 @@
     return out;
   }
 
+  function svgFrac(cx, cy, num, den, fill, size) {
+    const x = Number(cx);
+    const y = Number(cy);
+    const fs = size || 10;
+    const w = Math.max(String(num).length, String(den).length) * fs * 0.68 + 6;
+    const half = w / 2;
+    const c = fill || '#4A2002';
+    return `<g>` +
+      `<text x="${x.toFixed(1)}" y="${(y - fs * 0.28).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${c}">${num}</text>` +
+      `<line x1="${(x - half).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + half).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="${fs >= 11 ? 1.8 : 1.5}" stroke-linecap="round"/>` +
+      `<text x="${x.toFixed(1)}" y="${(y + fs * 1.02).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${c}">${den}</text>` +
+    `</g>`;
+  }
+
   function polar(cx, cy, r, deg) {
     const rad = ((deg - 90) * Math.PI) / 180;
     return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
@@ -5970,8 +5984,11 @@
             <line x1="136" y1="76" x2="182" y2="76" stroke="#059669" stroke-width="3.2"/>
             <text x="160" y="90" text-anchor="middle" font-size="10.5" font-weight="900" fill="#047857">半徑 4</text>
           </g>
-          <text id="sc-q-lbl" x="224" y="42" text-anchor="middle" font-size="11.5" font-weight="900" fill="#C2410C" opacity="${done ? 1 : 0}">1/4 圓（90°）</text>
-          <text x="144" y="135" text-anchor="middle" font-size="10.5" font-weight="900" fill="#6B3A18">完整圓面積（4 × 4 × 3.14）再乘以 1/4！</text>
+          <g id="sc-q-lbl" opacity="${done ? 1 : 0}">
+            ${svgFrac(200, 39, 1, 4, '#C2410C', 10.5)}
+            <text x="238" y="43" text-anchor="middle" font-size="11" font-weight="900" fill="#C2410C">圓（90°）</text>
+          </g>
+          <text x="144" y="135" text-anchor="middle" font-size="10.5" font-weight="900" fill="#6B3A18">完整圓平分成 4 等分，90° 剛好佔其中 1 份！</text>
         </svg>
       `;
       caption = done
@@ -6136,7 +6153,9 @@
           const a1 = s * 60, a2 = (s + 1) * 60;
           const filled = s < fillCnt;
           return `<path d="${slicePath(cx, 62, 32, a1, a2)}" fill="${filled ? '#FBBF24' : '#FFF8E6'}" stroke="#B45309" stroke-width="1.6"/>`;
-        }).join('') + `<text x="${cx}" y="110" text-anchor="middle" font-size="11" font-weight="900" fill="${pIdx < 2 ? '#047857' : '#C2410C'}" opacity="${done ? 1 : 0}">${pIdx < 2 ? '6片＝1個' : '剩5片＝5/6個'}</text>`;
+        }).join('') + (pIdx < 2
+          ? `<text x="${cx}" y="111" text-anchor="middle" font-size="11" font-weight="900" fill="#047857" opacity="${done ? 1 : 0}">6片＝1個</text>`
+          : `<g opacity="${done ? 1 : 0}"><text x="${cx - 19}" y="111" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C2410C">剩5片＝</text>${svgFrac(cx + 12, 107, 5, 6, '#C2410C', 9.5)}<text x="${cx + 27}" y="111" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C2410C">個</text></g>`);
       }).join('');
       svgHtml = `
         <svg viewBox="0 0 296 126" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
@@ -6207,11 +6226,11 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <span class="text-xs sm:text-sm font-black text-[#6B3A18]">🎬 圖解動畫輔助</span>
           <button type="button" data-sc-play class="${done ? 'btn-cream' : 'btn-amber-3d'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">
-            ${done ? replayLbl : playLbl}
+            ${fmt(done ? replayLbl : playLbl)}
           </button>
         </div>
         ${svgHtml}
-        <div data-sc-cap class="text-xs sm:text-sm font-bold text-[#6B3A18]">${caption}</div>
+        <div data-sc-cap class="text-xs sm:text-sm font-bold text-[#6B3A18]">${fmt(caption)}</div>
       </div>
     `;
 
@@ -9483,18 +9502,20 @@
       container.innerHTML = `
         <div class="space-y-2 text-center">
           <button type="button" id="fd-cut-btn" class="${cut ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-            ${cut ? '↩️ 還原成原本的 3/4' : '✂️ 再平分成 2 份（÷ 2 ＝ × 1/2）！'}
+            ${fmt(cut ? '↩️ 還原成原本的 3/4' : '✂️ 再平分成 2 份（÷ 2 ＝ × 1/2）！')}
           </button>
-          <svg viewBox="0 0 300 132" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
-            ${rects}
-            ${cut ? `<line x1="${sx - 8}" y1="${sy + cellH / 2}" x2="${sx + cols * cellW + 8}" y2="${sy + cellH / 2}" stroke="#DC2626" stroke-width="2.8" stroke-dasharray="6 4"/>` : ''}
-            <text x="150" y="18" text-anchor="middle" font-size="11" font-weight="900" fill="${cut ? '#047857' : '#7C471E'}">
-              ${cut ? '切細變 8 格（分母 4×2＝8），取綠色 3 格！' : '原本的 3/4 塊巧克力（4 格中塗色 3 格）'}
-            </text>
-            <text x="150" y="120" text-anchor="middle" font-size="11.5" font-weight="900" fill="${cut ? '#B91C1C' : '#6B3A18'}">
-              ${cut ? '✨ 3/4 ÷ 2 ＝ 3 / (4×2) ＝ 3/4 × 1/2 ＝ 3/8' : '點按鈕把每格再平分成 2 份，看看分母怎麼變！'}
-            </text>
-          </svg>
+          <div class="w-full max-w-[360px] sm:max-w-[480px] mx-auto bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6] px-3 py-2 space-y-1.5">
+            <div class="text-xs sm:text-sm font-black ${cut ? 'text-emerald-700' : 'text-[#7C471E]'}">
+              ${fmt(cut ? '切細變 8 格（分母 4×2＝8），取綠色 3 格！' : '原本的 3/4 塊巧克力（4 格中塗色 3 格）')}
+            </div>
+            <svg viewBox="0 24 300 76" class="w-full block select-none">
+              ${rects}
+              ${cut ? `<line x1="${sx - 8}" y1="${sy + cellH / 2}" x2="${sx + cols * cellW + 8}" y2="${sy + cellH / 2}" stroke="#DC2626" stroke-width="2.8" stroke-dasharray="6 4"/>` : ''}
+            </svg>
+            <div class="text-xs sm:text-sm font-black ${cut ? 'text-rose-700' : 'text-[#6B3A18]'}">
+              ${fmt(cut ? '✨ 3/4 ÷ 2 ＝ 3 / (4×2) ＝ 3/4 × 1/2 ＝ 3/8' : '點按鈕把每格再平分成 2 份，看看分母怎麼變！')}
+            </div>
+          </div>
         </div>
       `;
       container.querySelector('#fd-cut-btn').addEventListener('click', () => {
@@ -9522,27 +9543,25 @@
         }).join('');
       };
 
-      let svgInner = '';
+      let headHtml = '', svgInner = '', footHtml = '';
       if (st === 0) {
-        svgInner = `
-          <text x="150" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#7C471E">① 原量：4/5（5 格中佔 4 格）</text>
-          ${makeMiniBar(50, 42, 200, 48, 4, 5, false, '#FDE68A')}
-          <text x="150" y="114" text-anchor="middle" font-size="11.5" font-weight="900" fill="#6B3A18">先「÷ 2」再「× 3」，一步步看它變成乘多少！</text>
-        `;
+        headHtml = `<div class="text-xs sm:text-sm font-black text-[#7C471E]">${fmt('① 原量：4/5（5 格中佔 4 格）')}</div>`;
+        svgInner = `${makeMiniBar(50, 8, 200, 48, 4, 5, false, '#FDE68A')}`;
+        footHtml = `<div class="text-xs sm:text-sm font-black text-[#6B3A18]">先「÷ 2」再「× 3」，一步步看它變成乘多少！</div>`;
       } else if (st === 1) {
-        svgInner = `
-          <text x="150" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">② 先 ÷ 2 ＝ × 1/2（切細變 10 格，取一半）</text>
-          ${makeMiniBar(50, 42, 200, 48, 4, 5, true, '#6EE7B7')}
-          <text x="150" y="114" text-anchor="middle" font-size="11.5" font-weight="900" fill="#047857">4/5 ÷ 2 ＝ 4/5 × 1/2（得到 1 份半量）</text>
-        `;
+        headHtml = `<div class="text-xs sm:text-sm font-black text-emerald-700">${fmt('② 先 ÷ 2 ＝ × 1/2（切細變 10 格，取一半）')}</div>`;
+        svgInner = `${makeMiniBar(50, 8, 200, 48, 4, 5, true, '#6EE7B7')}`;
+        footHtml = `<div class="text-xs sm:text-sm font-black text-emerald-700">${fmt('4/5 ÷ 2 ＝ 4/5 × 1/2（得到 1 份半量）')}</div>`;
       } else {
+        headHtml = `<div class="text-xs sm:text-sm font-black text-rose-700">${fmt('③ 再 × 3（把剛剛的 1/2 複製成 3 份！）')}</div>`;
         svgInner = `
-          <text x="150" y="22" text-anchor="middle" font-size="11.5" font-weight="900" fill="#B91C1C">③ 再 × 3（把剛剛的 1/2 複製成 3 份！）</text>
-          ${makeMiniBar(22, 36, 78, 36, 4, 5, true, '#6EE7B7')}
-          ${makeMiniBar(111, 36, 78, 36, 4, 5, true, '#6EE7B7')}
-          ${makeMiniBar(200, 36, 78, 36, 4, 5, true, '#6EE7B7')}
-          <text x="150" y="96" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">1/2 ＋ 1/2 ＋ 1/2 ＝ 3 個 1/2 ＝ 3/2</text>
-          <text x="150" y="118" text-anchor="middle" font-size="11.5" font-weight="900" fill="#B91C1C">✨ ÷ 2 × 3 ＝ × 1/2 × 3 ＝ 直接「× 3/2」！</text>
+          ${makeMiniBar(22, 12, 78, 40, 4, 5, true, '#6EE7B7')}
+          ${makeMiniBar(111, 12, 78, 40, 4, 5, true, '#6EE7B7')}
+          ${makeMiniBar(200, 12, 78, 40, 4, 5, true, '#6EE7B7')}
+        `;
+        footHtml = `
+          <div class="text-xs sm:text-sm font-black text-emerald-700">${fmt('1/2 ＋ 1/2 ＋ 1/2 ＝ 3 個 1/2 ＝ 3/2')}</div>
+          <div class="text-xs sm:text-sm font-black text-rose-700">${fmt('✨ ÷ 2 × 3 ＝ × 1/2 × 3 ＝ 直接「× 3/2」！')}</div>
         `;
       }
 
@@ -9551,13 +9570,17 @@
           <div class="flex flex-wrap items-center justify-center gap-1.5">
             ${[{ k: 0, l: '① 原量 4/5' }, { k: 1, l: '② 先 ÷ 2（＝×1/2）' }, { k: 2, l: '③ 再 × 3（＝×3/2）' }].map(s => `
               <button type="button" data-fd-s="${s.k}" class="${st === s.k ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">
-                ${s.l}
+                ${fmt(s.l)}
               </button>
             `).join('')}
           </div>
-          <svg viewBox="0 0 300 130" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
-            ${svgInner}
-          </svg>
+          <div class="w-full max-w-[360px] sm:max-w-[480px] mx-auto bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6] px-3 py-2 space-y-1.5">
+            ${headHtml}
+            <svg viewBox="0 0 300 64" class="w-full block select-none">
+              ${svgInner}
+            </svg>
+            ${footHtml}
+          </div>
         </div>
       `;
       container.querySelectorAll('[data-fd-s]').forEach(btn => {
@@ -9582,7 +9605,7 @@
           </div>
         `,
         `
-          <div class="text-xs font-extrabold text-[#0F6A5A]">② 通分成同分母（4 × 5 ＝ 20 等分），兩邊都是「每份 1/20」！</div>
+          <div class="text-xs font-extrabold text-[#0F6A5A]">${fmt('② 通分成同分母（4 × 5 ＝ 20 等分），兩邊都是「每份 1/20」！')}</div>
           <div class="text-lg sm:text-xl font-black text-[#4A2002] py-2">
             ${fracSpan('3 × 5', '4 × 5', 'text-amber-700')} ÷ ${fracSpan('2 × 4', '5 × 4', 'text-sky-700')}
           </div>
@@ -9603,7 +9626,7 @@
             ＝ ${fracSpan(3, 4, 'text-amber-700')} × ${fracSpan(5, 2, 'text-emerald-700')}
           </div>
           <div class="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-1 text-xs sm:text-sm font-black text-emerald-800">
-            ✨ ÷ 2/5 變成 × 5/2（分子分母上下顛倒＝倒數）！
+            ${fmt('✨ ÷ 2/5 變成 × 5/2（分子分母上下顛倒＝倒數）！')}
           </div>
         `
       ];
@@ -9661,7 +9684,7 @@
           </div>
           <div class="text-xs sm:text-sm font-bold ${flipped ? 'text-emerald-700' : 'text-[#8A5A32]'}">
             ${flipped
-              ? (cfg.flipTip || `✨ 除以 ${cfg.divNum}/${cfg.divDen} ＝ 乘以倒數 ${cfg.divDen}/${cfg.divNum}！試著先約分再相乘算出答案！`)
+              ? fmt(cfg.flipTip || `✨ 除以 ${cfg.divNum}/${cfg.divDen} ＝ 乘以倒數 ${cfg.divDen}/${cfg.divNum}！試著先約分再相乘算出答案！`)
               : '記得「除以分數 ＝ 乘以倒數」！點上方按鈕把除數上下翻轉看看！'}
           </div>
         </div>
@@ -9704,7 +9727,7 @@
         const fill = isFilled ? palette[groupIdx % palette.length] : '#FFFDF7';
         cells += `<rect x="${(bx + i * cw).toFixed(1)}" y="${by}" width="${cw.toFixed(1)}" height="${bh}" fill="${fill}" stroke="#78350F" stroke-width="1.8"/>`;
         if (isFilled) {
-          cells += `<text x="${(bx + i * cw + cw / 2).toFixed(1)}" y="${by + bh / 2 + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">1/${den}</text>`;
+          cells += svgFrac((bx + i * cw + cw / 2).toFixed(1), by + bh / 2, 1, den, '#FFFFFF', 10);
         }
       }
 
@@ -9738,12 +9761,14 @@
               ↩️ 重來（×1）
             </button>
           </div>
-          <svg viewBox="0 0 300 144" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
-            <text x="150" y="23" text-anchor="middle" font-size="12" font-weight="900" fill="${k === maxK ? '#047857' : '#B45309'}">${eqText}</text>
-            ${cells}
-            ${groupLabels}
-            <text x="150" y="132" text-anchor="middle" font-size="11" font-weight="900" fill="${k === maxK ? '#047857' : '#6B3A18'}">${footText}</text>
-          </svg>
+          <div class="w-full max-w-[360px] sm:max-w-[480px] mx-auto bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6] px-3 py-2 space-y-1.5">
+            <div class="text-xs sm:text-sm font-black ${k === maxK ? 'text-emerald-700' : 'text-amber-700'}">${fmt(eqText)}</div>
+            <svg viewBox="0 30 300 84" class="w-full block select-none">
+              ${cells}
+              ${groupLabels}
+            </svg>
+            <div class="text-xs sm:text-sm font-black ${k === maxK ? 'text-emerald-700' : 'text-[#6B3A18]'}">${fmt(footText)}</div>
+          </div>
         </div>
       `;
       const addBtn = container.querySelector('#fm-int-add');
@@ -9811,7 +9836,11 @@
           ? `橫切 ${d1} 層 → 總共變成 ${d2}×${d1}＝${d2 * d1} 小格！`
           : `${n2}/${d2} × ${n1}/${d1} ＝ (${n2}×${n1})/(${d2}×${d1}) ＝ ${n2 * n1}/${d2 * d1}`;
 
-      const leftText = step === 0 ? '原圖' : step === 1 ? `切 ${d1} 層` : `取 ${n1}/${d1}`;
+      const leftSvg = step === 0
+        ? `<text x="${sx - 8}" y="${sy + gh / 2 + 4}" text-anchor="end" font-size="11" font-weight="900" fill="#94A3B8">原圖</text>`
+        : step === 1
+          ? `<text x="${sx - 8}" y="${sy + gh / 2 + 4}" text-anchor="end" font-size="11" font-weight="900" fill="#DC2626">切 ${d1} 層</text>`
+          : `<text x="${sx - 30}" y="${sy + gh / 2 + 4}" text-anchor="end" font-size="11" font-weight="900" fill="#047857">取</text>${svgFrac(sx - 16, sy + gh / 2, n1, d1, '#047857', 10)}`;
 
       const footText = step === 0
         ? `先點「① 橫切 ${d1} 層」，看分母怎麼變細！`
@@ -9832,22 +9861,24 @@
         <div class="space-y-2 text-center">
           <div class="flex flex-wrap justify-center gap-1.5">
             <button type="button" id="fm-st-0" class="${step === 0 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-              原圖 ${n2}/${d2}
+              ${fmt(`原圖 ${n2}/${d2}`)}
             </button>
             <button type="button" id="fm-st-1" class="${step === 1 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-              ${btn1Label}
+              ${fmt(btn1Label)}
             </button>
             <button type="button" id="fm-st-2" class="${step === 2 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-              ${btn2Label}
+              ${fmt(btn2Label)}
             </button>
           </div>
-          <svg viewBox="0 0 300 152" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
-            <text x="150" y="19" text-anchor="middle" font-size="11.5" font-weight="900" fill="${step === 2 ? '#047857' : step === 1 ? '#DC2626' : '#B45309'}">${topText}</text>
-            ${cells}
-            ${cutLines}
-            <text x="${sx - 8}" y="${sy + gh / 2 + 4}" text-anchor="end" font-size="11" font-weight="900" fill="${step === 2 ? '#047857' : step === 1 ? '#DC2626' : '#94A3B8'}">${leftText}</text>
-            <text x="150" y="143" text-anchor="middle" font-size="11" font-weight="900" fill="${step === 2 ? '#047857' : '#6B3A18'}">${footText}</text>
-          </svg>
+          <div class="w-full max-w-[360px] sm:max-w-[480px] mx-auto bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6] px-3 py-2 space-y-1.5">
+            <div class="text-xs sm:text-sm font-black ${step === 2 ? 'text-emerald-700' : step === 1 ? 'text-rose-600' : 'text-amber-700'}">${fmt(topText)}</div>
+            <svg viewBox="0 22 300 108" class="w-full block select-none">
+              ${cells}
+              ${cutLines}
+              ${leftSvg}
+            </svg>
+            <div class="text-xs sm:text-sm font-black ${step === 2 ? 'text-emerald-700' : 'text-[#6B3A18]'}">${fmt(footText)}</div>
+          </div>
         </div>
       `;
       [0, 1, 2].forEach(s => {
@@ -9884,25 +9915,29 @@
       }
     }
 
+    const quickLeftSvg = overlaid
+      ? `<text x="${sx - 30}" y="${sy + gh / 2 + 4}" text-anchor="end" font-size="11" font-weight="900" fill="#047857">取</text>${svgFrac(sx - 16, sy + gh / 2, n1, d1, '#047857', 10)}`
+      : `<text x="${sx - 8}" y="${sy + gh / 2 + 4}" text-anchor="end" font-size="11" font-weight="900" fill="#94A3B8">${d1} 層</text>`;
+
     container.innerHTML = `
       <div class="space-y-2 text-center">
         <button type="button" id="fm-grid-btn" class="${overlaid ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-          ${overlaid ? `↩️ 先看原本的 ${n2}/${d2}` : `✂️ 橫切 ${d1} 層取 ${n1} 層（× ${n1}/${d1}）！`}
+          ${fmt(overlaid ? `↩️ 先看原本的 ${n2}/${d2}` : `✂️ 橫切 ${d1} 層取 ${n1} 層（× ${n1}/${d1}）！`)}
         </button>
-        <svg viewBox="0 0 300 154" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
-          <text x="${sx + gw / 2}" y="18" text-anchor="middle" font-size="11.5" font-weight="900" fill="#B45309">
-            直切 ${d2} 欄取 ${n2} 欄（${n2}/${d2}）
-          </text>
-          ${cells}
-          <text x="${sx - 8}" y="${sy + gh / 2 + 4}" text-anchor="end" font-size="11" font-weight="900" fill="${overlaid ? '#047857' : '#94A3B8'}">
-            ${overlaid ? `取 ${n1}/${d1}` : `${d1} 層`}
-          </text>
-          <text x="150" y="146" text-anchor="middle" font-size="11" font-weight="900" fill="${overlaid ? '#047857' : '#6B3A18'}">
-            ${overlaid
+        <div class="w-full max-w-[360px] sm:max-w-[480px] mx-auto bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6] px-3 py-2 space-y-1.5">
+          <div class="text-xs sm:text-sm font-black text-amber-700">
+            ${fmt(`直切 ${d2} 欄取 ${n2} 欄（${n2}/${d2}）`)}
+          </div>
+          <svg viewBox="0 20 300 116" class="w-full block select-none">
+            ${cells}
+            ${quickLeftSvg}
+          </svg>
+          <div class="text-xs sm:text-sm font-black ${overlaid ? 'text-emerald-700' : 'text-[#6B3A18]'}">
+            ${fmt(overlaid
               ? `✨ 重疊 ${n1}×${n2}＝${n1 * n2} 格，共 ${d1}×${d2}＝${d1 * d2} 格 → (${n1}×${n2})/(${d1}×${d2})`
-              : `點上方按鈕橫切出 ${n1}/${d1}，看重疊幾格、全部幾格！`}
-          </text>
-        </svg>
+              : `點上方按鈕橫切出 ${n1}/${d1}，看重疊幾格、全部幾格！`)}
+          </div>
+        </div>
       </div>
     `;
     container.querySelector('#fm-grid-btn').addEventListener('click', () => {

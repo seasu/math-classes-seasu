@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/shared.css?v=1.20.0" />
-  <script defer src="./assets/site-version.js?v=1.26.4"></script>
+  <link rel="stylesheet" href="./assets/shared.css?v=1.26.5" />
+  <script defer src="./assets/site-version.js?v=1.26.5"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -162,6 +162,12 @@
       box-shadow: 0 3px 0 #D4A960;
       transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
       touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      line-height: 1.35;
     }
     .choice-btn:active { transform: translateY(2px); }
     .choice-btn.is-correct {
@@ -339,7 +345,7 @@
     </section>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.20.0"></script>
+  <script src="./assets/shared-kit.js?v=1.26.5"></script>
   <script src="./assets/wild-companions.js?v=1.26.3"></script>
   <script>
     (function () {
@@ -419,7 +425,7 @@
           { topic: '平均數', q: '三次探險小考分別得 84、90、96 分，平均是幾分？', choices: ['88 分', '89 分', '90 分', '92 分'], ans: 2, hint: '(84 + 90 + 96) ÷ 3 ＝ 270 ÷ 3 ＝ 90 分！' }
         ],
         6: [
-          { topic: '分數除法', q: '3/4 ÷ 3/8 ＝ ？', choices: ['1/2', '2', '9/32', '4'], ans: 1, hint: '除以分數等於乘以倒數：(3/4) × (8/3) = 2！' },
+          { topic: '分數除法', q: '3/4 ÷ 3/8 ＝ ？', choices: ['1/2', '2', '9/32', '4'], ans: 1, hint: '除以分數等於乘以倒數：3/4 × 8/3 ＝ 2！' },
           { topic: '最簡整數比', q: '「15 : 25」化成最簡整數比是多少？', choices: ['5 : 3', '3 : 5', '1 : 2', '3 : 4'], ans: 1, hint: '前項與後項同除以最大公因數 5，得到 3 : 5！' },
           { topic: '速率問題', q: '時速 60 公里的星光列車，行駛 2.5 小時共走了幾公里？', choices: ['120 公里', '140 公里', '150 公里', '180 公里'], ans: 2, hint: '距離 ＝ 速率 × 時間 ＝ 60 × 2.5 ＝ 150 公里！' },
           { topic: '圓面積', q: '半徑 10 公分的圓（圓周率用 3.14），面積大約是多少平方公分？', choices: ['31.4 平方公分', '62.8 平方公分', '314 平方公分', '628 平方公分'], ans: 2, hint: '圓面積 ＝ 半徑 × 半徑 × 3.14 ＝ 10 × 10 × 3.14 ＝ 314！' },
@@ -1120,13 +1126,15 @@
         renderQuestion();
       }
 
+      const fmtFrac = (s) => (window.MathKit && MathKit.formatFractions) ? MathKit.formatFractions(s) : String(s || '');
+
       function renderQuestion() {
         qLocked = false;
         const item = quizList[qIdx];
         document.getElementById('hud-q-idx').textContent = String(qIdx + 1);
         document.getElementById('math-q-tag').textContent = `第 ${qIdx + 1} 題（共 ${quizList.length} 題）`;
         document.getElementById('math-topic-tag').textContent = item.topic;
-        document.getElementById('math-question').textContent = item.q;
+        document.getElementById('math-question').innerHTML = fmtFrac(item.q);
         const fb = document.getElementById('math-feedback');
         fb.className = 'min-h-[38px] rounded-xl px-3 py-2 text-center text-sm sm:text-base font-black bg-amber-50 border border-amber-200 text-[#7A3B08]';
         fb.textContent = '選出正確答案，通過精英怪獸的數學考驗！';
@@ -1137,7 +1145,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'choice-btn';
-          btn.textContent = label;
+          btn.innerHTML = fmtFrac(label);
           btn.dataset.choiceIdx = String(idx);
           btn.addEventListener('click', () => handleChoice(btn, idx, item));
           grid.appendChild(btn);
@@ -1162,7 +1170,7 @@
           btn.classList.add('is-wrong');
           if (window.MathKit && MathKit.SoundFX) MathKit.SoundFX.wrong();
           fb.className = 'min-h-[38px] rounded-xl px-3 py-2 text-center text-sm sm:text-base font-black bg-rose-50 border border-rose-300 text-rose-800';
-          fb.textContent = `再想一下喔！提示：${item.hint}`;
+          fb.innerHTML = fmtFrac(`再想一下喔！提示：${item.hint}`);
         }
       }
 

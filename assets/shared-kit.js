@@ -326,10 +326,12 @@
       let out = part.replace(/(\d+|□)\s*又\s*(\d+|□)\s*\/\s*(\d+|□)/g, (_, w, n, d) =>
         `<span class="math-mixed"><span class="math-mixed-whole">${w}</span><span class="math-frac"><span class="math-frac-num">${n}</span><span class="math-frac-den">${d}</span></span></span>`
       );
-      // 再處理一般分數與假分數：「2/5」、「5 / 4」、「3/□」、「□/9」→ 分子在上、分母在下
-      out = out.replace(/(\d+|□)\s*\/\s*(\d+|□)/g, (_, n, d) =>
-        `<span class="math-frac"><span class="math-frac-num">${n}</span><span class="math-frac-den">${d}</span></span>`
-      );
+      // 再處理一般分數與假分數（含分子或分母帶括號算式，如「2/5」、「3 / (4×2)」、「(2×3)/7」、「□/9」）→ 分子在上、分母在下
+      out = out.replace(/(\([^()/]+\)|\d+|□)\s*\/\s*(\([^()/]+\)|\d+|□)/g, (_, n, d) => {
+        const cleanN = n.startsWith('(') && n.endsWith(')') ? n.slice(1, -1).trim() : n;
+        const cleanD = d.startsWith('(') && d.endsWith(')') ? d.slice(1, -1).trim() : d;
+        return `<span class="math-frac"><span class="math-frac-num">${cleanN}</span><span class="math-frac-den">${cleanD}</span></span>`;
+      });
       return out;
     }).join('');
   }
