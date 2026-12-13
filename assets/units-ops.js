@@ -184,7 +184,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'sp1_1',
         chapter: '認識速率：比較單位時間的距離',
-        prompt: '速率就是速度，用來比較「每個單位時間內移動的距離」（速率 ＝ 距離 ÷ 時間）。按「🏁 慢速起跑比較每秒距離！」觀察：可可 2 秒跑 12 公尺、狐狸 3 秒跑 15 公尺，誰比較快？',
+          prompt: '速率就是速度，用來比較「每個單位時間內移動的距離」（速率 ＝ 距離 ÷ 時間）。可可 2 秒跑 12 公尺、狐狸 3 秒跑 15 公尺，誰比較快？',
         hint: '把兩人都換算成「每 1 秒跑幾公尺」：可可是 12 ÷ 2 ＝ 6 公尺/秒；狐狸是 15 ÷ 3 ＝ 5 公尺/秒，所以可可比較快！',
         visual: { kind: 'speed_lab', mode: 'compare_race' },
         inputType: 'choice',
@@ -199,7 +199,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'sp1_2',
         chapter: '三個公式的反推與真實意義',
-        prompt: '點上方切換「求速率／求距離／求時間」看移項與意義！由「速率 ＝ 距離 ÷ 時間」反推，如果想求「花了多少時間」，算式和它的意義是什麼？',
+          prompt: '由「速率 ＝ 距離 ÷ 時間」反推，如果想求「花了多少時間」，算式和它的意義是什麼？',
         hint: '每走 1 個單位時間就前進 1 個速率，所以把總距離拿去「除以速率」，看看總距離裡包含幾個速率，就是需要幾個單位時間！',
         visual: { kind: 'speed_lab', mode: 'formula_tri' },
         inputType: 'choice',
@@ -214,7 +214,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'sp1_3',
         chapter: '基礎練習①：求速率（距離 ÷ 時間）',
-        prompt: '按下「▶️ 慢速出發觀察軌跡！」看看：小選手花了 4 分鐘跑完 600 公尺，請問他的平均速率是每分鐘幾公尺（公尺/分）？',
+          prompt: '小選手花了 4 分鐘跑完 600 公尺，請問他的平均速率是每分鐘幾公尺（公尺/分）？',
         hint: '把 600 公尺平分給 4 分鐘，看看每 1 分鐘跑多遠：600 ÷ 4 ＝ 150 公尺/分！',
         visual: { kind: 'speed_lab', mode: 'basic_track', find: 'speed', dist: 600, time: 4, speed: 150, distUnit: '公尺', timeUnit: '分鐘', speedUnit: '公尺/分', emoji: '🏃' },
         inputType: 'number',
@@ -247,7 +247,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'sp1_6',
         chapter: '進階情境①：同向而行（拉開距離）',
-        prompt: '按動畫看同向出發！可可（80 公尺/分）和狐狸（50 公尺/分）同時同地往「相同方向」出發，經過 5 分鐘後，兩人相距多少公尺？',
+          prompt: '可可（80 公尺/分）和狐狸（50 公尺/分）同時同地往「相同方向」出發，經過 5 分鐘後，兩人相距多少公尺？',
         hint: '同向出發時，每 1 分鐘兩人差距拉開 80 − 50 ＝ 30 公尺，5 分鐘共拉開 30 × 5 ＝ 150 公尺！（也可以算 80×5 − 50×5 ＝ 400 − 250 ＝ 150）',
         visual: { kind: 'speed_lab', mode: 'same_dir', v1: 80, v2: 50, time: 5, name1: '🐱 可可', name2: '🦊 狐狸' },
         inputType: 'number',
@@ -258,7 +258,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'sp1_7',
         chapter: '進階情境②：相向而行（相遇問題）',
-        prompt: '按動畫看面對面出發！兩地相距 500 公尺，小兔（60 公尺/分）與柴犬（40 公尺/分）同時「相向而行」，請問經過幾分鐘兩人會相遇？',
+          prompt: '兩地相距 500 公尺，小兔（60 公尺/分）與柴犬（40 公尺/分）同時「相向而行」，請問經過幾分鐘兩人會相遇？',
         hint: '相向而行時，每 1 分鐘兩人合力縮短 60 ＋ 40 ＝ 100 公尺！把 500 公尺走完需要：500 ÷ 100 ＝ 5 分鐘！',
         visual: { kind: 'speed_lab', mode: 'opposite_dir', v1: 60, v2: 40, totalDist: 500, time: 5 },
         inputType: 'number',
@@ -269,7 +269,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'sp1_8',
         chapter: '進階情境③：追趕問題（後追前）',
-        prompt: '按動畫看追趕過程！小龜先領先 120 公尺（速率 30 公尺/分），小兔從後方以 70 公尺/分的速率出發同向追趕，請問幾分鐘後小兔會追上小龜？',
+          prompt: '小龜先領先 120 公尺（速率 30 公尺/分），小兔從後方以 70 公尺/分的速率出發同向追趕，請問幾分鐘後小兔會追上小龜？',
         hint: '小兔每 1 分鐘比小龜多跑 70 − 30 ＝ 40 公尺（每分鐘追近 40 公尺）！要把原本 120 公尺的差距追平需要：120 ÷ 40 ＝ 3 分鐘！',
         visual: { kind: 'speed_lab', mode: 'chase', vFast: 70, vSlow: 30, headStart: 120, time: 3 },
         inputType: 'number',

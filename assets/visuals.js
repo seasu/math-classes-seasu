@@ -2714,9 +2714,21 @@
 
             ${!vState.solved ? `
               <div class="grid grid-cols-3 gap-1.5 pt-0.5">
-                <button type="button" data-clock-step="-1" class="btn-cream py-1.5 rounded-xl text-xs font-black cursor-pointer">◀ 轉回</button>
-                <button type="button" data-clock-step="1" class="btn-cream py-1.5 rounded-xl text-xs font-black cursor-pointer">轉前 ▶</button>
-                <button type="button" data-clock-clear class="btn-cream py-1.5 rounded-xl text-xs font-black cursor-pointer">🔄 重擺</button>
+                <button type="button" data-clock-step="-1" class="btn-cream py-1.5 px-1 rounded-xl text-xs font-black cursor-pointer inline-flex items-center justify-center gap-1">
+                  <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M 12 19.5 A 7.5 7.5 0 1 0 6.7 6.7"/>
+                    <path d="M 7.3 2.7 L 6.7 6.7 L 10.7 6.1"/>
+                  </svg>
+                  <span>逆時針</span>
+                </button>
+                <button type="button" data-clock-step="1" class="btn-cream py-1.5 px-1 rounded-xl text-xs font-black cursor-pointer inline-flex items-center justify-center gap-1">
+                  <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M 12 19.5 A 7.5 7.5 0 1 1 17.3 6.7"/>
+                    <path d="M 16.7 2.7 L 17.3 6.7 L 13.3 6.1"/>
+                  </svg>
+                  <span>順時針</span>
+                </button>
+                <button type="button" data-clock-clear class="btn-cream py-1.5 px-1 rounded-xl text-xs font-black cursor-pointer inline-flex items-center justify-center gap-1">🔄 重擺</button>
               </div>
             ` : ''}
           </div>
@@ -6077,22 +6089,40 @@
         : '點按鈕沿著菜園圍籬笆，數數看一共圍了哪幾條邊！';
     } else if (scene === 'ribbon_knot') {
       const blueEndX = done ? 268 : 196;
+      const drawRibbonBow = (id, bx, by) => `
+        <g id="${id}" transform="translate(${bx} ${by})">
+          <!-- 飄逸彩帶尾（燕尾切口） -->
+          <path d="M -2 2 Q -9 13 -17 21 L -10 19 L -7 24 Q -2 14 1 5 Z" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M 2 2 Q 9 13 17 21 L 10 19 L 7 24 Q 2 14 -1 5 Z" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.6" stroke-linejoin="round"/>
+          <!-- 左蝴蝶結耳 -->
+          <path d="M -3 -1 C -13 -19 -28 -14 -25 0 C -23 11 -10 10 -3 2 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M -5 0 C -11 -7 -18 -5 -17 0 C -16 4 -10 4 -5 1 Z" fill="#0284C7" opacity="0.38"/>
+          <path d="M -7 -7 C -13 -12 -19 -10 -20 -4" fill="none" stroke="#E0F2FE" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- 右蝴蝶結耳 -->
+          <path d="M 3 -1 C 13 -19 28 -14 25 0 C 23 11 10 10 3 2 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M 5 0 C 11 -7 18 -5 17 0 C 16 4 10 4 5 1 Z" fill="#0284C7" opacity="0.38"/>
+          <path d="M 7 -7 C 13 -12 19 -10 20 -4" fill="none" stroke="#E0F2FE" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- 中央立體結心 -->
+          <rect x="-5" y="-6.5" width="10" height="13" rx="4.5" fill="#0284C7" stroke="#0369A1" stroke-width="1.8"/>
+          <line x1="-1.8" y1="-3.2" x2="-1.8" y2="3.2" stroke="#BAE6FD" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
+      `;
       svgHtml = `
-        <svg viewBox="0 0 296 128" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
-          <line x1="36" y1="18" x2="36" y2="110" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
-          <line x1="196" y1="18" x2="196" y2="110" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
+        <svg viewBox="0 0 296 142" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <line x1="34" y1="16" x2="34" y2="118" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="196" y1="16" x2="196" y2="118" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
           <!-- 紅彩帶（拉直） -->
-          <line x1="36" y1="42" x2="196" y2="42" stroke="#EF4444" stroke-width="8" stroke-linecap="round"/>
-          <text x="116" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#B91C1C">紅彩帶（原本就拉直）</text>
+          <line x1="34" y1="40" x2="196" y2="40" stroke="#EF4444" stroke-width="9" stroke-linecap="round"/>
+          <line x1="37" y1="38" x2="193" y2="38" stroke="#FCA5A5" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+          <text x="115" y="25" text-anchor="middle" font-size="11" font-weight="900" fill="#B91C1C">紅彩帶（原本就拉直）</text>
           <!-- 藍彩帶（解開蝴蝶結會變長） -->
-          <line id="sc-rk-blue" x1="36" y1="86" x2="${blueEndX}" y2="86" stroke="#0284C7" stroke-width="8" stroke-linecap="round"/>
+          <line id="sc-rk-blue" x1="34" y1="84" x2="${blueEndX}" y2="84" stroke="#0284C7" stroke-width="9" stroke-linecap="round"/>
+          <line id="sc-rk-blue-hi" x1="37" y1="82" x2="${blueEndX - 3}" y2="82" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
           <g id="sc-rk-bows" opacity="${done ? 0 : 1}">
-            <ellipse cx="92" cy="76" rx="10" ry="6" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
-            <ellipse cx="106" cy="76" rx="10" ry="6" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
-            <ellipse cx="144" cy="76" rx="10" ry="6" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
-            <ellipse cx="158" cy="76" rx="10" ry="6" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+            ${drawRibbonBow('sc-rk-bow-1', 86, 84)}
+            ${drawRibbonBow('sc-rk-bow-2', 148, 84)}
           </g>
-          <text x="148" y="114" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0369A1">${done ? '✨ 蝴蝶結解開拉直後，藍彩帶多出好長一段！' : '藍彩帶（中間藏了兩個大蝴蝶結）'}</text>
+          <text x="148" y="128" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0369A1">${done ? '✨ 蝴蝶結解開拉直後，藍彩帶多出好長一段！' : '藍彩帶（中間打了兩個大蝴蝶結）'}</text>
         </svg>
       `;
       caption = fmt(done
@@ -6288,9 +6318,18 @@
           if (f) f.setAttribute('stroke-dashoffset', ((78 + 136 + 78) * (1 - p)).toFixed(1));
         } else if (scene === 'ribbon_knot') {
           const b = host.querySelector('#sc-rk-blue');
+          const bhi = host.querySelector('#sc-rk-blue-hi');
           const bows = host.querySelector('#sc-rk-bows');
-          if (b) b.setAttribute('x2', (196 + 72 * p).toFixed(1));
-          if (bows) bows.setAttribute('opacity', Math.max(0, 1 - p * 1.8).toFixed(2));
+          const bow1 = host.querySelector('#sc-rk-bow-1');
+          const bow2 = host.querySelector('#sc-rk-bow-2');
+          const endX = 196 + 72 * p;
+          if (b) b.setAttribute('x2', endX.toFixed(1));
+          if (bhi) bhi.setAttribute('x2', (endX - 3).toFixed(1));
+          const sx = (1 + 0.22 * p).toFixed(2);
+          const sy = Math.max(0.06, 1 - p * 1.15).toFixed(2);
+          if (bow1) bow1.setAttribute('transform', `translate(${(86 + 18 * p).toFixed(1)} 84) scale(${sx} ${sy})`);
+          if (bow2) bow2.setAttribute('transform', `translate(${(148 + 38 * p).toFixed(1)} 84) scale(${sx} ${sy})`);
+          if (bows) bows.setAttribute('opacity', Math.max(0, 1 - p * 1.25).toFixed(2));
         } else if (scene === 'rect_dec_area') {
           const fill = host.querySelector('#sc-rda-fill');
           const txt = host.querySelector('#sc-rda-txt');
@@ -8159,6 +8198,118 @@
       });
       return;
     }
+  }
+
+  // 排隊問題慢速動畫詳解（例：可可從前面數是第 3 個，後面還有 2 隻 → 3 + 2 = 5 隻）
+  function renderQueueExplain(container, cfg, vState) {
+    const front = cfg.front || 3;
+    const behind = cfg.behind || 2;
+    const total = front + behind;
+    const frontIcons = cfg.frontIcons || ['🐰', '🐶', '🐱'];
+    const behindIcons = cfg.behindIcons || ['🦊', '🐼'];
+    if (typeof vState.qStep !== 'number') vState.qStep = 3; // 預設先呈現完整排隊圖，點動畫從頭慢速分步播放
+    let timerId = null;
+
+    const draw = () => {
+      const s = vState.qStep;
+      const items = [];
+      for (let i = 0; i < front; i++) {
+        items.push({
+          idx: i + 1,
+          icon: frontIcons[i % frontIcons.length],
+          label: i === front - 1 ? '可可' : `第${i + 1}`,
+          group: 'front',
+          shown: s >= 1
+        });
+      }
+      for (let i = 0; i < behind; i++) {
+        items.push({
+          idx: front + i + 1,
+          icon: behindIcons[i % behindIcons.length],
+          label: `後${i + 1}`,
+          group: 'behind',
+          shown: s >= 2
+        });
+      }
+
+      const caption =
+        s === 0 ? '👆 點「▶ 慢速排隊動畫」一步一步看小動物怎麼排隊！'
+        : s === 1 ? `① 從前面數到可可是第 ${front} 個 → 前面這組有 ${front} 隻！`
+        : s === 2 ? `② 可可後面還有 ${behind} 隻小動物排隊加入！`
+        : `✨ 全部排好：前 ${front} 隻 ＋ 後 ${behind} 隻 ＝ 共 ${total} 隻！`;
+
+      const colCount = Math.min(7, total + 1);
+      container.innerHTML = `
+        <div class="w-full space-y-2.5 text-center select-none">
+          <div class="rounded-2xl bg-white border-2 border-[#EED29A] p-2.5 sm:p-3 space-y-2.5">
+            <div class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs sm:text-sm font-black">${caption}</div>
+            <div class="grid gap-1 sm:gap-2 items-end pt-1 pb-0.5" style="grid-template-columns: repeat(${colCount}, minmax(0, 1fr));">
+              <div class="flex flex-col items-center justify-end py-1.5 pr-1 border-r-2 border-dashed border-[#EED29A]">
+                <span class="text-xl sm:text-3xl leading-none">🍪</span>
+                <span class="text-[10px] sm:text-[11px] font-black text-[#8A5A32] mt-1 whitespace-nowrap">餅乾攤</span>
+                <span class="text-[9px] font-bold text-[#B08A5A]">起點</span>
+              </div>
+              ${items.map(it => {
+                const isFront = it.group === 'front';
+                const isKoko = it.idx === front;
+                const boxCls = !it.shown
+                  ? 'opacity-20 scale-90 border-dashed border-[#D9C3A3] bg-[#FFFDF7]'
+                  : isKoko
+                    ? 'border-amber-500 bg-amber-100 shadow-sm ring-2 ring-amber-300/70'
+                    : isFront
+                      ? 'border-sky-400 bg-sky-50'
+                      : 'border-emerald-400 bg-emerald-50';
+                return `
+                  <div class="flex flex-col items-center px-0.5 sm:px-2 py-1.5 rounded-xl sm:rounded-2xl border-2 transition-all duration-300 ${boxCls}">
+                    <span class="text-xl sm:text-3xl leading-none">${it.icon}</span>
+                    <span class="text-[10px] sm:text-[11px] font-black mt-1 whitespace-nowrap ${isKoko ? 'text-amber-800' : isFront ? 'text-sky-800' : 'text-emerald-800'}">${it.label}</span>
+                    <span class="text-[9px] sm:text-[10px] font-extrabold text-[#8A5A32] whitespace-nowrap">${it.shown ? `第${it.idx}` : '?'}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex items-center justify-center flex-wrap gap-1.5 text-xs sm:text-sm font-black">
+              <span class="px-2.5 py-0.5 rounded-full ${s >= 1 ? 'bg-sky-100 text-sky-800 border border-sky-300' : 'bg-gray-100 text-gray-400'}">前排到可可：${front} 隻</span>
+              <span class="text-[#7A3B08]">＋</span>
+              <span class="px-2.5 py-0.5 rounded-full ${s >= 2 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-gray-100 text-gray-400'}">可可後面：${behind} 隻</span>
+              ${s >= 3 ? `<span class="text-[#7A3B08]">＝</span><span class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900 border border-amber-400">共 ${total} 隻</span>` : ''}
+            </div>
+          </div>
+          <div class="flex justify-center gap-1.5 flex-wrap">
+            <button type="button" data-q-play class="btn-green-3d px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">▶ 慢速排隊動畫</button>
+            <button type="button" data-q-step="1" class="${s === 1 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs font-black cursor-pointer">① 前 ${front} 隻</button>
+            <button type="button" data-q-step="2" class="${s === 2 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs font-black cursor-pointer">② 後 ${behind} 隻</button>
+            <button type="button" data-q-step="3" class="${s === 3 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs font-black cursor-pointer">③ 合起來</button>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-q-step]').forEach(b => b.addEventListener('click', () => {
+        if (timerId) { clearTimeout(timerId); timerId = null; }
+        MathKit.SoundFX.pop(1);
+        vState.qStep = Number(b.dataset.qStep);
+        draw();
+      }));
+      const playBtn = container.querySelector('[data-q-play]');
+      playBtn.addEventListener('click', () => {
+        if (timerId) { clearTimeout(timerId); timerId = null; }
+        MathKit.SoundFX.click();
+        vState.qStep = 1;
+        draw();
+        const runStep = (next) => {
+          timerId = setTimeout(() => {
+            if (!container.isConnected) return;
+            MathKit.SoundFX.pop(next);
+            vState.qStep = next;
+            draw();
+            if (next < 3) runStep(next + 1);
+            else timerId = null;
+          }, 950);
+        };
+        runStep(2);
+      });
+    };
+    draw();
   }
 
   function renderExprBuilder(container, cfg, vState) {
@@ -10579,6 +10730,7 @@
       case 'block_count': return renderBlockCountLab(container, visualCfg, vState);
       case 'prism_pyramid_lab': return renderPrismPyramidLab(container, visualCfg, vState);
       case 'speed_lab': return renderSpeedLab(container, visualCfg, vState);
+      case 'queue_explain': return renderQueueExplain(container, visualCfg, vState);
       case 'expr_builder': return renderExprBuilder(container, visualCfg, vState);
       case 'circle_lab': return renderCircleLab(container, visualCfg, vState);
       case 'decimal_div_lab': return renderDecimalDivLab(container, visualCfg, vState);

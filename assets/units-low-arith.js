@@ -24,7 +24,7 @@
         {
           id: 'el6_1',
           chapter: '認識二位數與名稱',
-          prompt: '看上方的十位（10元）和個位（1元）！點一點算式 34 ＋ 12 ＝ 46，請問哪一個數字是「被加數」？',
+          prompt: '在加法算式「34 ＋ 12 ＝ 46」中，請問哪一個數字是「被加數」？',
           hint: '原本的數寫在最前面（直式最上面），叫做「被加數」，所以 34 是被加數、12 是加數、46 是和！',
           visual: { kind: 'vertical_arith', mode: 'place_intro', a: 34, sampleB: 12, showTerm: 'add' },
           inputType: 'choice',
@@ -39,7 +39,7 @@
         {
           id: 'el6_2',
           chapter: '錢幣＋直式進位',
-          prompt: '個位對齊個位、十位對齊十位！點「① 滿十進位」看 10 個 1 元換 1 個 10 元，請問 27 ＋ 16 ＝ ？',
+          prompt: '個位對齊個位、十位對齊十位，滿十進位！請問 27 ＋ 16 ＝ ？',
           hint: '個位 7 ＋ 6 ＝ 13，滿 10 進 1 到十位（上方寫小紅 1），十位 1 ＋ 2 ＋ 1 ＝ 4 → 43！',
           visual: { kind: 'vertical_arith', mode: 'coin_vert', a: 27, b: 16, op: '+' },
           inputType: 'number',
@@ -49,7 +49,7 @@
         {
           id: 'el6_3',
           chapter: '錢幣＋直式借位',
-          prompt: '個位 2 不夠減 8！點「① 換錢借位」看十位 4 劃掉變 3、個位上方寫 10。請問 42 − 18 ＝ ？',
+          prompt: '個位 2 不夠減 8，需要跟十位借 1 個十！請問 42 − 18 ＝ ？',
           hint: '借來的 10 先減 8 剩 2，加上原本個位的 2 等於 4；十位 3 − 1 ＝ 2 → 24！',
           visual: { kind: 'vertical_arith', mode: 'coin_vert', a: 42, b: 18, op: '-' },
           inputType: 'number',
@@ -120,7 +120,7 @@
         {
           id: 'el7_1',
           chapter: '認識三位數與百位',
-          prompt: '進入三位數囉！百位代表 100 元。看上圖「136」，它是由幾張 100 元、幾個 10 元、幾個 1 元組成的？',
+          prompt: '進入三位數囉！百位代表 100 元。數字「136」是由幾張 100 元、幾個 10 元、幾個 1 元組成的？',
           hint: '百位是 1（1 張 100 元）、十位是 3（3 個 10 元）、個位是 6（6 個 1 元）！',
           visual: { kind: 'vertical_arith', mode: 'place_intro', a: 136, sampleB: 23, hundreds: true, showTerm: 'add' },
           inputType: 'choice',
@@ -135,7 +135,7 @@
         {
           id: 'el7_2',
           chapter: '錢幣＋十位滿十進百位',
-          prompt: '點「① 滿十進位」或「▶ 慢速播放」！十位滿 10 個十元要換成 1 張 100 元進到百位。68 ＋ 57 ＝ ？',
+          prompt: '十位滿 10 個十元要換成 1 張 100 元進到百位！請問 68 ＋ 57 ＝ ？',
           hint: '個位 8 ＋ 7 ＝ 15（寫 5 進 1），十位 1 ＋ 6 ＋ 5 ＝ 12（寫 2 進 1 到百位）→ 125！',
           visual: { kind: 'vertical_arith', mode: 'coin_vert', a: 68, b: 57, op: '+', hundreds: true },
           inputType: 'number',
@@ -145,7 +145,7 @@
         {
           id: 'el7_3',
           chapter: '錢幣＋向百位借 10 個十',
-          prompt: '十位 2 不夠減 6！點「① 換錢借位」拿 1 張 100 元換 10 個 10 元。請問 125 − 62 ＝ ？',
+          prompt: '十位 2 不夠減 6，要拿 1 張 100 元換成 10 個 10 元借位！請問 125 − 62 ＝ ？',
           hint: '個位 5 − 2 ＝ 3；十位借來 10 個十變成 12，12 − 6 ＝ 6 → 63！',
           visual: { kind: 'vertical_arith', mode: 'coin_vert', a: 125, b: 62, op: '-', hundreds: true },
           inputType: 'number',
@@ -155,7 +155,7 @@
         {
           id: 'el7_4',
           chapter: '核心重點｜連續借位慢速動畫',
-          prompt: '點「▶ 慢速播放」仔細看！個位 3 不夠減 8、十位又是 0：先拿 100 換 10 個十，再拿 1 個十換 10 個一！103 − 28 ＝ ？',
+          prompt: '個位 3 不夠減 8、十位又是 0：先拿 100 換 10 個十，再拿 1 個十換 10 個一！請問 103 − 28 ＝ ？',
           hint: '百位 1 變 0、十位先變 10 再退 1 剩 9、個位借到 10：個位 10 − 8 ＋ 3 ＝ 5，十位 9 − 2 ＝ 7 → 75！',
           visual: { kind: 'vertical_arith', mode: 'coin_vert', a: 103, b: 28, op: '-', hundreds: true },
           inputType: 'number',
@@ -216,7 +216,7 @@
         {
           id: 'ml1_1',
           chapter: '核心觀念｜誰在相加放被乘數',
-          prompt: '點「➕ 再數 1 隻手」！一隻手有 5 根手指，3 隻手是 5＋5＋5（5 的 3 倍）。應該寫成哪一個乘法算式？',
+          prompt: '一隻手有 5 根手指，3 隻手是 5＋5＋5（5 的 3 倍），應該寫成哪一個乘法算式？',
           hint: '是「5」在連續相加，所以被乘數放 5；有 3 隻手（3 倍），乘數放 3 → 寫成 5 × 3！',
           visual: { kind: 'mul_concept', mode: 'group_add', per: 5, groups: 3, iconType: 'fingers' },
           inputType: 'choice',
@@ -231,7 +231,7 @@
         {
           id: 'ml1_2',
           chapter: '認識被乘數、乘數、積',
-          prompt: '一籃橘子有 3 顆，4 籃寫成「3 × 4」。點點上方數字卡片，請問哪一個數字是「被乘數」？',
+          prompt: '一籃橘子有 3 顆，4 籃寫成「3 × 4」。請問哪一個數字是「被乘數」？',
           hint: '每籃 3 顆在相加，寫在乘號前面的是「被乘數 3」，乘號後面是「乘數 4」，結果叫做「積」！',
           visual: { kind: 'mul_concept', mode: 'term_intro', per: 3, groups: 4, iconType: 'oranges', hideProd: true },
           inputType: 'choice',
@@ -246,7 +246,7 @@
         {
           id: 'ml1_3',
           chapter: '2 的乘法｜數筷子',
-          prompt: '一雙筷子有 2 根，點按鈕數出 6 雙筷子（2 × 6）。請問一共有幾根筷子？',
+          prompt: '一雙筷子有 2 根，6 雙筷子（2 × 6）一共有幾根筷子？',
           hint: '2 有 6 個：2、4、6、8、10、12 → 2 × 6 ＝ 12 根！',
           visual: { kind: 'mul_concept', mode: 'group_add', per: 2, groups: 6, iconType: 'chopsticks' },
           inputType: 'number',
@@ -279,7 +279,7 @@
         {
           id: 'ml1_6',
           chapter: '倍數差觀念｜多出幾個 5',
-          prompt: '點「🔍 圈出多出來的部分」！請問「5 × 6」比「5 × 2」多出幾個 5？',
+          prompt: '請問「5 × 6」比「5 × 2」多出幾個 5？',
           hint: '5 × 6 是 6 個 5，5 × 2 是 2 個 5，6 − 2 ＝ 4，所以多出 4 個 5！',
           visual: { kind: 'mul_concept', mode: 'mul_diff', per: 5, big: 6, small: 2, iconType: 'fingers' },
           inputType: 'number',
@@ -380,7 +380,7 @@
         {
           id: 'ml2_6',
           chapter: '倍數差觀念｜多出幾個 7',
-          prompt: '點「🔍 圈出多出來的部分」！請問「7 × 8」比「7 × 5」多出幾個 7？',
+          prompt: '請問「7 × 8」比「7 × 5」多出幾個 7？',
           hint: '7 × 8 是 8 個 7，7 × 5 是 5 個 7，8 − 5 ＝ 3，所以多出 3 個 7！',
           visual: { kind: 'mul_concept', mode: 'mul_diff', per: 7, big: 8, small: 5, iconType: 'days' },
           inputType: 'number',
@@ -466,7 +466,7 @@
         {
           id: 'ml3_5',
           chapter: '位置名稱｜認識「積」',
-          prompt: '乘法算出的結果叫做「積」！看上圖，被乘數是 10、乘數是 8，請問「10 × 8」的積是多少？',
+          prompt: '乘法算出的結果叫做「積」！被乘數是 10、乘數是 8，請問「10 × 8」的積是多少？',
           hint: '10 有 8 個就是 80，所以 10 × 8 ＝ 80（積是 80）！',
           visual: { kind: 'mul_concept', mode: 'term_intro', per: 10, groups: 8, iconType: 'candy_bag', hideProd: true },
           inputType: 'number',
@@ -476,7 +476,7 @@
         {
           id: 'ml3_6',
           chapter: '倍數差觀念｜多出幾個 10',
-          prompt: '點「🔍 圈出多出來的部分」！請問「10 × 6」比「10 × 4」多出幾個 10？',
+          prompt: '請問「10 × 6」比「10 × 4」多出幾個 10？',
           hint: '6 個 10 比 4 個 10 多出 6 − 4 ＝ 2 個 10（也就是多 20）！',
           visual: { kind: 'mul_concept', mode: 'mul_diff', per: 10, big: 6, small: 4, iconType: 'candy_bag' },
           inputType: 'number',

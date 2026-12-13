@@ -130,7 +130,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.25.1"></script>
+  <script defer src="../assets/site-version.js?v=1.26.0"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -186,6 +186,28 @@
     <main id="main-card" class="play-stage-card overflow-hidden px-3.5 py-4 sm:px-7 sm:py-6 min-h-[360px] sm:min-h-[420px] flex flex-col justify-center"></main>
   </div>
 
+  <!-- 動畫與圖解詳解彈窗 -->
+  <div id="explain-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-[#141E28]/65 backdrop-blur-sm">
+    <div class="yaomi-modal-card max-w-xl w-full anim-pop">
+      <div class="yaomi-modal-bar">
+        <div class="min-w-0">
+          <h2 id="explain-modal-title" class="yaomi-modal-title">🎬 動畫與圖解詳解</h2>
+          <p id="explain-modal-sub" class="text-xs sm:text-sm text-[#8A5A32] truncate"></p>
+        </div>
+        <button id="btn-close-explain" type="button" class="yaomi-modal-x" aria-label="關閉詳解">✕</button>
+      </div>
+      <div class="overflow-y-auto max-h-[min(82dvh,680px)] p-4 sm:p-5 space-y-3.5">
+        <div id="explain-visual-stage" class="bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl p-3 sm:p-4"></div>
+        <div id="explain-hint-box" class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-sm sm:text-[15px] leading-relaxed font-bold text-amber-900"></div>
+        <div class="text-center pt-1">
+          <button id="btn-done-explain" type="button" class="btn-amber-3d px-7 py-2.5 rounded-full text-base font-black cursor-pointer">
+            👌 我懂了，回去作答！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 題目目錄彈窗 -->
   <div id="map-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 sm:p-5 bg-[#141E28]/65 backdrop-blur-sm">
     <div class="yaomi-modal-card max-w-lg w-full anim-pop">
@@ -210,14 +232,14 @@
 
   <script src="../assets/shared-kit.js?v=1.20.0"></script>
   <script src="../assets/zhuyin-low.js?v=1.24.0"></script>
-  <script src="../assets/visuals.js?v=1.25.1"></script>
-  <script src="../assets/units-early.js?v=1.21.0"></script>
-  <script src="../assets/units-low-arith.js?v=20261210a"></script>
-  <script src="../assets/units-ops.js?v=1.25.0w"></script>
-  <script src="../assets/units-fractions.js?v=20261208s"></script>
-  <script src="../assets/units-decimals.js?v=20261208t"></script>
-  <script src="../assets/units-geometry.js?v=1.25.1"></script>
-  <script src="../assets/units-circles.js?v=20261208b"></script>
+  <script src="../assets/visuals.js?v=1.26.0"></script>
+  <script src="../assets/units-early.js?v=1.26.0"></script>
+  <script src="../assets/units-low-arith.js?v=1.26.0"></script>
+  <script src="../assets/units-ops.js?v=1.26.0"></script>
+  <script src="../assets/units-fractions.js?v=1.26.0"></script>
+  <script src="../assets/units-decimals.js?v=1.26.0"></script>
+  <script src="../assets/units-geometry.js?v=1.26.0"></script>
+  <script src="../assets/units-circles.js?v=1.26.0"></script>
   <script>
     (function () {
       'use strict';
@@ -339,6 +361,7 @@
       }
 
       function goToMission(idx) {
+        if (typeof closeExplainModal === 'function') closeExplainModal();
         state.screen = 'mission';
         state.missionIdx = Math.max(0, Math.min(MISSIONS.length - 1, idx));
         const m = MISSIONS[state.missionIdx];
@@ -689,7 +712,35 @@
         `;
       }
 
+      const INLINE_INPUT_TYPES = new Set([
+        'pie_select', 'egg_select', 'grid_select', 'shape_sort', 'shape_craft',
+        'solid_stack', 'time_order', 'clock_place', 'table_fill', 'dice_fill'
+      ]);
+      function needsInlineVisual(m) {
+        if (!m || !m.visual) return false;
+        if (m.inlineVisual === true) return true;
+        if (m.inlineVisual === false) return false;
+        if (INLINE_INPUT_TYPES.has(m.inputType)) return true;
+        const k = m.visual.kind, mode = m.visual.mode;
+        if (k === 'expr_builder') return true;
+        if (['count_scene', 'order_line', 'compare_count', 'length_compare', 'block_count'].includes(k)) return true;
+        if (k === 'shape_explore' && (mode === 'compare' || mode === 'count_scene')) return true;
+        if (k === 'cube_lab' && (mode === 'net_opposite' || mode === 'dice_net')) return true;
+        if (k === 'prism_pyramid_lab' && mode === 'naming') return true;
+        if (k === 'time_day_cycle' && m.id !== 'el5_6') return true;
+        if (['fl1_1', 'dl1_1', 'dm1_1'].includes(m.id)) return true;
+        return false;
+      }
+
+      function getExplainVisual(m) {
+        if (!m) return null;
+        if (m.explainVisual) return m.explainVisual;
+        if (m.visual && !needsInlineVisual(m)) return m.visual;
+        return null;
+      }
+
       function buildAnswerArea(m, isSolved) {
+        const hasExplainModal = !!getExplainVisual(m);
         if (m.inputType === 'choice') {
           return `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -703,7 +754,12 @@
                 `;
               }).join('')}
             </div>
-            ${!isSolved ? `<div class="text-center"><button id="btn-hint" type="button" class="btn-cream min-h-[42px] px-5 py-2 rounded-full text-sm font-extrabold cursor-pointer">💡 可可提示</button></div>` : ''}
+            ${(!isSolved || hasExplainModal) ? `
+              <div class="flex items-center justify-center gap-2 flex-wrap">
+                ${hasExplainModal ? `<button id="btn-explain" type="button" class="btn-cream min-h-[44px] px-5 py-2 rounded-full text-sm font-black text-[#7A3B08] cursor-pointer">🎬 點我詳解</button>` : ''}
+                ${!isSolved ? `<button id="btn-hint" type="button" class="btn-cream min-h-[44px] px-5 py-2 rounded-full text-sm font-extrabold cursor-pointer">💡 可可提示</button>` : ''}
+              </div>
+            ` : ''}
           `;
         }
 
@@ -818,15 +874,23 @@
               <p class="low-prompt-text text-base sm:text-lg font-extrabold text-[#5C3310] leading-loose">${fmt(m.prompt)}</p>
             </div>
 
-            <!-- 互動教具區（文字素養題顯示精簡讀題提示條，不留空白框） -->
-            ${m.visual
+            <!-- 互動教具區（僅在題目或作答確實需要時內嵌；其餘動畫圖解收納至「🎬 點我詳解」彈窗） -->
+            ${m.visual && needsInlineVisual(m)
               ? `<div id="visual-stage" class="bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl p-3 sm:p-4"></div>`
-              : `<div class="rounded-2xl bg-[#EEF9F7] border-2 border-[#9AD5CA] px-3.5 py-2.5 text-center text-sm font-extrabold text-[#0F6A5A]">📖 ${fmt('生活文字素養題・仔細讀一讀題目裡的線索再作答喔！')}</div>`}
+              : ''}
 
             <!-- 作答區 -->
             <div id="answer-box-wrap" class="space-y-3">
               ${buildAnswerArea(m, isSolved)}
             </div>
+
+            ${getExplainVisual(m) && m.inputType !== 'choice' ? `
+              <div class="text-center">
+                <button id="btn-explain" type="button" class="btn-cream min-h-[44px] px-5 py-2 rounded-full text-sm font-black text-[#7A3B08] cursor-pointer">
+                  🎬 點我詳解（動畫與圖解）
+                </button>
+              </div>
+            ` : ''}
 
             <!-- 提示區（原地開關） -->
             <div id="hint-slot" class="${state.showHint ? '' : 'hidden'} bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-[15px] leading-loose font-bold text-amber-900 anim-fade">
@@ -855,9 +919,18 @@
           </div>
         `;
 
-        // 渲染互動教具
+        // 渲染互動教具（僅內嵌題目直接顯示；其餘點擊「🎬 點我詳解」於彈窗渲染）
         const vContainer = document.getElementById('visual-stage');
-        if (vContainer && m.visual) MathVisuals.renderVisual(vContainer, m.visual, state.vState);
+        if (vContainer && m.visual && needsInlineVisual(m)) MathVisuals.renderVisual(vContainer, m.visual, state.vState);
+
+        // 綁定「🎬 點我詳解」動畫與圖解彈窗
+        const explainBtn = document.getElementById('btn-explain');
+        if (explainBtn) {
+          explainBtn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            openExplainModal(m);
+          });
+        }
 
         // 屋簷招牌列按鈕（回封面 / 切題）
         const roofCover = document.getElementById('btn-roof-cover');
@@ -1127,7 +1200,9 @@
               if (!raw) { markWrong('請先填入答案喔！'); return; }
               const res = MathKit.checkMathMatch(raw, m.answer);
               if (res.ok) markCorrect(m, document.getElementById('btn-check-num'));
-              else markWrong(`差一點點喔！${raw} 不太對，可以利用上方教具觀察或按「💡 提示」！`);
+              else markWrong(m.visual && !needsInlineVisual(m)
+                ? `差一點點喔！${raw} 不太對，點「🎬 點我詳解」看動畫圖解再試試看！`
+                : `差一點點喔！${raw} 不太對，可以利用上方教具觀察或按「💡 提示」！`);
             };
             document.getElementById('btn-check-num').addEventListener('click', verifyNum);
             wireKeypad(['num-input']);
@@ -1215,6 +1290,40 @@
         render();
       }
 
+      function openExplainModal(m) {
+        const ev = getExplainVisual(m);
+        if (!m || !ev) return;
+        const modal = document.getElementById('explain-modal');
+        const sub = document.getElementById('explain-modal-sub');
+        const stage = document.getElementById('explain-visual-stage');
+        const hintBox = document.getElementById('explain-hint-box');
+        if (sub) sub.textContent = `${UNIT.icon} ${m.chapter}`;
+        if (hintBox) {
+          if (m.hint) {
+            hintBox.classList.remove('hidden');
+            hintBox.innerHTML = `💡 <b>概念重點：</b>${fmt(m.hint)}`;
+          } else {
+            hintBox.classList.add('hidden');
+          }
+        }
+        stage.innerHTML = '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        MathVisuals.renderVisual(stage, ev, state.vState);
+      }
+
+      function closeExplainModal() {
+        const modal = document.getElementById('explain-modal');
+        const stage = document.getElementById('explain-visual-stage');
+        if (stage) stage.innerHTML = '';
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-close-explain').addEventListener('click', () => { MathKit.SoundFX.click(); closeExplainModal(); });
+      document.getElementById('btn-done-explain').addEventListener('click', () => { MathKit.SoundFX.click(); closeExplainModal(); });
+      document.getElementById('explain-modal').addEventListener('click', e => { if (e.target.id === 'explain-modal') closeExplainModal(); });
+
       document.getElementById('btn-map').addEventListener('click', () => { MathKit.SoundFX.click(); openMap(); });
       document.getElementById('btn-close-map').addEventListener('click', () => { MathKit.SoundFX.click(); closeMap(); });
       document.getElementById('map-modal').addEventListener('click', e => { if (e.target.id === 'map-modal') closeMap(); });
@@ -1225,6 +1334,12 @@
 
       // 桌機實體鍵盤快捷輸入（不影響手機免跳鍵盤體驗）
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const ex = document.getElementById('explain-modal');
+          if (ex && !ex.classList.contains('hidden')) { closeExplainModal(); return; }
+          const mp = document.getElementById('map-modal');
+          if (mp && !mp.classList.contains('hidden')) { closeMap(); return; }
+        }
         if (state.screen !== 'mission') return;
         const m = MISSIONS[state.missionIdx];
         if (!m || state.solved[m.id]) return;

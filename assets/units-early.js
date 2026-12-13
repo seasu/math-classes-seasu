@@ -140,6 +140,7 @@
         prompt: '小動物們排成一列領餅乾！可可從前面數是第 3 個，可可後面還有 2 隻小動物，請問一共有幾隻小動物在排隊？',
         hint: '從前面數到可可是 3 隻（包含可可自己），再加上後面的 2 隻：3 ＋ 2 ＝ 5 隻喔！',
         visual: { kind: 'expr_builder', nums: ['3', '2', '1'], ops: ['＋', '−'], targetVal: 5 },
+        explainVisual: { kind: 'queue_explain', front: 3, behind: 2, frontIcons: ['🐰', '🐶', '🐱'], behindIcons: ['🦊', '🐼'] },
         inputType: 'number',
         unit: '隻',
         answer: 5,
@@ -425,7 +426,7 @@
       {
         id: 'el4_2',
         chapter: '滿十換十元（進位）',
-        prompt: '錢包有 17 元，再存進 5 元，一共有幾元？（點按鈕把 10 個 1 元換成 10 元！）',
+        prompt: '錢包有 17 元，再存進 5 元，一共有幾元？',
         hint: '7 個 1 元加 5 個 1 元有 12 個，10 個換成 1 個 10 元後，變成 2 個 10 元和 2 個 1 元＝ 22 元！',
         visual: { kind: 'coin_calc', op: 'add', a: 17, b: 5 },
         inputType: 'number',
@@ -447,7 +448,7 @@
       {
         id: 'el4_4',
         chapter: '二位數進位變三十',
-        prompt: '存錢筒原有 14 元，再放進 16 元，現在一共有幾元？（試著點換錢鈕！）',
+        prompt: '存錢筒原有 14 元，再放進 16 元，現在一共有幾元？',
         hint: '4 個 1 元加 6 個 1 元剛好滿 10 個，換成 1 個 10 元，十元區共有 3 個 10 元＝ 30 元！',
         visual: { kind: 'coin_calc', op: 'add', a: 14, b: 16 },
         inputType: 'number',
@@ -458,7 +459,7 @@
       {
         id: 'el4_5',
         chapter: '十元換開來（借位）',
-        prompt: '可可有 23 元，買點心花了 6 元，還剩下幾元？（先點換 1 元再付錢喔！）',
+        prompt: '可可有 23 元，買點心花了 6 元，還剩下幾元？',
         hint: '1 元只有 3 個不夠付 6 元，先拿 1 個 10 元換成 10 個 1 元，變成 1 個 10 元和 13 個 1 元，付掉 6 元剩 17 元！',
         visual: { kind: 'coin_calc', op: 'sub', a: 23, b: 6 },
         inputType: 'number',

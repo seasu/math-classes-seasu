@@ -91,7 +91,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl1_5',
         chapter: '動手切割：剪開正方形',
-        prompt: '按上面的「✂️ 沿對角斜線剪」剪剪看！把一張正方形色紙沿著對角斜線剪一刀，會變成什麼圖形？',
+        prompt: '把一張正方形色紙沿著對角斜線剪一刀，會變成什麼圖形？',
         hint: '點一下「沿對角斜線剪」，你會看到正方形裂開變成 2 個一模一樣的三角形喔！',
         visual: { kind: 'shape_explore', mode: 'cut' },
         inputType: 'choice',
@@ -156,7 +156,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl2_1',
         chapter: '平面和立體哪裡不一樣？',
-        prompt: '先比較上面兩張圖！哪一種東西「拿在手裡胖胖的、有厚度、佔空間」，是真正的「立體形體」？',
+        prompt: '哪一種東西「拿在手裡胖胖的、有厚度、佔空間」，是真正的「立體形體」？',
         hint: '畫在紙上扁扁薄薄、沒有厚度的是「平面圖形」；拿在手裡胖胖的、有厚度又佔空間的是「立體形體」喔！',
         visual: { kind: 'solid_lab', mode: 'flat_vs_3d' },
         inputType: 'choice',
@@ -171,7 +171,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl2_2',
         chapter: '認識「平平的面」與「彎曲的面」',
-        prompt: '點上方切換四種立體形體觀察！哪一種立體形體「同時有平平的面，又有彎曲的面」？',
+        prompt: '哪一種立體形體「同時有平平的面，又有彎曲的面」？',
         hint: '正方體和長方體全部都是平平的面；球全部都是彎曲的面；只有圓柱上下有兩個平平的圓面、中間有一圈彎曲的面！',
         visual: { kind: 'solid_lab', mode: 'faces' },
         inputType: 'choice',
@@ -187,7 +187,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl2_3',
         chapter: '斜坡滾動實驗室（動畫觀察）',
-        prompt: '切換四種物品按「▶️ 放上斜坡試試看！」看看誰會一路滾下來！為什麼足球和躺著的罐頭特別「容易滾動」？',
+        prompt: '把足球和躺著的罐頭放上斜坡會一路滾下來，為什麼它們特別「容易滾動」？',
         hint: '看看滾動動畫：有「彎曲的面」碰著斜坡就會順順滾下去；全部都是「平平的面」就會穩穩停在斜坡上！',
         visual: { kind: 'solid_lab', mode: 'roll_sim' },
         inputType: 'choice',
@@ -293,7 +293,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl3_1',
         chapter: '正方體與「兩種」長方體',
-        prompt: '點上方三個按鈕轉轉看！長方體有兩種：一種是「3 組長方形」，另一種長條餅乾盒是哪幾種面組成的？',
+        prompt: '長方體有兩種：一種是「3 組長方形」，另一種長條餅乾盒是哪幾種面組成的？',
         hint: '點「長方體②（2 正方＋4 長方）」看看：左右兩頭是 2 個一樣大的正方形，中間圍一圈是 4 個一樣大的長方形喔！',
         visual: { kind: 'cube_lab', mode: 'types' },
         inputType: 'choice',
@@ -308,7 +308,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl3_2',
         chapter: '透視骨架圖：數數有幾個頂點',
-        prompt: '點上面透視骨架的圓點做記號（還可以左右轉動骨架看背面）！正方體和長方體一共有幾個「頂點」？',
+        prompt: '正方體和長方體一共有幾個「頂點」？',
         hint: '上面有 4 個尖尖的角（頂點），下面也有 4 個頂點，4 ＋ 4 ＝ 8 個頂點喔！',
         visual: { kind: 'cube_lab', mode: 'skeleton', focus: 'vertices' },
         inputType: 'number',
@@ -319,7 +319,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl3_3',
         chapter: '透視骨架圖：數數有幾條邊',
-        prompt: '點骨架上的棒子數數看，也可以按「🌈 按長寬高分色」！正方體和長方體一共有幾條「邊」？',
+        prompt: '正方體和長方體一共有幾條「邊」？',
         hint: '按長寬高分成 3 種顏色：紅色 4 條 ＋ 藍色 4 條 ＋ 綠色 4 條 ＝ 12 條邊喔！',
         visual: { kind: 'cube_lab', mode: 'skeleton', focus: 'edges' },
         inputType: 'number',
@@ -330,7 +330,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl3_4',
         chapter: '翻動立體積木：數數有幾個面',
-        prompt: '用手指拖曳或按方向鈕翻轉上面的立體積木，把每一個面都點出星星！正方體和長方體一共有幾個「面」？',
+        prompt: '正方體和長方體一共有幾個「面」？',
         hint: '上、下、前、後、左、右各 1 個面，加起來一共有 6 個面喔！',
         visual: { kind: 'cube_lab', mode: 'spin_faces' },
         inputType: 'number',
@@ -341,7 +341,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl3_5',
         chapter: '裁開展開圖：由立體展開成平面！',
-        prompt: '點上方切換 5 種形體（正方體十字型、階梯型、3-3 型與兩種長方體），並按「✂️ 慢速裁開成展開圖！」觀察由立體轉成平面！同一個正方體能剪出幾種展開圖？',
+        prompt: '沿著不同的邊把正方體剪開攤平，同一個正方體一共能剪出幾種不同的展開圖？',
         hint: '從不同條邊剪開，正方體可以由立體展開成十字型、階梯型、3-3 型等多種不同形狀的展開圖（全部都是 6 個正方形）喔！',
         visual: { kind: 'cube_lab', mode: 'net_unfold' },
         inputType: 'choice',
@@ -486,7 +486,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm2_1',
         chapter: '認識角度：銳角、直角、鈍角',
-        prompt: '點上方按鈕比較三種角！如果一個角量起來是「130°」（比 90° 大、小於 180°），它是哪一種角？',
+        prompt: '如果一個角量起來是「130°」（比 90° 大、小於 180°），它是哪一種角？',
         hint: '以 90° 直角為基準：小於 90° 是銳角、剛好 90° 是直角、大於 90° 且小於 180° 是鈍角！',
         visual: { kind: 'geo_mid_lab', topic: 'angles' },
         inputType: 'choice',
@@ -501,7 +501,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm2_2',
         chapter: '平行與垂直的定義',
-        prompt: '看上圖比較兩種直線關係！如果兩條直線「同時垂直於同一條直線，間距處處相等且永不相交」，它們是什麼關係？',
+        prompt: '如果兩條直線「同時垂直於同一條直線，間距處處相等且永不相交」，它們是什麼關係？',
         hint: '相交成 90° 直角叫「互相垂直（⊥）」；同垂直於一條直線、間距處處相等永不相交叫「互相平行（∥）」！',
         visual: { kind: 'geo_mid_lab', topic: 'lines' },
         inputType: 'choice',
@@ -516,7 +516,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm2_3',
         chapter: '三角形內角和 180° 與角數上限',
-        prompt: '點「✂️ 剪下三個內角拼成一直線」！因為三角形內角和永遠是 180°，一個三角形「最多」會有幾個直角或幾個鈍角？',
+        prompt: '因為三角形內角和永遠是 180°，一個三角形「最多」會有幾個直角或幾個鈍角？',
         hint: '如果出現 2 個直角光兩角就 90°＋90°＝180°，第三角會變 0° 拼不成三角形！鈍角更大也一樣，所以最多都只有 1 個！',
         visual: { kind: 'geo_mid_lab', topic: 'tri_sum' },
         inputType: 'choice',
@@ -531,7 +531,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm2_4',
         chapter: '六大三角形大百科（邊長與角度）',
-        prompt: '點上方 6 種三角形卡片觀察！哪一種三角形「同時有兩條相等的邊、1 個 90° 直角，且兩個底角各是 45°」？',
+        prompt: '哪一種三角形「同時有兩條相等的邊、1 個 90° 直角，且兩個底角各是 45°」？',
         hint: '正三角形 3 角都是 60°；等腰三角形兩腰對出去的兩底角相等；當頂角剛好是 90° 就是「等腰直角三角形」（90°、45°、45°）！',
         visual: { kind: 'geo_mid_lab', topic: 'triangles' },
         inputType: 'choice',
@@ -568,7 +568,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm2_7',
         chapter: '五大四邊形詳解（邊長・角度・平行）',
-        prompt: '點上方切換 5 種四邊形觀察性質！哪一種四邊形「四條邊都一樣長，兩雙對邊平行，但四個角不一定是直角」？',
+        prompt: '哪一種四邊形「四條邊都一樣長，兩雙對邊平行，但四個角不一定是直角」？',
         hint: '正方形與菱形都是 4 邊等長，但正方形必須有 4 個 90° 直角，菱形則是對角相等、不一定是直角喔！',
         visual: { kind: 'geo_mid_lab', topic: 'quad_5' },
         inputType: 'choice',
@@ -584,7 +584,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm2_8',
         chapter: '對角線如何分割五大四邊形',
-        prompt: '在上面切換 5 種四邊形並按「✂️ 沿對角線剪開」觀察！沿「正方形」的一條對角線剪開，會分割成哪兩個全等三角形？',
+        prompt: '沿「正方形」的一條對角線剪開，會分割成哪兩個全等三角形？',
         hint: '正方形 4 邊等長又有直角，沿對角線剪開剛好得到 2 個全等的「等腰直角三角形」（菱形則變 2 個等腰三角形、長方形變 2 個直角三角形）！',
         visual: { kind: 'geo_mid_lab', topic: 'quad_diag' },
         inputType: 'choice',
@@ -599,7 +599,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm2_9',
         chapter: '四邊形家族包含關係',
-        prompt: '看上面的「四邊形家族關係表」！哪一種四邊形最特別，同時滿足了長方形、菱形與平行四邊形的所有性質？',
+        prompt: '在四邊形家族中，哪一種四邊形最特別，同時滿足了長方形、菱形與平行四邊形的所有性質？',
         hint: '4 邊等長（滿足菱形）＋ 4 個直角（滿足長方形）＋ 2 雙對邊平行（滿足平行四邊形），就是正方形！',
         visual: { kind: 'geo_mid_lab', topic: 'quad_family' },
         inputType: 'choice',
@@ -654,7 +654,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm1_1',
         chapter: '認識周長',
-        prompt: '點點「📏 看外圍周長」按鈕！這個長 5 公分、寬 3 公分的長方形，周長是幾公分？',
+        prompt: '一個長 5 公分、寬 3 公分的長方形，外圍「周長」是幾公分？',
         hint: '周長是外圍四條紅線加起來：(5 + 3) × 2 ＝ 16 公分！',
         visual: { kind: 'grid_geo', w: 5, h: 3, defaultView: 'perimeter' },
         inputType: 'number',
@@ -665,7 +665,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm1_2',
         chapter: '認識面積',
-        prompt: '再點點「🟩 看內部面積」！同一個長 5 公分、寬 3 公分的長方形，面積是多少平方公分？',
+        prompt: '同一個長 5 公分、寬 3 公分的長方形，內部「面積」是多少平方公分？',
         hint: '面積是裡面總共有幾個綠色小方格：5 × 3 ＝ 15 平方公分！',
         visual: { kind: 'grid_geo', w: 5, h: 3, defaultView: 'area' },
         inputType: 'number',
@@ -750,7 +750,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gh1_1',
         chapter: '🔺 三角形面積',
-        prompt: '點點看「✨ 補成長方形看看」！這個底 10 cm、高 6 cm 的三角形，面積是多少平方公分？',
+        prompt: '一個底 10 cm、高 6 cm 的三角形，面積是多少平方公分？',
         hint: '三角形面積是等底等高長方形的一半：底 × 高 ÷ 2 ＝ 10 × 6 ÷ 2 ＝ 30！',
         visual: { kind: 'shape_area', shape: 'triangle', base: 10, height: 6, apexRatio: 0.38, rectW: 170, rectH: 92 },
         inputType: 'number',
@@ -783,7 +783,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gh1_4',
         chapter: '⏢ 梯形面積',
-        prompt: '按「✨ 倒拼成大平行四邊形」觀察！上底 6 cm、下底 10 cm、高 5 cm 的梯形，面積是多少平方公分？',
+        prompt: '一個上底 6 cm、下底 10 cm、高 5 cm 的梯形，面積是多少平方公分？',
         hint: '梯形面積 ＝ (上底 ＋ 下底) × 高 ÷ 2 ＝ (6 + 10) × 5 ÷ 2 ＝ 16 × 5 ÷ 2 ＝ 40！',
         visual: { kind: 'shape_area', shape: 'trapezoid', top: 6, bottom: 10, height: 5 },
         inputType: 'number',
@@ -848,7 +848,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gh2_1',
         chapter: '柱體 vs 錐體的差異',
-        prompt: '點上方「🔄 360° 旋轉對照」與「✨ 分開底面與側面」觀察！關於「柱體」和「錐體」的差異，哪一個說法完全正確？',
+        prompt: '關於「柱體」和「錐體」的差異，哪一個說法完全正確？',
         hint: '柱體像柱子一樣，有上下 2 個全等的底面、側面是長方形或正方形；錐體頂端尖尖的，只有 1 個底面、側面全部是三角形！',
         visual: { kind: 'prism_pyramid_lab', mode: 'compare' },
         inputType: 'choice',
@@ -927,7 +927,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gh2_6',
         chapter: '圓柱側面展開慢速動畫',
-        prompt: '按下「✂️ 慢速展開圓柱側面！」仔細看這段慢動作（也可以拖動拉桿反覆看）：圓柱的側面展開後是什麼圖形？紅線標出的「長」剛好等於什麼？',
+        prompt: '圓柱的側面展開後是什麼圖形？展開後長方形的「長」剛好等於圓柱的什麼？',
         hint: '圓柱側面攤平後是一個「長方形」，原本包住底面圓周的那條紅線拉直後，剛好就是長方形的「長 ＝ 底面圓周長」！',
         visual: { kind: 'prism_pyramid_lab', mode: 'cylinder_unfold' },
         inputType: 'choice',
@@ -942,7 +942,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gh2_7',
         chapter: '圓錐側面展開慢速動畫',
-        prompt: '按下「✂️ 慢速展開圓錐側面！」仔細看慢動作：圓錐的側面展開後是什麼圖形？紅線標出的彎彎「弧長」剛好等於什麼？',
+        prompt: '圓錐的側面展開後是什麼圖形？展開後彎彎的「弧長」剛好等於圓錐的什麼？',
         hint: '圓錐側面從頂點剪開攤平後是一個「扇形」，原本緊貼底面圓的紅線邊緣，展開後剛好就是扇形的「弧長 ＝ 底面圓周長」！',
         visual: { kind: 'prism_pyramid_lab', mode: 'cone_unfold' },
         inputType: 'choice',
@@ -957,7 +957,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gh2_8',
         chapter: '圓柱側面面積計算①（動畫觀察）',
-        prompt: '按「✂️ 慢速展開看長方形面積！」看看：這個圓柱的底面圓周長是 20 公分、柱高是 8 公分，請問圓柱的「側面面積」是多少平方公分？',
+        prompt: '一個圓柱的底面圓周長是 20 公分、柱高是 8 公分，請問這個圓柱的「側面面積」是多少平方公分？',
         hint: '圓柱側面展開是一個「長 20 公分、寬 8 公分」的長方形，面積 ＝ 底面圓周長 × 柱高 ＝ 20 × 8 ＝ 160 平方公分！',
         visual: { kind: 'prism_pyramid_lab', mode: 'cylinder_area', circumference: 20, height: 8, unit: '公分' },
         inputType: 'number',
@@ -968,7 +968,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gh2_9',
         chapter: '圓柱側面面積計算②（飲料罐包裝紙）',
-        prompt: '飲料罐側面貼滿一整圈不重疊的包裝紙！已知底面圓周長是 31.4 公分、柱高是 10 公分（可按慢速展開觀察），這張側面包裝紙的面積是多少平方公分？',
+        prompt: '飲料罐側面貼滿一整圈不重疊的包裝紙！已知底面圓周長是 31.4 公分、柱高是 10 公分，這張側面包裝紙的面積是多少平方公分？',
         hint: '包裝紙展開後就是長 31.4 公分、寬 10 公分的長方形：側面面積 ＝ 31.4 × 10 ＝ 314 平方公分！',
         visual: { kind: 'prism_pyramid_lab', mode: 'cylinder_area', circumference: 31.4, height: 10, unit: '公分' },
         inputType: 'number',

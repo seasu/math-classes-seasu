@@ -65,7 +65,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.25.1"></script>
+  <script defer src="../assets/site-version.js?v=1.26.0"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -152,6 +152,28 @@
   </div>
 
   <!-- Chapter Badge Popup Modal -->
+  <!-- 資優動畫與圖解詳解彈窗 -->
+  <div id="gifted-explain-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-[#141E28]/65 backdrop-blur-sm">
+    <div class="yaomi-modal-card max-w-xl w-full anim-pop">
+      <div class="yaomi-modal-bar">
+        <div class="min-w-0">
+          <h2 class="yaomi-modal-title">🎬 動畫與圖解詳解</h2>
+          <p id="gifted-explain-sub" class="text-xs sm:text-sm text-[#8A5A32] truncate"></p>
+        </div>
+        <button id="btn-close-g-explain" type="button" class="yaomi-modal-x" aria-label="關閉詳解">✕</button>
+      </div>
+      <div class="overflow-y-auto max-h-[min(82dvh,680px)] p-4 sm:p-5 space-y-3.5">
+        <div id="gifted-explain-slot" class="bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl p-3 sm:p-4"></div>
+        <div id="gifted-explain-hint" class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-sm sm:text-[15px] leading-relaxed font-bold text-amber-900"></div>
+        <div class="text-center pt-1">
+          <button id="btn-done-g-explain" type="button" class="btn-amber-3d px-7 py-2.5 rounded-full text-base font-black cursor-pointer">
+            👌 我懂了，回去作答！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="badge-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-5 bg-[#141E28]/65 backdrop-blur-sm">
     <div class="yaomi-modal-card max-w-sm w-full anim-pop">
       <div class="yaomi-modal-bar">
@@ -176,7 +198,7 @@
   </div>
 
   <script src="../assets/shared-kit.js?v=1.24.0"></script>
-  <script src="../assets/visuals.js?v=1.24.0"></script>
+  <script src="../assets/visuals.js?v=1.26.0"></script>
   <script>
     /* =====================================================================
        1. CUTE VECTOR CALICO CAT MASCOT (Style D)
@@ -608,6 +630,7 @@
     }
 
     function goToMission(idx) {
+      if (typeof closeGiftedExplain === 'function') closeGiftedExplain();
       state.screen = 'mission';
       state.missionIdx = Math.max(0, Math.min(MISSIONS.length - 1, idx));
       const m = MISSIONS[state.missionIdx];
@@ -932,6 +955,34 @@
       wireVisualEvents(m);
     }
 
+    const COLLAPSED_GIFTED_IDS = new Set(['match_10', 'match_51', 'age_sum30', 'age_3x', 'age_bro20', 'three_lock']);
+    function isCollapsedGiftedVisual(m) {
+      return !!(m && COLLAPSED_GIFTED_IDS.has(m.id));
+    }
+    function openGiftedExplain(m) {
+      if (!m) return;
+      const modal = document.getElementById('gifted-explain-modal');
+      const sub = document.getElementById('gifted-explain-sub');
+      const slot = document.getElementById('gifted-explain-slot');
+      const hintBox = document.getElementById('gifted-explain-hint');
+      const ch = getChapter(m.chapter);
+      if (sub && ch) sub.textContent = `${ch.badgeIcon} ${ch.name}`;
+      if (hintBox) {
+        if (m.hint) { hintBox.classList.remove('hidden'); hintBox.innerHTML = `💡 <b>概念重點：</b>${m.hint}`; }
+        else hintBox.classList.add('hidden');
+      }
+      slot.innerHTML = `<div id="visual-stage">${buildVisualHTML(m)}</div>`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      wireVisualEvents(m);
+    }
+    function closeGiftedExplain() {
+      const modal = document.getElementById('gifted-explain-modal');
+      const slot = document.getElementById('gifted-explain-slot');
+      if (slot) slot.innerHTML = '';
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
     /* ---------- SINGLE-MISSION STORYBOOK SCREEN ---------- */
     function renderMission(card, m) {
       const ch = getChapter(m.chapter);
@@ -941,7 +992,8 @@
       state.animateMissionEnter = false;
       state.animateCheer = false;
 
-      const visualHTML = buildVisualHTML(m);
+      const collapseVis = isCollapsedGiftedVisual(m);
+      const visualHTML = collapseVis ? '' : buildVisualHTML(m);
 
       // Build answer area
       let answerHTML = '';
@@ -983,15 +1035,24 @@
             </div>
           </div>
 
+          ${collapseVis ? '' : `
           <!-- Interactive Manipulative Stage -->
           <div id="visual-stage" class="bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl p-3 sm:p-4">
             ${visualHTML}
-          </div>
+          </div>`}
 
           <!-- Answer Input / Interactive Choice Area -->
           <div id="answer-box-wrap" class="space-y-3">
             ${answerHTML}
           </div>
+
+          ${collapseVis ? `
+            <div class="text-center">
+              <button id="btn-g-explain" type="button" class="btn-cream min-h-[44px] px-5 py-2 rounded-full text-sm font-black text-[#7A3B08] cursor-pointer">
+                🎬 點我詳解（動畫與圖解）
+              </button>
+            </div>
+          ` : ''}
 
           <!-- Hint Bubble (toggled in place without re-rendering) -->
           <div id="hint-slot" class="${state.showHint ? '' : 'hidden'} bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-[15px] leading-relaxed font-bold text-amber-900 anim-fade">
@@ -1028,7 +1089,9 @@
       `;
 
       // Wire events
-      wireVisualEvents(m);
+      if (!collapseVis) wireVisualEvents(m);
+      const gExpBtn = document.getElementById('btn-g-explain');
+      if (gExpBtn) gExpBtn.addEventListener('click', () => { SoundFX.click(); openGiftedExplain(m); });
       wireAnswerEvents(m, isSolved);
 
       const nextBtn = document.getElementById('btn-go-next-mission');
@@ -1941,6 +2004,15 @@
     document.getElementById('btn-map').addEventListener('click', () => { SoundFX.click(); openMapModal(); });
     document.getElementById('btn-close-map').addEventListener('click', () => { SoundFX.click(); closeMapModal(); });
     document.getElementById('map-modal').addEventListener('click', e => { if (e.target.id === 'map-modal') closeMapModal(); });
+    document.getElementById('btn-close-g-explain').addEventListener('click', () => { SoundFX.click(); closeGiftedExplain(); });
+    document.getElementById('btn-done-g-explain').addEventListener('click', () => { SoundFX.click(); closeGiftedExplain(); });
+    document.getElementById('gifted-explain-modal').addEventListener('click', e => { if (e.target.id === 'gifted-explain-modal') closeGiftedExplain(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const mEl = document.getElementById('gifted-explain-modal');
+        if (mEl && !mEl.classList.contains('hidden')) closeGiftedExplain();
+      }
+    });
     document.getElementById('btn-reset').addEventListener('click', resetAllGame);
 
     document.getElementById('btn-sound').addEventListener('click', (e) => {

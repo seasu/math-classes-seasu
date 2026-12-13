@@ -22,7 +22,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'cm1_1',
         chapter: '認識圓的各部位',
-        prompt: '點點下方按鈕觀察圓心、圓周、半徑與直徑！請問「通過圓心，且兩端都在圓周上」的線段叫做什麼？',
+        prompt: '在一個圓中，「通過圓心，且兩端都在圓周上」的線段叫做什麼？',
         hint: '從圓心連到圓周叫「半徑」，而穿過圓心、兩端都在圓周上的最長線段叫做「直徑」！',
         visual: { kind: 'circle_lab', mode: 'parts', showNonDiameter: false },
         inputType: 'choice',
@@ -38,7 +38,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'cm1_2',
         chapter: '圓的條件與數量',
-        prompt: '觀察圖中「沒有通過圓心」的紅虛線不是直徑！請問同一個圓裡，一共有幾個圓心、幾條直徑？',
+        prompt: '沒有通過圓心的線段就不是直徑喔！請問同一個圓裡，一共有幾個圓心、幾條直徑？',
         hint: '點點看「✨ 轉一轉看數量」按鈕！圓心正中央只有 1 個，但只要通過圓心就可以畫出「無限多條」直徑和半徑喔！',
         visual: { kind: 'circle_lab', mode: 'parts', showNonDiameter: true },
         inputType: 'choice',
@@ -65,7 +65,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'cm1_4',
         chapter: '動畫探索：圓周長與直徑',
-        prompt: '按下「▶ 滾動一圈量圓周！」觀察輪子滾完一整圈的長度！請問圓周長大約是直徑的幾倍？',
+        prompt: '把輪子滾動一整圈量出圓周長，請問「圓周長」大約是「直徑」的幾倍？',
         hint: '看金色圓周展開在尺上：超過 1 倍、2 倍、3 倍直徑，停在「3 倍多一點」的位置喔！',
         visual: { kind: 'circle_lab', mode: 'roll_pi', showExactPi: false },
         inputType: 'choice',
@@ -134,7 +134,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'ch1_1',
         chapter: '認識圓周率（3.14）',
-        prompt: '切換「小圓、中圓、大圓」並按下滾動測量！無論圓大或小，「圓周長 ÷ 直徑」都大約是同一個固定倍數，叫做「圓周率」，國小計算時都用哪一個數？',
+        prompt: '無論圓大或小，「圓周長 ÷ 直徑」都大約是同一個固定倍數，叫做「圓周率」，國小計算時都用哪一個數？',
         hint: '試著把三個不同大小的圓都滾一次：15.7 ÷ 5、31.4 ÷ 10、62.8 ÷ 20 算出來都約等於 3.14，這個固定倍數就是圓周率！',
         visual: { kind: 'circle_lab', mode: 'roll_pi', showExactPi: true, multiSize: true },
         inputType: 'choice',
@@ -173,7 +173,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'ch1_4',
         chapter: '慢速動畫推導①：扇形拼長方形',
-        prompt: '點「▶ 慢速動畫引導」或拉動滑桿，再試試切 16、32 等分！把圓切開拼成近似長方形後，長方形的「長」和「寬」分別大約等於什麼？',
+        prompt: '把圓切開拼成近似長方形後，長方形的「長」和「寬」分別大約等於圓的什麼？',
         hint: '看橘色弧線排在上方，它是「圓周長的一半」（直徑 × 3.14 ÷ 2 ＝ 半徑 × 3.14）；左側紅線「寬」就是圓的「半徑」！',
         visual: { kind: 'circle_lab', mode: 'sector_area', defaultN: 8 },
         inputType: 'choice',

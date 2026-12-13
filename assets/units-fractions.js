@@ -279,7 +279,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fm1_6',
         chapter: '分數比大小',
-        prompt: '先點圓餅塗出 9/4 和 2 又 3/4，再比比看哪一個比較大？',
+        prompt: '比比看，9/4 和 2 又 3/4 哪一個比較大？',
         hint: '先把 9/4 換成帶分數：9 ÷ 4 = 2 餘 1 → 2 又 1/4。再跟 2 又 3/4 比大小就一目了然！',
         visual: {
           kind: 'mixed_pie_compare',
@@ -373,7 +373,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fm2_4',
         chapter: '等值分數探索',
-        prompt: '點點下方的「各切細 ×2、×3」按鈕！請問 1/2 和幾分之 3 一樣大？（1/2 ＝ 3/□，請填分母）',
+        prompt: '請問 1/2 和幾分之 3 一樣大？（1/2 ＝ 3/□，請填分母）',
         hint: '觀察分數條：把 1/2 切細 3 倍，分子 1×3=3，分母 2×3=6，所以 1/2 = 3/6！',
         visual: {
           kind: 'bar_compare',
@@ -586,7 +586,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fhm_1',
         chapter: '觀念①｜乘以整數倍（分子變倍數、分母不變）',
-        prompt: '請點「➕ 再複製 1 倍」操作到 ×3！觀察一條彩帶原本塗了 2/7，變成 3 倍後每格大小（分母）沒變，只有塗的格數（分子）變 3 倍。2/7 × 3 ＝ ？',
+        prompt: '一條彩帶原本塗了 2/7，變成 3 倍後每格大小（分母）沒變，只有塗的格數（分子）變 3 倍。請問 2/7 × 3 ＝ ？',
         hint: '每份大小維持 1/7（分母不變），分子從 2 格變 3 倍：2 × 3 ＝ 6 格 → 6/7！',
         visual: { kind: 'frac_mul_grid', mode: 'mul_int', num: 2, den: 7, mult: 3 },
         inputType: 'fraction',
@@ -597,7 +597,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fhm_2',
         chapter: '觀念②｜乘以單位分數（分母再細分更多等份）',
-        prompt: '依序點「① 橫切 2 層」與「② 取 1 層」！把原本的 3/4 乘以單位分數 1/2，代表每份再細分成 2 等份（分母變 4×2＝8）。請問 3/4 × 1/2 ＝ ？',
+        prompt: '把 3/4 乘以單位分數 1/2，代表每份再細分成 2 等份（分母變 4×2＝8）。請問 3/4 × 1/2 ＝ ？',
         hint: '乘以單位分數 1/2 就是把原本 4 等份再各切 2 份 → 分母變成 4×2＝8 份，其中取 3 格 ＝ 3/8！',
         visual: { kind: 'frac_mul_grid', mode: 'mul_unit', n2: 3, d2: 4, d1: 2 },
         inputType: 'fraction',
@@ -608,7 +608,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fhm_3',
         chapter: '觀念統整③｜分子×分子、分母×分母',
-        prompt: '把前兩關合起來！點「① 橫切 5 層（分母×5）」再點「② 取 4 層（分子×4）」，算算看 2/3 × 4/5 ＝ ？',
+        prompt: '分子乘分子、分母乘分母！請問 2/3 × 4/5 ＝ ？',
         hint: '先乘以 1/5 讓分母細分成 3×5＝15 份，再乘以 4 倍讓分子變成 2×4＝8 格 → 統整：分子×分子、分母×分母 ＝ 8/15！',
         visual: { kind: 'frac_mul_grid', mode: 'mul_combine', n2: 2, d2: 3, n1: 4, d1: 5 },
         inputType: 'fraction',
@@ -671,7 +671,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fh2_1',
         chapter: '觀念①：÷ 2 就是 × 1/2',
-        prompt: '按下「✂️ 再平分成 2 份」！把 3/4 塊巧克力再平分成 2 份，分母會切得更細（變 2 倍），所以「除以 2」和「乘以 1/2」完全一樣！請問 3/4 ÷ 2 ＝ ？',
+        prompt: '把 3/4 塊巧克力再平分成 2 份，分母會切得更細（變 2 倍），所以「除以 2」和「乘以 1/2」完全一樣！請問 3/4 ÷ 2 ＝ ？',
         hint: '3/4 ÷ 2 ＝ 3/4 × 1/2 ＝ 3 / (4 × 2) ＝ 3/8！',
         visual: { kind: 'frac_div_lab', mode: 'div_int' },
         inputType: 'fraction',

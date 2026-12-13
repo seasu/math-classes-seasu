@@ -340,7 +340,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'dh1_2',
         chapter: '小數點搬家 ×10',
-        prompt: '點點下方的「× 10」按鈕觀察數字怎麼移動！請問 3.45 × 10 ＝ ？',
+        prompt: '把一個小數乘以 10，小數點會向右移動 1 位。請問 3.45 × 10 ＝ ？',
         hint: '乘以 10 時，每個數字往左進一位（小數點往右移 1 位）→ 34.5！',
         visual: { kind: 'place_value', baseValue: 3.45, interactive: true },
         inputType: 'number',
@@ -564,7 +564,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'dh2_1',
         chapter: '核心觀念：同乘同數，商不變',
-        prompt: '點點下方「同乘 2、3、10、100」觀察除法與等值分數！把被除數和除數「同時乘以一個不為 0 的整數」，算出的商會怎麼變化？',
+        prompt: '把被除數和除數「同時乘以一個不為 0 的整數」，算出的商會怎麼變化？',
         hint: '就像等值分數把分子和分母同乘 10（6/2 ＝ 60/20 ＝ 3），被除數和除數同乘一個不為 0 的整數，商完全不變！',
         visual: { kind: 'decimal_div_lab', mode: 'equiv_ratio', baseA: 6, baseB: 2 },
         inputType: 'choice',
@@ -580,7 +580,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'dh2_2',
         chapter: '除數變整數：同乘 10 移點',
-        prompt: '按下「▶ 慢速逐步動畫」看直式小數點怎麼位移！把 4.8 ÷ 0.6 的被除數和除數「同時乘以 10」（小數點各往右移 1 位），答案是多少？',
+        prompt: '把 4.8 ÷ 0.6 的被除數和除數「同時乘以 10」（小數點各往右移 1 位），答案是多少？',
         hint: '被除數 4.8 與除數 0.6 同乘 10，小數點各往右移 1 位變成 48 ÷ 6 ＝ 8！',
         visual: {
           kind: 'decimal_div_lab', mode: 'long_div',
@@ -599,7 +599,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'dh2_3',
         chapter: '同乘 10 補 0：整數 ÷ 小數',
-        prompt: '有 6 公升蜂蜜，每 0.5 公升裝成 1 瓶，一共可以裝滿幾瓶？（看直式動畫：同乘 10 移小數點時，整數 6 要補 0 變 60！）',
+        prompt: '有 6 公升蜂蜜，每 0.5 公升裝成 1 瓶，一共可以裝滿幾瓶？',
         hint: '0.5 移 1 位變 5，整數 6（6.0）移 1 位補 0 變 60，直式算 60 ÷ 5 ＝ 12 瓶！',
         visual: {
           kind: 'decimal_div_lab', mode: 'long_div',
@@ -621,7 +621,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'dh2_4',
         chapter: '同乘 100 移 2 位：二位小數',
-        prompt: '除數 0.25 有兩位小數！看直式動畫把被除數和除數「同時乘以 100」（小數點各往右移 2 位），請問 3.75 ÷ 0.25 ＝ ？',
+        prompt: '除數 0.25 有兩位小數，把被除數和除數「同時乘以 100」（小數點各往右移 2 位），請問 3.75 ÷ 0.25 ＝ ？',
         hint: '同乘 100 後小數點往右跳 2 位，變成 375 ÷ 25 ＝ 15！',
         visual: {
           kind: 'decimal_div_lab', mode: 'long_div',
@@ -642,7 +642,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'dh2_5',
         chapter: '商的小數點對齊「新」小數點',
-        prompt: '看直式動畫！算 5.4 ÷ 1.2 時，先同乘 10 變成 54 ÷ 12，商的小數點要對齊「移位後的新小數點」！請問 5.4 ÷ 1.2 ＝ ？',
+        prompt: '算 5.4 ÷ 1.2 時，先同乘 10 變成 54 ÷ 12，商的小數點要對齊「移位後的新小數點」！請問 5.4 ÷ 1.2 ＝ ？',
         hint: '54 ÷ 12 先商 4 餘 6，補 0 成 60 再商 5；商的小數點對齊移位後的新小數點 → 4.5！',
         visual: {
           kind: 'decimal_div_lab', mode: 'long_div',
@@ -665,7 +665,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'dh2_6',
         chapter: '餘數小數點對齊「原」小數點①',
-        prompt: '有 5.3 公升豆漿，每 0.8 公升裝 1 瓶，最多裝滿 6 瓶後，還「剩下」幾公升？（看直式動畫：餘數的小數點要對齊「原本的」小數點！）',
+        prompt: '有 5.3 公升豆漿，每 0.8 公升裝 1 瓶，最多裝滿 6 瓶後，還「剩下」幾公升？（記得餘數的小數點要對齊原本的小數點喔！）',
         hint: '同乘 10 算 53 ÷ 8 ＝ 6 餘 5，但餘數小數點一定要對齊 5.3「原本的小數點」，所以剩下 0.5 公升！',
         visual: {
           kind: 'decimal_div_lab', mode: 'long_div',
@@ -685,7 +685,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'dh2_7',
         chapter: '餘數小數點對齊「原」小數點②',
-        prompt: '可可有 1.63 公斤麵粉，每 0.25 公斤做 1 個麵包，最多做完 6 個麵包後，還「剩下」幾公斤麵粉？（看直式動畫：同乘 100 後餘數怎麼對齊！）',
+        prompt: '可可有 1.63 公斤麵粉，每 0.25 公斤做 1 個麵包，最多做完 6 個麵包後，還「剩下」幾公斤麵粉？',
         hint: '同乘 100 算 163 ÷ 25 ＝ 6 餘 13，再從 1.63「原本的小數點」直直對下來，剩下 0.13 公斤！',
         visual: {
           kind: 'decimal_div_lab', mode: 'long_div',
