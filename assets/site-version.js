@@ -1,6 +1,6 @@
 // 每次發布前依 AGENTS.md 遞增版本號。
 (() => {
-  const version = '1.26.2';
+  const version = '1.26.3';
   const PROD_HOST = 'yaomi-teacher.github.io';
   const UMAMI_ID = '62985d3d-5543-409e-beed-da5ba14181d7';
   const CLARITY_ID = 'zr8ty0jubm';

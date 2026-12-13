@@ -54,7 +54,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'cm1_3',
         chapter: '半徑與直徑的關係',
-        prompt: '同一個圓裡所有半徑都一樣長，且「直徑 ＝ 半徑 × 2」。如果這個圓的半徑是 6 公分，直徑是多少公分？',
+        prompt: '同一個圓裡所有半徑都一樣長，且「直徑 ＝ 半徑 × 2」。如果一個圓的半徑是 6 公分，它的直徑是多少公分？',
         hint: '一條直徑剛好由兩條半徑接在一起：6 × 2 ＝ 12 公分！',
         visual: { kind: 'circle_lab', mode: 'parts', radiusLabel: '6 公分', defaultTab: 'both' },
         inputType: 'number',

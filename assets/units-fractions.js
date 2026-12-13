@@ -58,7 +58,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fl1_4',
         chapter: '雞蛋農場',
-        prompt: '一盒雞蛋共有 6 顆。媽媽做早餐拿走了 2 顆，請點擊盒裡 2 顆蛋，拿走的是幾分之幾盒？',
+        prompt: '一盒雞蛋共有 6 顆。媽媽做早餐拿走了 2 顆，拿走的是幾分之幾盒？',
         hint: '一盒平分成 6 顆，拿走 2 顆就是「6 分之 2」盒！',
         visual: { kind: 'eggbox', total: 6, cols: 3, shaded: 2, itemIcon: '🥚', clickable: true, hideReadout: true },
         inputType: 'choice',
@@ -84,7 +84,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fl1_6',
         chapter: '比大小挑戰',
-        prompt: '同樣大的兩條巧克力，可可吃了 1/2 條，小兔吃了 1/4 條。先塗一塗，再比比看誰吃得多？',
+        prompt: '同樣大的兩條巧克力，可可吃了 1/2 條，小兔吃了 1/4 條，比比看誰吃得多？',
         hint: '看看兩條分數條！同樣 1 條巧克力，平分成 2 份的 1 份，會比平分成 4 份的 1 份更大塊喔！',
         visual: {
           kind: 'bar_compare',
@@ -180,7 +180,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fl2_6',
         chapter: '訂單 6｜店長比一比',
-        prompt: '小貓買了 3/5 條吐司，小狗買了 4/5 條吐司。先塗一塗，再比比看誰買得多？',
+        prompt: '同樣大的吐司，小貓買了 3/5 條，小狗買了 4/5 條，比比看誰買得多？',
         hint: '分母都是 5（每份一樣大），只要比分子：4 份比 3 份多！',
         visual: {
           kind: 'bar_compare',
@@ -238,7 +238,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fm1_2',
         chapter: '假分數變帶分數',
-        prompt: '圖上有 7/4 個披薩，換成帶分數是「1 又幾分之幾」？請填入分數部分。',
+        prompt: '把 7/4 個披薩換成帶分數，是「1 又幾分之幾」？請填入分數部分。',
         hint: '點點「看完整圓」按鈕！7 ÷ 4 = 1 餘 3，所以是 1 個完整披薩再加 3/4 個！',
         visual: { kind: 'mixed_pie', num: 7, den: 4, hideAnswer: true },
         inputType: 'fraction',
@@ -481,7 +481,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fh1_3',
         chapter: '通分比大小',
-        prompt: '先塗出 2/3 和 3/4，再比比看哪一個分數比較大？',
+        prompt: '比比看，2/3 和 3/4 哪一個分數比較大？',
         hint: '把分母 3 和 4 通分成 12：2/3 = 8/12，3/4 = 9/12，所以 3/4 比較大！',
         visual: {
           kind: 'bar_compare',
@@ -682,7 +682,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fh2_2',
         chapter: '觀念②：÷ 2 再 × 3 ＝ × 3/2',
-        prompt: '依序點看①→②→③！先把 4/5「除以 2（變 × 1/2）」再「乘以 3」，合起來可以直接寫成 4/5 乘以哪一個分數？',
+        prompt: '把 4/5 先「除以 2（變 × 1/2）」再「乘以 3」，合起來可以直接寫成 4/5 乘以哪一個分數？',
         hint: '「÷ 2」就是「× 1/2」，再「× 3」就是 3 個 1/2，合起來直接寫成「× 3/2」！',
         visual: { kind: 'frac_div_lab', mode: 'div_then_mul' },
         inputType: 'choice',
@@ -698,7 +698,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fh2_3',
         chapter: '觀念③：通分推導「乘以倒數」',
-        prompt: '依序點①→②→③→④用「通分分母」推導 3/4 ÷ 2/5！請問除以 2/5 最後會等於 3/4 乘以哪一個數（倒數）？',
+        prompt: '計算 3/4 ÷ 2/5 時，除以 2/5 等於 3/4 乘以哪一個分數（倒數）？',
         hint: '通分後 (3×5)/(4×5) ÷ (2×4)/(5×4) ＝ (3×5)/(4×2) ＝ 3/4 × 5/2！所以「除以分數 ＝ 乘以倒數」！',
         visual: { kind: 'frac_div_lab', mode: 'common_den' },
         inputType: 'choice',

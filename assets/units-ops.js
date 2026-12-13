@@ -225,7 +225,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'sp1_4',
         chapter: '基礎練習②：求距離（速率 × 時間）',
-        prompt: '按慢速出發觀察每 1 分鐘的推進！可可騎腳踏車的速率是每分鐘 250 公尺，連續騎了 6 分鐘，請問一共騎了多少公尺？',
+          prompt: '可可騎腳踏車的速率是每分鐘 250 公尺，連續騎了 6 分鐘，請問一共騎了多少公尺？',
         hint: '每 1 分鐘前進 250 公尺，連續騎 6 分鐘就是 6 個 250 公尺：250 × 6 ＝ 1500 公尺！',
         visual: { kind: 'speed_lab', mode: 'basic_track', find: 'dist', dist: 1500, time: 6, speed: 250, distUnit: '公尺', timeUnit: '分鐘', speedUnit: '公尺/分', emoji: '🚲' },
         inputType: 'number',
@@ -236,7 +236,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'sp1_5',
         chapter: '基礎練習③：求時間（距離 ÷ 速率）',
-        prompt: '按慢速出發觀察高鐵推進！甲城到乙城相距 320 公里，高鐵的速率是每小時 80 公里，請問從甲城開到乙城需要幾小時？',
+          prompt: '甲城到乙城相距 320 公里，高鐵的速率是每小時 80 公里，請問從甲城開到乙城需要幾小時？',
         hint: '每小時走 80 公里，看看 320 公里裡包含幾個 80 公里：320 ÷ 80 ＝ 4 小時！',
         visual: { kind: 'speed_lab', mode: 'basic_track', find: 'time', dist: 320, time: 4, speed: 80, distUnit: '公里', timeUnit: '小時', speedUnit: '公里/時', emoji: '🚄' },
         inputType: 'number',

@@ -340,7 +340,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gl3_5',
         chapter: '裁開展開圖：由立體展開成平面！',
-        prompt: '沿著不同的邊把正方體剪開攤平，同一個正方體一共能剪出幾種不同的展開圖？',
+        prompt: '沿著不同的邊把正方體剪開攤平，關於正方體的展開圖，哪一個說法才正確？',
         hint: '從不同條邊剪開，正方體可以由立體展開成十字型、階梯型、3-3 型等多種不同形狀的展開圖（全部都是 6 個正方形）喔！',
         visual: { kind: 'cube_lab', mode: 'net_unfold' },
         inputType: 'choice',
@@ -545,7 +545,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm2_5',
         chapter: '內角和 180° 角度推算（直角三角形）',
-        prompt: '利用三角形內角和 180° 來推算！右邊這個直角三角形已知一個直角 90° 和一個 35° 角，剩下的「？°」是幾度？',
+        prompt: '利用三角形內角和 180° 來推算！一個直角三角形已知一個直角 90° 和一個 35° 角，剩下的第三個角是幾度？',
         hint: '180° − 90° − 35° ＝ 90° − 35° ＝ 55°！直角三角形另外兩個銳角合起來一定是 90°！',
         visual: { kind: 'geo_mid_lab', topic: 'tri_calc', mode: 'right' },
         inputType: 'number',
@@ -685,7 +685,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm1_4',
         chapter: '面積相同，周長不同？',
-        prompt: '這個長 6 公分、寬 2 公分的長方形（面積 12），它的周長是幾公分？',
+        prompt: '一個長 6 公分、寬 2 公分的長方形（面積 12 平方公分），它的周長是幾公分？',
         hint: '把四條邊加起來：6 + 2 + 6 + 2 ＝ (6 + 2) × 2 ＝ 16 公分！',
         visual: { kind: 'grid_geo', w: 6, h: 2, defaultView: 'perimeter' },
         inputType: 'number',
@@ -771,7 +771,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gh1_3',
         chapter: '▱ 平行四邊形面積',
-        prompt: '按一下「✂️ 剪下左邊移到右邊」！這個底 12 cm、高 5 cm 的平行四邊形，面積是多少平方公分？',
+        prompt: '一個底 12 cm、高 5 cm 的平行四邊形，面積是多少平方公分？',
         hint: '剪貼後會變成一個長 12、寬 5 的完整長方形！面積 ＝ 底 × 高 ＝ 12 × 5 ＝ 60！',
         visual: { kind: 'shape_area', shape: 'parallelogram', base: 12, height: 5, slant: 6 },
         inputType: 'number',
