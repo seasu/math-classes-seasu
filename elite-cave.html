@@ -340,7 +340,7 @@
   </div>
 
   <script src="./assets/shared-kit.js?v=1.20.0"></script>
-  <script src="./assets/wild-companions.js?v=1.20.2"></script>
+  <script src="./assets/wild-companions.js?v=1.26.3"></script>
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
@@ -446,6 +446,29 @@
       document.getElementById('win-title').textContent = `收服「${monster.name}」！`;
       document.getElementById('win-badge').textContent = `👑 ${monster.badgeName}`;
       document.getElementById('win-thanks').textContent = monster.thanks;
+
+      // 直連網址也要檢查 10 題數學解鎖條件（尚未解鎖且未收服者禁止進入洞窟挑戰）
+      const eliteGate = (WC && typeof WC.getEliteUnlockStatus === 'function')
+        ? WC.getEliteUnlockStatus()
+        : { unlocked: false, solved: 0, required: 10, remaining: 10 };
+      const alreadyCaptured = !!(WC && typeof WC.isCaptured === 'function' && WC.isCaptured(monster.id));
+      const caveLocked = !eliteGate.unlocked && !alreadyCaptured;
+      if (caveLocked) {
+        const introBadge = document.getElementById('intro-badge');
+        const introBtn = document.getElementById('btn-start-run');
+        const introRule = introBtn && introBtn.previousElementSibling;
+        if (introBadge) {
+          introBadge.textContent = `🔒 需累計答對 ${eliteGate.required} 題數學（目前 ${eliteGate.solved}/${eliteGate.required}）`;
+          introBadge.className = 'inline-block px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black mb-1';
+        }
+        if (introRule) {
+          introRule.innerHTML = `還差 <strong>${eliteGate.remaining} 題</strong>數學就能解開「${monster.caveLabel}」封印！<br />請先回可可校園累積答題再來挑戰「${monster.name}」喔！`;
+        }
+        if (introBtn) {
+          introBtn.textContent = isEmbed ? '↩️ 返回城外原野' : '🏫 先回可可校園答題';
+          introBtn.className = 'btn-honey w-full py-3 rounded-full text-lg font-black cursor-pointer';
+        }
+      }
 
       // 載入怪獸剪影供 3D 洞窟遠方祭壇渲染
       const bossImg = new Image();
@@ -1060,8 +1083,15 @@
         else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') { e.preventDefault(); doJump(); }
       });
 
-      document.getElementById('btn-start-run').addEventListener('click', startRun);
-      document.getElementById('btn-retry-run').addEventListener('click', startRun);
+      document.getElementById('btn-start-run').addEventListener('click', () => {
+        if (caveLocked) {
+          if (isEmbed) window.parent.postMessage({ type: 'yaomi-close-unit' }, '*');
+          else window.location.href = './campus.html';
+          return;
+        }
+        startRun();
+      });
+      document.getElementById('btn-retry-run').addEventListener('click', () => { if (!caveLocked) startRun(); });
 
       // =========================================================================
       // STAGE 2: 對應年級數學試煉（隨機 3 題）

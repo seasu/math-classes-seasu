@@ -397,8 +397,10 @@
       let sum = 0;
       if (all && typeof all === 'object') {
         for (const u of Object.values(all)) {
-          if (u && typeof u.solved === 'number') sum += u.solved;
-          else if (u && u.solved && typeof u.solved === 'object') sum += Object.keys(u.solved).length;
+          if (!u || typeof u !== 'object') continue;
+          if (Array.isArray(u.solvedIds)) sum += new Set(u.solvedIds).size;
+          else if (typeof u.solved === 'number') sum += u.solved;
+          else if (u.solved && typeof u.solved === 'object') sum += Object.keys(u.solved).length;
         }
       }
       return sum;

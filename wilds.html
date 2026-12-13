@@ -281,7 +281,7 @@
   </div>
 
   <script src="./assets/shared-kit.js?v=1.20.0"></script>
-  <script src="./assets/wild-companions.js?v=1.20.2"></script>
+  <script src="./assets/wild-companions.js?v=1.26.3"></script>
   <script src="./assets/share-card.js?v=1.19.0"></script>
   <script>
     (async () => {
@@ -1115,6 +1115,8 @@
         }
       }
       refreshCaveStates();
+      window.addEventListener('pageshow', refreshCaveStates);
+      window.addEventListener('storage', refreshCaveStates);
 
       // 5. 跟隨隊伍精靈（已收服且勾選「跟隨中」的動物與精英怪獸）
       const followerSprites = [];
@@ -1306,6 +1308,12 @@
       }
 
       function openMinigameFor(animal, fromDex = false) {
+        if (!animal) return;
+        const isElite = animal.rarity === 'elite';
+        if (!fromDex) {
+          if (isElite && WC.areEliteCavesUnlocked && !WC.areEliteCavesUnlocked()) return;
+          if (!isElite && WC.isQualified && !WC.isQualified(animal)) return;
+        }
         modalLocked = true;
         activeChallengeAnimal = animal;
         clearTapTarget();
@@ -1317,7 +1325,7 @@
         document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
         const url = new URL(animal.game, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.20.2');
+        url.searchParams.set('v', '1.26.3');
         if (fromDex) url.searchParams.set('replay', '1');
         document.getElementById('mg-frame').src = url.pathname + url.search;
         const m = document.getElementById('minigame-modal');
@@ -1537,8 +1545,13 @@
       document.getElementById('enc-flee').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeEncounterDialog(true); });
       document.getElementById('enc-fight').addEventListener('click', () => {
         if (MathKit.SoundFX) MathKit.SoundFX.click();
-        if (activeEncounter) openMinigameFor(activeEncounter.a, false);
-        else if (activeCaveNode) openMinigameFor(activeCaveNode.m, false);
+        if (activeEncounter) {
+          if (WC.isQualified(activeEncounter.a)) openMinigameFor(activeEncounter.a, false);
+          else openUnqualifiedEscape(activeEncounter);
+        } else if (activeCaveNode) {
+          if (WC.areEliteCavesUnlocked && WC.areEliteCavesUnlocked()) openMinigameFor(activeCaveNode.m, false);
+          else openCaveDialog(activeCaveNode);
+        }
       });
       document.getElementById('mg-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeMinigameModal(); });
       document.getElementById('cap-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeCaptureCelebration(); });
