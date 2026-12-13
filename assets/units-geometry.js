@@ -262,7 +262,6 @@ Object.assign(window.MATH_UNITS, {
         chapter: '小小建築師大考驗',
         prompt: '可可想用「📦 面紙盒、🥫 站立罐頭、⚽ 足球」疊一座不會垮掉的三層高塔！想一想，「⚽ 足球」只能放在哪一層？',
         hint: '足球整個都是彎曲的面，如果在它上面再放別的積木一定會滑落垮掉！所以足球只能放在「最上面」喔！',
-        visual: { kind: 'solid_lab', mode: 'faces' },
         inputType: 'choice',
         choices: [
           { label: '放最下面當底座', value: 'bottom' },
