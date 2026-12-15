@@ -122,6 +122,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
   - `assets/answer-log.js`：全站作答紀錄（選了哪個答案、對不對、對應哪個錯誤觀念），存 `yaomi_answer_log_v1`，格式見 README
   - `campus.html`、`assets/village/*.webp`：以 **PixiJS v8 WebGL 引擎**驅動的 2.5D 手繪童話數學村莊大地圖 RPG（16 張與首頁 `home-bg.jpg` 同畫風手繪精靈、獨立鵝卵石步道、荷花池木橋廣場、三大聚落 15 棟木屋、陽光神光與風吹樹搖、即時小地圖雷達、正中央事件對話框與 Roblox 360° 動態搖桿）
   - `list.html`：Mobile-First 分年級闖關清單模式與單元勳章牆
+  - `progress-code.html`、`assets/progress-code.js`、`assets/vendor/qrcode-generator-1.4.4.js`：換裝置接著玩（進度碼／QR 匯出匯入，合併不覆蓋，不含個資，不需後端）
   - `assets/shared.css`、`assets/shared-kit.js`、`assets/visuals.js`：統一繪本風樣式、三花貓可可 SVG、Web Audio 音效、進度儲存與 8 種互動教具
   - `assets/units-*.js`（early、low-arith、ops、fractions、decimals、geometry、circles）：35 個單元題庫
   - `units/play.html`、`units/middle-gifted.html`：單題焦點播放器與中年級資優 7 關 13 題冒險（含 `?from=campus`、`?from=list` 返回路由）
@@ -160,6 +161,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
 - 診斷題目、錯誤選項與對應的錯誤觀念，**上線或修改前都要請姚老師審題**。
 - 不蒐集孩子姓名或可識別資料；作答只存在裝置本機。分析事件只帶年級、題數、卡點名稱這類統計值。
 - 聯絡方式沿用網站既有的姚老師 LINE（`https://line.me/R/ti/p/@075dliso`），不要自行編造其他連結。
+- 新增任何需要跨裝置保留的進度 key 時，要一併加進 `assets/progress-code.js` 的 `KEYS`、`collect`／`merge`／`apply` 與匯入白名單，否則換裝置時會漏掉。
 
 ## 3. 驗收與交付標準（Verify Against Intent）
 

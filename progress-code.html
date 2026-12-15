@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="可可數學探險學院｜換裝置接著玩：用進度碼或 QR 把闖關進度帶到另一台手機、平板或電腦，不用註冊帳號。" />
+  <meta name="robots" content="noindex" />
+  <title>換裝置接著玩｜可可數學探險學院</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg?v=1.19.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=1.19.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=1.19.0" />
+  <link rel="manifest" href="./manifest.webmanifest?v=1.19.0" />
+  <meta name="theme-color" content="#F59E0B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="可可數學" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/shared.css?v=1.19.0" />
+  <style>
+    .stat-pill {
+      background: #FFF9E8;
+      border: 2px solid #EEDAB6;
+    }
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+    .btn-line {
+      background: #06C755;
+      color: #FFFFFF;
+      border: 2px solid #059847;
+    }
+    .btn-line:hover { background: #05B34C; }
+  </style>
+  <script defer src="./assets/site-version.js?v=1.28.0"></script>
+</head>
+<body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
+  <div class="max-w-xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 pb-10 space-y-4 sm:space-y-5">
+
+    <!-- 頂部導覽列 -->
+    <nav class="flex items-center gap-2 flex-wrap">
+      <a href="./index.html"
+        class="btn-cream inline-flex items-center gap-1 h-10 px-3.5 rounded-full text-sm sm:text-base font-extrabold shrink-0">
+        <span>🏠</span><span>首頁</span>
+      </a>
+      <a href="./campus.html"
+        class="btn-cream inline-flex items-center gap-1 h-10 px-3.5 rounded-full text-sm sm:text-base font-extrabold shrink-0">
+        <span>🏫</span><span>校園 RPG</span>
+      </a>
+      <a href="./list.html"
+        class="btn-cream inline-flex items-center gap-1 h-10 px-3.5 rounded-full text-sm sm:text-base font-extrabold shrink-0">
+        <span>📚</span><span>清單</span>
+      </a>
+    </nav>
+
+    <header class="story-card px-4 py-4 sm:px-6 sm:py-5">
+      <div class="flex items-center gap-3">
+        <div id="hero-bear" class="shrink-0 w-14 sm:w-16 anim-bear-float"></div>
+        <div class="min-w-0 space-y-0.5">
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-[#7A3B08]">📲 換裝置接著玩</h1>
+          <p class="text-[15px] sm:text-base text-[#6E533B] font-bold">不用註冊，掃一下就能帶走進度！</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 匯入確認（從 QR 連結或貼上進度碼後出現） -->
+    <section id="import-confirm" class="hidden story-card px-4 py-4 sm:px-6 sm:py-5 space-y-3 border-emerald-400" aria-live="polite">
+      <h2 class="text-lg sm:text-xl font-black text-[#7A3B08]">📥 要把這份進度放進這台裝置嗎？</h2>
+      <div id="import-stats" class="grid grid-cols-2 gap-2"></div>
+      <p class="text-[15px] font-bold text-[#6E533B]">會和這台裝置原本的進度合在一起，不會刪掉任何進度。</p>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-import-yes" type="button"
+          class="btn-amber-3d flex-1 min-h-[52px] px-5 py-3 rounded-full text-base sm:text-lg font-black cursor-pointer">
+          ✅ 放進這台裝置
+        </button>
+        <button id="btn-import-no" type="button"
+          class="btn-cream min-h-[48px] px-5 py-2.5 rounded-full text-base font-extrabold cursor-pointer">
+          先不要
+        </button>
+      </div>
+    </section>
+
+    <!-- 匯入成功 -->
+    <section id="import-done" class="hidden rounded-3xl bg-emerald-50 border-2 border-emerald-300 px-4 py-4 sm:px-6 space-y-3" aria-live="polite">
+      <p class="text-lg font-black text-emerald-800">🎉 進度搬好了！可以接著玩囉！</p>
+      <p id="import-done-detail" class="text-[15px] font-bold text-emerald-900"></p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <a href="./campus.html" class="btn-amber-3d min-h-[48px] px-4 py-2.5 rounded-full text-base font-black text-center flex items-center justify-center">🏫 回校園</a>
+        <a href="./list.html" class="btn-cream min-h-[48px] px-4 py-2.5 rounded-full text-base font-extrabold text-center flex items-center justify-center">📚 闖關清單</a>
+      </div>
+    </section>
+
+    <!-- 把進度帶走 -->
+    <section class="story-card px-4 py-4 sm:px-6 sm:py-5 space-y-3.5">
+      <div class="space-y-1">
+        <h2 class="text-lg sm:text-xl font-black text-[#7A3B08]">① 把這台的進度帶走</h2>
+        <p class="text-[15px] font-bold text-[#6E533B]">用另一台手機的相機掃 QR，就會打開網站並帶著進度。</p>
+      </div>
+
+      <div id="my-stats" class="grid grid-cols-2 gap-2"></div>
+
+      <div id="export-empty" class="hidden rounded-2xl bg-[#FFF9E8] border-2 border-dashed border-[#E6C99E] px-4 py-4 text-center space-y-2">
+        <p class="text-base font-black text-[#7A3B08]">這台裝置還沒有闖關進度喔！</p>
+        <p class="text-[15px] font-bold text-[#8A5A32]">先去玩幾題，或在下面貼上別台的進度碼。</p>
+      </div>
+
+      <div id="export-box" class="hidden space-y-3">
+        <div class="rounded-2xl bg-[#FFF8E6] border-2 border-[#EEDAB6] p-2.5 flex justify-center">
+          <canvas id="qr-canvas" class="w-full max-w-[280px] h-auto rounded-xl bg-white block" role="img" aria-label="進度 QR Code"></canvas>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="btn-share-code" type="button"
+            class="btn-line min-h-[48px] px-3 py-2.5 rounded-2xl text-[15px] font-black cursor-pointer">
+            傳到另一台裝置
+          </button>
+          <button id="btn-copy-code" type="button"
+            class="btn-cream min-h-[48px] px-3 py-2.5 rounded-2xl text-[15px] font-black cursor-pointer">
+            複製進度碼
+          </button>
+          <button id="btn-save-qr" type="button"
+            class="btn-cream min-h-[48px] px-3 py-2.5 rounded-2xl text-[15px] font-black cursor-pointer">
+            儲存 QR 圖片
+          </button>
+        </div>
+
+        <details class="rounded-2xl bg-white border-2 border-[#EEDAB6] px-3.5 py-2.5">
+          <summary class="text-sm font-black text-[#7A3B08] cursor-pointer select-none">看進度碼文字</summary>
+          <p id="code-text" class="code-box mt-2 text-[13px] leading-relaxed text-[#5C3310] select-all"></p>
+        </details>
+
+        <p id="export-status" class="text-sm font-bold text-[#8A5A32] text-center min-h-[20px]" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 貼上進度碼 -->
+    <section class="story-card px-4 py-4 sm:px-6 sm:py-5 space-y-3">
+      <div class="space-y-1">
+        <h2 class="text-lg sm:text-xl font-black text-[#7A3B08]">② 收到進度碼？貼在這裡</h2>
+        <p class="text-[15px] font-bold text-[#6E533B]">貼上進度碼或整段連結都可以。</p>
+      </div>
+      <label for="paste-input" class="sr-only">進度碼</label>
+      <textarea id="paste-input" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"
+        placeholder="KK1z.…"
+        class="code-box w-full rounded-2xl bg-white border-2 border-[#E6C99E] focus:border-amber-500 outline-none px-3.5 py-3 text-base text-[#3D1F05]"></textarea>
+      <button id="btn-read-code" type="button"
+        class="btn-amber-3d w-full min-h-[50px] px-5 py-3 rounded-full text-base sm:text-lg font-black cursor-pointer">
+        讀取進度碼
+      </button>
+      <p id="paste-status" class="text-sm font-bold text-rose-600 text-center min-h-[20px]" aria-live="polite"></p>
+    </section>
+
+    <section class="rounded-3xl bg-[#FFFDF7] border-2 border-[#EEDAB6] px-4 py-3.5 sm:px-6 space-y-1.5 text-[15px] font-bold text-[#6E533B]">
+      <p class="font-black text-[#7A3B08]">🔒 給家長的小提醒</p>
+      <p>進度碼只有遊戲進度（答對的題目、勳章、小貓和動物），沒有姓名或任何個人資料，也不會上傳到網路。</p>
+      <p>拿到碼的人都能載入這份進度，請只傳給自己家裡的裝置。</p>
+    </section>
+  </div>
+
+  <script src="./assets/shared-kit.js?v=1.26.5"></script>
+  <script src="./assets/vendor/qrcode-generator-1.4.4.js?v=1.28.0"></script>
+  <script src="./assets/progress-code.js?v=1.28.0"></script>
+  <script>
+    (() => {
+      'use strict';
+      const PC = window.ProgressCode;
+      const store = window.localStorage;
+      const track = (name, data) => {
+        try { if (window.YaomiAnalytics) window.YaomiAnalytics.track(name, data); } catch (_) {}
+      };
+      const $ = (id) => document.getElementById(id);
+
+      document.getElementById('hero-bear').innerHTML = MathKit.bearSVG('happy', 64);
+
+      let currentCode = '';
+      let currentUrl = '';
+      let pending = null;       // 等待確認匯入的進度
+      let pendingSource = '';   // 掃描連結 / 貼上
+
+      function statsHTML(s) {
+        const items = [
+          ['答對題目', `${s.solved} 題`],
+          ['完成單元', `${s.completedUnits} 個`],
+          ['救援小貓', `${s.kittens} 隻`],
+          ['收服動物', `${s.animals} 隻`]
+        ];
+        return items.map(([k, v]) => `
+          <div class="stat-pill rounded-2xl px-3 py-2 text-center">
+            <div class="text-sm font-extrabold text-[#8A5A32]">${k}</div>
+            <div class="text-lg font-black text-amber-700 tabular-nums">${v}</div>
+          </div>`).join('');
+      }
+
+      function codeUrl(code) {
+        const u = new URL('progress-code.html', window.location.href);
+        u.search = '';
+        u.hash = 'p=' + code;
+        return u.toString();
+      }
+
+      function drawQR(canvas, text) {
+        const qr = qrcode(0, 'M');
+        qr.addData(text, 'Byte');
+        qr.make();
+        const n = qr.getModuleCount();
+        const quiet = 4;
+        const cell = Math.max(4, Math.floor(640 / (n + quiet * 2)));
+        const qrSize = (n + quiet * 2) * cell;
+        const pad = 28, top = 96, bottom = 92;
+        const W = qrSize + pad * 2, H = qrSize + top + bottom;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFDF7';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#7A3B08';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '900 34px "Noto Sans TC", sans-serif';
+        ctx.fillText('可可數學・進度 QR', W / 2, 44);
+        const d = new Date();
+        ctx.fillStyle = '#8A5A32';
+        ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.fillText(`${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 的進度`, W / 2, 78);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(pad, top, qrSize, qrSize);
+        ctx.fillStyle = '#1F1308';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (qr.isDark(r, c)) ctx.fillRect(pad + (c + quiet) * cell, top + (r + quiet) * cell, cell, cell);
+          }
+        }
+        ctx.fillStyle = '#6E533B';
+        ctx.font = '700 24px "Noto Sans TC", sans-serif';
+        ctx.fillText('用另一台裝置的相機掃描', W / 2, top + qrSize + 34);
+        ctx.fillText('就能接著玩！', W / 2, top + qrSize + 66);
+      }
+
+      async function renderExport() {
+        const data = PC.collect(store);
+        const s = PC.summarize(data);
+        $('my-stats').innerHTML = statsHTML(s);
+        const empty = PC.isEmpty(s);
+        $('export-empty').classList.toggle('hidden', !empty);
+        $('export-box').classList.toggle('hidden', empty);
+        if (empty) return;
+        try {
+          currentCode = await PC.encode(data);
+          currentUrl = codeUrl(currentCode);
+          $('code-text').textContent = currentCode;
+          drawQR($('qr-canvas'), currentUrl);
+          $('export-status').textContent = '';
+        } catch (_) {
+          $('export-status').textContent = '這台裝置做不出進度碼，請換一個瀏覽器試試。';
+        }
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if (!ok) throw new Error('copy');
+      }
+
+      $('btn-copy-code').addEventListener('click', async () => {
+        if (!currentCode) return;
+        MathKit.SoundFX.click();
+        try {
+          await copyText(currentUrl);
+          $('export-status').textContent = '✓ 已複製進度連結，貼到另一台裝置打開就行！';
+          track('進度碼-複製');
+        } catch (_) {
+          $('export-status').textContent = '複製失敗，請打開「看進度碼文字」長按選取。';
+        }
+      });
+
+      $('btn-share-code').addEventListener('click', async () => {
+        if (!currentCode) return;
+        MathKit.SoundFX.click();
+        const text = '可可數學的闖關進度，用另一台裝置打開這個連結就能接著玩：';
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: '可可數學進度', text, url: currentUrl });
+            $('export-status').textContent = '✓ 已送出！在另一台裝置打開連結就行。';
+            track('進度碼-分享', { 管道: '系統分享' });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        window.open('https://line.me/R/msg/text/?' + encodeURIComponent(text + '\n' + currentUrl), '_blank', 'noopener');
+        track('進度碼-分享', { 管道: 'LINE' });
+      });
+
+      $('btn-save-qr').addEventListener('click', () => {
+        if (!currentCode) return;
+        MathKit.SoundFX.click();
+        try {
+          const a = document.createElement('a');
+          a.download = '可可數學進度QR.png';
+          a.href = $('qr-canvas').toDataURL('image/png');
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          $('export-status').textContent = '✓ 已儲存 QR 圖片，用另一台裝置掃描就能接著玩。';
+          track('進度碼-儲存QR');
+        } catch (_) {
+          $('export-status').textContent = '請長按上方 QR 圖片儲存。';
+        }
+      });
+
+      const ERR_TEXT = {
+        not_found: '找不到進度碼，請貼上以「KK1」開頭的整段碼或連結。',
+        broken: '這組進度碼不完整，請重新複製一次。',
+        old_browser: '這台裝置的瀏覽器太舊，讀不了進度碼，請更新後再試。'
+      };
+
+      async function prepareImport(text, source) {
+        try {
+          const incoming = await PC.decode(text);
+          pending = incoming;
+          pendingSource = source;
+          $('import-stats').innerHTML = statsHTML(PC.summarize(incoming));
+          $('import-confirm').classList.remove('hidden');
+          $('import-done').classList.add('hidden');
+          $('paste-status').textContent = '';
+          $('import-confirm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return true;
+        } catch (err) {
+          const reason = (err && err.message) || 'broken';
+          $('paste-status').textContent = ERR_TEXT[reason] || ERR_TEXT.broken;
+          track('進度碼-匯入失敗', { 原因: reason, 方式: source });
+          return false;
+        }
+      }
+
+      $('btn-read-code').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        prepareImport($('paste-input').value, '貼上');
+      });
+
+      $('btn-import-no').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        pending = null;
+        $('import-confirm').classList.add('hidden');
+      });
+
+      $('btn-import-yes').addEventListener('click', async () => {
+        if (!pending) return;
+        try {
+          const before = PC.summarize(PC.collect(store));
+          const merged = PC.merge(PC.collect(store), pending);
+          PC.apply(store, merged);
+          const after = PC.summarize(merged);
+          MathKit.SoundFX.correct(3);
+          $('import-confirm').classList.add('hidden');
+          $('import-done').classList.remove('hidden');
+          $('import-done-detail').textContent =
+            `這台裝置現在答對 ${after.solved} 題（多了 ${Math.max(0, after.solved - before.solved)} 題）、完成 ${after.completedUnits} 個單元。`;
+          $('paste-input').value = '';
+          track('進度碼-匯入成功', { 方式: pendingSource });
+          pending = null;
+          await renderExport();
+          $('import-done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (_) {
+          $('paste-status').textContent = '放不進去，可能是瀏覽器的儲存空間被關掉了（例如無痕模式）。';
+          track('進度碼-匯入失敗', { 原因: 'storage', 方式: pendingSource });
+        }
+      });
+
+      // 從 QR 或連結打開：#p=進度碼（hash 不會送到伺服器或分析工具）
+      let hashCode = '';
+      try { hashCode = PC.extractCode(decodeURIComponent(window.location.hash || '')); } catch (_) {}
+      if (hashCode) {
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+      }
+      renderExport();
+
+      // 等共用分析腳本（defer）載入後再記開頁與匯入事件
+      const init = () => {
+        track('進度碼-開啟頁面', { 來源: hashCode ? '掃描連結' : '直接開啟' });
+        if (hashCode) prepareImport(hashCode, '掃描連結');
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
