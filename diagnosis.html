@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="家長專區｜分數・小數 10 題小診斷：約 5 分鐘，看看孩子在分數、小數卡在哪，附在家練習建議，可用 LINE 約姚老師線上試聽。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="分數・小數 10 題小診斷｜可可數學探險學院" />
+  <meta property="og:description" content="約 5 分鐘，看看孩子在分數、小數卡在哪，附在家練習建議。" />
+  <meta property="og:url" content="https://yaomi-teacher.github.io/math-classes/diagnosis.html" />
+  <meta property="og:image" content="https://yaomi-teacher.github.io/math-classes/assets/og-share.jpg" />
+  <title>分數・小數 10 題小診斷｜可可數學探險學院</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg?v=1.19.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=1.19.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=1.19.0" />
+  <link rel="manifest" href="./manifest.webmanifest?v=1.19.0" />
+  <meta name="theme-color" content="#F59E0B" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/shared.css?v=1.27.0" />
+  <style>
+    .choice-btn {
+      background: #FFFFFF;
+      border: 2.5px solid #E6C99E;
+      box-shadow: 0 3px 0 #DEC095;
+      color: #4A2002;
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.08s ease;
+    }
+    .choice-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #DEC095; }
+    .choice-btn.is-picked {
+      background: #FFF4D6;
+      border-color: #D97706;
+      box-shadow: 0 3px 0 #B45309, 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+    .grade-chip.is-picked {
+      background: #7A3B08;
+      border-color: #7A3B08;
+      color: #FFFFFF;
+    }
+    .progress-track { background: #F3E2C2; }
+    .progress-fill { background: linear-gradient(90deg, #F59E0B, #D97706); transition: width 0.25s ease; }
+    .screen[hidden] { display: none !important; }
+    .btn-line {
+      background: #06C755;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #04913D;
+    }
+    .btn-line:hover { background: #05B34C; }
+    .btn-line:active { transform: translateY(3px); box-shadow: 0 1px 0 #04913D; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+  </style>
+  <script defer src="./assets/site-version.js?v=1.27.0"></script>
+</head>
+<body class="min-h-[100dvh]">
+  <div class="max-w-md sm:max-w-lg mx-auto min-h-[100dvh] px-4 sm:px-6 pt-[max(12px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] flex flex-col">
+
+    <header class="flex items-center justify-between gap-2 py-2">
+      <a href="./index.html" class="btn-cream inline-flex items-center min-h-[44px] px-3.5 rounded-full text-sm font-black no-underline">← 回首頁</a>
+      <span class="px-3 py-1 rounded-full bg-[#7A3B08] text-white text-[13px] sm:text-sm font-black">家長專區</span>
+    </header>
+
+    <!-- 1. 開始前（家長看） -->
+    <section id="screen-intro" class="screen flex-1 flex flex-col gap-4 pt-2" aria-labelledby="intro-title">
+      <div class="story-card p-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <span id="intro-koko" class="shrink-0" aria-hidden="true"></span>
+          <div class="min-w-0">
+            <h1 id="intro-title" class="text-[22px] sm:text-2xl font-black text-[#4A2002] leading-snug">分數・小數 10 題小診斷</h1>
+            <p class="text-[15px] font-bold text-[#8A5A32]">約 5 分鐘，看看孩子卡在哪</p>
+          </div>
+        </div>
+        <ul class="space-y-2 text-[15px] font-bold text-[#5C3310] leading-relaxed">
+          <li class="flex gap-2"><span class="text-[#D97706]">●</span><span>請讓孩子自己作答。不會的題目按「還沒學過」就好，不用猜。</span></li>
+          <li class="flex gap-2"><span class="text-[#D97706]">●</span><span>做完給家長看報告：孩子可能怎麼想、在家怎麼練。</span></li>
+          <li class="flex gap-2"><span class="text-[#D97706]">●</span><span>答案只存在這台裝置，不會上傳孩子的資料。</span></li>
+        </ul>
+        <div class="space-y-2">
+          <p class="text-sm font-black text-[#7A3B08]">孩子現在讀：</p>
+          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="孩子的年級">
+            <button type="button" class="grade-chip btn-cream min-h-[48px] rounded-xl text-[15px] font-black" data-grade="3" role="radio" aria-checked="false">三年級</button>
+            <button type="button" class="grade-chip btn-cream min-h-[48px] rounded-xl text-[15px] font-black" data-grade="4" role="radio" aria-checked="false">四年級</button>
+            <button type="button" class="grade-chip btn-cream min-h-[48px] rounded-xl text-[15px] font-black" data-grade="5" role="radio" aria-checked="false">五年級以上</button>
+          </div>
+        </div>
+        <button id="btn-start" type="button" disabled
+          class="btn-amber-3d w-full min-h-[56px] rounded-2xl text-lg font-black">開始作答（交給孩子）</button>
+        <button id="btn-last-report" type="button" hidden
+          class="btn-cream w-full min-h-[48px] rounded-2xl text-[15px] font-black"></button>
+      </div>
+      <p class="text-[13px] font-bold text-[#8A5A32] text-center leading-relaxed px-2">
+        題目涵蓋三、四年級的分數與小數，五年級以上也適合拿來複習。
+      </p>
+    </section>
+
+    <!-- 2. 作答（孩子看） -->
+    <section id="screen-quiz" class="screen flex-1 flex flex-col gap-3 pt-1" hidden aria-live="polite">
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-sm font-black text-[#7A3B08]">
+          <span id="quiz-count">第 1 / 10 題</span>
+          <span id="quiz-topic" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-[#92400E]">分數</span>
+        </div>
+        <div class="progress-track h-2.5 rounded-full overflow-hidden"><div id="quiz-progress" class="progress-fill h-full rounded-full" style="width:10%"></div></div>
+      </div>
+
+      <div class="story-card p-4 sm:p-5">
+        <h2 id="quiz-prompt" class="text-[19px] sm:text-xl font-black text-[#3E1E04] leading-relaxed"></h2>
+      </div>
+
+      <div id="quiz-choices" class="grid gap-2.5" role="radiogroup" aria-labelledby="quiz-prompt"></div>
+
+      <div class="mt-auto pt-2 space-y-2.5">
+        <button id="btn-next" type="button" disabled
+          class="btn-amber-3d w-full min-h-[56px] rounded-2xl text-lg font-black">下一題</button>
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-prev" type="button" class="btn-cream min-h-[44px] px-4 rounded-full text-sm font-black">← 上一題</button>
+          <button id="btn-skip" type="button" class="btn-cream min-h-[44px] px-4 rounded-full text-sm font-black">還沒學過，跳過</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 交回家長 -->
+    <section id="screen-handoff" class="screen flex-1 flex flex-col justify-center gap-4" hidden>
+      <div class="story-card p-6 text-center space-y-4">
+        <span id="handoff-koko" class="inline-block" aria-hidden="true"></span>
+        <h2 class="text-2xl font-black text-[#4A2002]">做完囉，謝謝你！</h2>
+        <p class="text-[17px] font-bold text-[#6E4420]">請把手機交給爸爸或媽媽看報告。</p>
+        <button id="btn-show-report" type="button"
+          class="btn-amber-3d w-full min-h-[56px] rounded-2xl text-lg font-black">我是家長，看報告</button>
+      </div>
+    </section>
+
+    <!-- 4. 報告（家長看） -->
+    <section id="screen-report" class="screen flex-1 flex flex-col gap-4 pt-1" hidden aria-labelledby="report-title">
+      <div class="story-card p-5 space-y-3">
+        <h1 id="report-title" class="text-[22px] sm:text-2xl font-black text-[#4A2002]">孩子的 10 題小診斷報告</h1>
+        <p id="report-meta" class="text-sm font-bold text-[#8A5A32]"></p>
+        <div id="report-score" class="grid grid-cols-3 gap-2 text-center"></div>
+        <p id="report-lead" class="text-[15px] font-bold text-[#5C3310] leading-relaxed"></p>
+        <a href="#report-cta" id="link-jump-cta" class="inline-flex items-center min-h-[44px] text-[15px] font-black text-[#15803D] underline decoration-[#86EFAC] underline-offset-4">想請姚老師幫忙？跳到 LINE 約試聽 ↓</a>
+      </div>
+
+      <div id="report-stuck" class="space-y-3"></div>
+      <div id="report-notyet"></div>
+      <div id="report-good"></div>
+
+      <!-- 接姚老師 LINE 約試聽 -->
+      <div id="report-cta" class="rounded-[22px] bg-[#F0FDF4] border-[3px] border-[#86EFAC] p-5 space-y-3 scroll-mt-4">
+        <div class="flex items-center gap-3">
+          <span id="cta-owl" class="shrink-0" aria-hidden="true"></span>
+          <div class="min-w-0">
+            <h2 class="text-lg font-black text-[#14532D] leading-snug">想知道從哪裡開始補？</h2>
+            <p class="text-sm font-bold text-[#166534]">姚老師・國小國中線上數學家教</p>
+          </div>
+        </div>
+        <p class="text-[15px] font-bold text-[#1F4D33] leading-relaxed">
+          姚老師用圖像和遊戲帶孩子想懂，不死背。先複製這份報告摘要，加 LINE 後貼給老師，就能約一堂一對一線上試聽。
+        </p>
+        <button id="btn-copy-summary" type="button"
+          class="btn-cream w-full min-h-[48px] rounded-xl text-[15px] font-black">① 複製報告摘要</button>
+        <a id="link-line-trial" href="https://line.me/R/ti/p/@075dliso" target="_blank" rel="noopener noreferrer"
+          class="btn-line flex items-center justify-center w-full min-h-[56px] rounded-xl text-lg font-black no-underline">② 加姚老師 LINE 約試聽</a>
+        <p class="text-xs font-bold text-[#166534] text-center">LINE ID：@075dliso</p>
+      </div>
+
+      <p class="text-[13px] font-bold text-[#8A5A32] leading-relaxed px-1">
+        10 題只能看出「可能」的卡點，不是正式測驗。孩子也可能只是一時看錯，姚老師試聽時會再確認。
+      </p>
+
+      <div class="grid grid-cols-2 gap-2.5 pb-4">
+        <button id="btn-retake" type="button" class="btn-cream min-h-[48px] rounded-xl text-[15px] font-black">重新做一次</button>
+        <a href="./index.html" class="btn-cream flex items-center justify-center min-h-[48px] rounded-xl text-[15px] font-black no-underline">回首頁</a>
+      </div>
+    </section>
+  </div>
+
+  <script src="./assets/shared-kit.js?v=1.26.5"></script>
+  <script src="./assets/answer-log.js?v=1.27.0"></script>
+  <script src="./assets/diagnosis-mid.js?v=1.27.0"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const D = window.YAOMI_DIAGNOSIS;
+      const Kit = window.MathKit;
+      const STORE_KEY = 'yaomi_diagnosis_v1';
+      const LINE_ID = '@075dliso';
+      const GRADE_LABEL = { 3: '三年級', 4: '四年級', 5: '五年級以上' };
+      const LEVEL_LABEL = { 3: '三年級', 4: '四年級' };
+      const total = D.questions.length;
+
+      const $ = (id) => document.getElementById(id);
+      const fmt = (s) => (Kit && Kit.formatFractions ? Kit.formatFractions(s) : String(s));
+      const track = (name, data) => { if (window.YaomiAnalytics) window.YaomiAnalytics.track(name, data); };
+
+      const state = { grade: null, idx: 0, answers: {} };
+
+      const screens = ['intro', 'quiz', 'handoff', 'report'];
+      function show(name) {
+        screens.forEach(s => { $('screen-' + s).hidden = s !== name; });
+        window.scrollTo(0, 0);
+      }
+
+      function loadSaved() {
+        try {
+          const data = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+          if (data && data.id === D.id && data.answers && data.grade) return data;
+        } catch (_) {}
+        return null;
+      }
+      function saveResult() {
+        const data = { id: D.id, grade: state.grade, answers: state.answers, finishedAt: Date.now() };
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (_) {}
+        return data;
+      }
+
+      /* ---------- 長條圖（第 1 題選項） ---------- */
+      function barSVG(bar) {
+        const W = 220, H = 46, pad = 3;
+        const sum = bar.parts.reduce((a, b) => a + b, 0);
+        let x = pad;
+        const rects = bar.parts.map((w, i) => {
+          const pw = (W - pad * 2) * w / sum;
+          const r = `<rect x="${x.toFixed(1)}" y="${pad}" width="${pw.toFixed(1)}" height="${H - pad * 2}" fill="${bar.shaded.includes(i) ? '#F59E0B' : '#FFFFFF'}" stroke="#7A3B08" stroke-width="2.5"/>`;
+          x += pw;
+          return r;
+        }).join('');
+        return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="block" aria-hidden="true">${rects}</svg>`;
+      }
+
+      /* ---------- 作答 ---------- */
+      function renderQuestion() {
+        const q = D.questions[state.idx];
+        $('quiz-count').textContent = `第 ${state.idx + 1} / ${total} 題`;
+        $('quiz-topic').textContent = q.topic;
+        $('quiz-progress').style.width = ((state.idx + 1) / total * 100) + '%';
+        $('quiz-prompt').innerHTML = fmt(q.prompt);
+
+        const box = $('quiz-choices');
+        box.className = q.layout === 'grid' ? 'grid grid-cols-2 gap-2.5' : 'grid gap-2.5';
+        box.innerHTML = '';
+        const picked = state.answers[q.id];
+        q.choices.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'radio');
+          btn.dataset.value = c.value;
+          const isPicked = picked === c.value;
+          btn.setAttribute('aria-checked', isPicked ? 'true' : 'false');
+          if (c.bar) {
+            btn.className = 'choice-btn rounded-2xl p-3 flex flex-col items-center gap-2 min-h-[96px]';
+            btn.innerHTML = `<span class="text-lg font-black">${c.label}</span>${barSVG(c.bar)}`;
+            btn.setAttribute('aria-label', `圖 ${c.label}`);
+          } else {
+            btn.className = 'choice-btn rounded-2xl px-4 min-h-[60px] text-[20px] font-black flex items-center justify-center';
+            btn.innerHTML = fmt(c.label);
+          }
+          if (isPicked) btn.classList.add('is-picked');
+          btn.addEventListener('click', () => pick(c.value));
+          box.appendChild(btn);
+        });
+
+        $('btn-prev').style.visibility = state.idx > 0 ? 'visible' : 'hidden';
+        $('btn-next').textContent = state.idx === total - 1 ? '完成作答' : '下一題';
+        $('btn-next').disabled = !picked || picked === 'skip';
+      }
+
+      function pick(value) {
+        const q = D.questions[state.idx];
+        state.answers[q.id] = value;
+        if (Kit && Kit.SoundFX && Kit.SoundFX.click) { try { Kit.SoundFX.click(); } catch (_) {} }
+        renderQuestion();
+      }
+
+      function next() {
+        if (state.idx < total - 1) {
+          state.idx += 1;
+          renderQuestion();
+          window.scrollTo(0, 0);
+        } else {
+          finish();
+        }
+      }
+
+      function finish() {
+        saveResult();
+        const result = analyze(state.answers, state.grade);
+        if (window.YaomiAnswerLog) {
+          const now = Date.now();
+          window.YaomiAnswerLog.recordMany(D.questions.map(q => {
+            const r = result.byId[q.id];
+            return { t: now, src: 'diagnosis', unit: D.id, q: q.id, pick: r.pick, ok: r.status === 'correct', mis: r.choice && r.choice.mis ? r.choice.mis : null };
+          }));
+        }
+        track('診斷-完成', {
+          年級: GRADE_LABEL[state.grade],
+          答對: String(result.correct),
+          主要卡點: result.groups.length ? D.misconceptions[result.groups[0].key].name : '無'
+        });
+        $('handoff-koko').innerHTML = Kit ? Kit.bearSVG('happy', 96) : '';
+        show('handoff');
+      }
+
+      /* ---------- 分析 ---------- */
+      function analyze(answers, grade) {
+        const g = Number(grade) || 5;
+        const byId = {};
+        const groupMap = {};
+        const notYet = [];
+        const good = [];
+        let correct = 0;
+        const topicScore = { '分數': { ok: 0, all: 0 }, '小數': { ok: 0, all: 0 } };
+
+        D.questions.forEach((q, i) => {
+          const pickVal = answers[q.id] || 'skip';
+          const choice = q.choices.find(c => c.value === pickVal) || null;
+          const right = q.choices.find(c => c.correct);
+          let status = 'skip';
+          if (choice) status = choice.correct ? 'correct' : 'wrong';
+          byId[q.id] = { pick: pickVal, choice, status };
+          topicScore[q.topic].all += 1;
+
+          if (status === 'correct') {
+            correct += 1;
+            topicScore[q.topic].ok += 1;
+            good.push(q);
+            return;
+          }
+          const ahead = q.level > g;
+          if (status === 'skip' || ahead || !choice.mis) {
+            notYet.push({ q, no: i + 1, status, choice, right, ahead });
+            return;
+          }
+          const key = choice.mis;
+          if (!groupMap[key]) groupMap[key] = { key, items: [], first: i };
+          groupMap[key].items.push({ q, no: i + 1, choice, right });
+        });
+
+        const groups = Object.values(groupMap).sort((a, b) => b.items.length - a.items.length || a.first - b.first);
+        return { byId, groups, notYet, good, correct, topicScore };
+      }
+
+      /* ---------- 報告 ---------- */
+      function renderReport(saved) {
+        const result = analyze(saved.answers, saved.grade);
+        const date = new Date(saved.finishedAt || Date.now());
+        $('report-meta').textContent = `${GRADE_LABEL[saved.grade] || ''}・${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} 作答`;
+
+        const scoreCell = (label, ok, all) =>
+          `<div class="rounded-xl bg-[#FFF8E6] border-2 border-[#F0D5A3] py-2"><div class="text-xs font-black text-[#8A5A32]">${label}</div><div class="text-xl font-black text-[#4A2002]">${ok}<span class="text-sm text-[#8A5A32]"> / ${all}</span></div></div>`;
+        $('report-score').innerHTML =
+          scoreCell('全部答對', result.correct, total) +
+          scoreCell('分數', result.topicScore['分數'].ok, result.topicScore['分數'].all) +
+          scoreCell('小數', result.topicScore['小數'].ok, result.topicScore['小數'].all);
+
+        if (result.groups.length) {
+          $('report-lead').textContent = `看起來有 ${result.groups.length} 個地方可能卡住了，下面一個一個說明，都附在家可以怎麼練。`;
+        } else if (result.notYet.length) {
+          $('report-lead').textContent = '學過的題目都沒有看到常見卡點，很棒！還沒學到或跳過的題目列在下面。';
+        } else {
+          $('report-lead').textContent = '10 題都答對了，分數和小數的基本觀念很穩！可以挑戰高年級單元。';
+        }
+
+        const stuck = $('report-stuck');
+        stuck.innerHTML = '';
+        if (result.groups.length) {
+          const h = document.createElement('h2');
+          h.className = 'text-lg font-black text-[#7A3B08] px-1';
+          h.textContent = '孩子可能卡在這裡';
+          stuck.appendChild(h);
+        }
+        result.groups.forEach((grp, gi) => {
+          const m = D.misconceptions[grp.key];
+          const card = document.createElement('article');
+          card.className = 'story-card p-4 sm:p-5 space-y-3';
+          const evidence = grp.items.map(it =>
+            `<li class="leading-relaxed">第 ${it.no} 題：${fmt(it.q.prompt)}<br><span class="text-[#B45309]">孩子選了 ${fmt(it.choice.label)}</span>，正確是 ${fmt(it.right.label)}</li>`
+          ).join('');
+          card.innerHTML = `
+            <div class="flex items-start gap-2">
+              <span class="shrink-0 w-7 h-7 rounded-full bg-[#F59E0B] text-white text-sm font-black flex items-center justify-center">${gi + 1}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-black text-[#8A5A32]">${m.topic}</div>
+                <h3 class="text-[17px] font-black text-[#3E1E04] leading-snug">${m.name}</h3>
+              </div>
+            </div>
+            <div class="rounded-xl bg-[#FFF8E6] p-3 space-y-1">
+              <div class="text-xs font-black text-[#8A5A32]">孩子可能這樣想</div>
+              <p class="text-[15px] font-bold text-[#5C3310] leading-relaxed">${fmt(m.think)}</p>
+            </div>
+            <div class="space-y-1">
+              <div class="text-xs font-black text-[#8A5A32]">從這${grp.items.length > 1 ? '幾' : ''}題看出來</div>
+              <ul class="text-[15px] font-bold text-[#5C3310] space-y-1.5">${evidence}</ul>
+            </div>
+            <div class="rounded-xl bg-[#F0FDF4] p-3 space-y-1">
+              <div class="text-xs font-black text-[#166534]">在家可以這樣練</div>
+              <p class="text-[15px] font-bold text-[#1F4D33] leading-relaxed">${fmt(m.practice)}</p>
+            </div>
+            <a class="unit-link btn-cream flex items-center justify-center text-center min-h-[48px] px-3 rounded-xl text-[15px] font-black no-underline"
+              href="./units/play.html?unit=${encodeURIComponent(m.unit.id)}&from=list" data-unit="${m.unit.id}">到網站練習：${m.unit.label} →</a>`;
+          stuck.appendChild(card);
+        });
+
+        const notYetBox = $('report-notyet');
+        notYetBox.innerHTML = '';
+        if (result.notYet.length) {
+          const lines = result.notYet.map(it => {
+            let why;
+            if (it.status === 'skip') why = '孩子按了「還沒學過」';
+            else why = `孩子選了 ${fmt(it.choice.label)}，這題${LEVEL_LABEL[it.q.level]}才會教，先不用擔心`;
+            return `<li class="leading-relaxed">第 ${it.no} 題・${it.q.skill}：${why}</li>`;
+          }).join('');
+          notYetBox.innerHTML = `
+            <div class="rounded-[20px] bg-white border-2 border-[#EEDAB6] p-4 space-y-2">
+              <h2 class="text-base font-black text-[#7A3B08]">還沒學到或跳過的題目</h2>
+              <ul class="text-[15px] font-bold text-[#5C3310] space-y-1.5">${lines}</ul>
+            </div>`;
+        }
+
+        const goodBox = $('report-good');
+        goodBox.innerHTML = '';
+        if (result.good.length) {
+          const chips = result.good.map(q => `<span class="inline-block px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-black">${q.skill}</span>`).join(' ');
+          goodBox.innerHTML = `
+            <div class="rounded-[20px] bg-white border-2 border-[#C7E9D2] p-4 space-y-2">
+              <h2 class="text-base font-black text-[#166534]">已經會的</h2>
+              <div class="flex flex-wrap gap-1.5">${chips}</div>
+            </div>`;
+        }
+
+        stuck.querySelectorAll('.unit-link').forEach(a => {
+          a.addEventListener('click', () => track('診斷-點練習單元', { 單元: a.dataset.unit }));
+        });
+
+        $('btn-copy-summary').dataset.summary = buildSummary(saved, result);
+        $('cta-owl').innerHTML = Kit && Kit.teacherYaoSVG ? Kit.teacherYaoSVG('w-14 h-14') : '';
+        show('report');
+      }
+
+      function buildSummary(saved, result) {
+        const lines = [
+          '姚老師您好，我們做完可可數學的「分數・小數 10 題小診斷」：',
+          `孩子年級：${GRADE_LABEL[saved.grade] || '未填'}`,
+          `答對：${result.correct} / ${total}（分數 ${result.topicScore['分數'].ok}/5、小數 ${result.topicScore['小數'].ok}/5）`
+        ];
+        if (result.groups.length) {
+          lines.push('可能卡住的地方：');
+          result.groups.forEach(grp => {
+            const nos = grp.items.map(it => '第 ' + it.no + ' 題').join('、');
+            lines.push(`・${D.misconceptions[grp.key].name}（${nos}）`);
+          });
+        }
+        const skipped = result.notYet.filter(it => it.status === 'skip').length;
+        if (skipped) lines.push(`還沒學過、跳過：${skipped} 題`);
+        lines.push('想約一堂試聽，謝謝！');
+        return lines.join('\n');
+      }
+
+      async function copyText(btn, value, doneLabel, resetLabel) {
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(value);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = value;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            ta.remove();
+          } catch (_) {}
+        }
+        btn.textContent = ok ? doneLabel : '複製失敗，請長按下方文字複製';
+        if (!ok) {
+          const pre = document.createElement('pre');
+          pre.className = 'whitespace-pre-wrap text-sm font-bold text-[#1F4D33] bg-white rounded-xl p-3 border border-[#86EFAC] select-all';
+          pre.textContent = value;
+          btn.insertAdjacentElement('afterend', pre);
+        }
+        setTimeout(() => { btn.textContent = resetLabel; }, 2600);
+        return ok;
+      }
+
+      /* ---------- 事件 ---------- */
+      document.querySelectorAll('.grade-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.grade = chip.dataset.grade;
+          document.querySelectorAll('.grade-chip').forEach(c => {
+            const on = c === chip;
+            c.classList.toggle('is-picked', on);
+            c.setAttribute('aria-checked', on ? 'true' : 'false');
+          });
+          $('btn-start').disabled = false;
+        });
+      });
+
+      $('btn-start').addEventListener('click', () => {
+        if (!state.grade) return;
+        state.idx = 0;
+        state.answers = {};
+        track('診斷-開始', { 年級: GRADE_LABEL[state.grade] });
+        show('quiz');
+        renderQuestion();
+      });
+
+      $('btn-next').addEventListener('click', next);
+      $('btn-prev').addEventListener('click', () => {
+        if (state.idx > 0) { state.idx -= 1; renderQuestion(); }
+      });
+      $('btn-skip').addEventListener('click', () => {
+        state.answers[D.questions[state.idx].id] = 'skip';
+        next();
+      });
+
+      $('btn-show-report').addEventListener('click', () => {
+        const saved = loadSaved();
+        if (saved) renderReport(saved);
+      });
+
+      $('btn-copy-summary').addEventListener('click', function () {
+        copyText(this, this.dataset.summary || '', '✓ 已複製，加 LINE 後貼給老師', '① 複製報告摘要')
+          .then(ok => track('診斷-複製摘要', { 結果: ok ? '成功' : '失敗' }));
+      });
+      $('link-line-trial').addEventListener('click', () => track('診斷-LINE試聽', { 管道: 'LINE' }));
+      $('link-jump-cta').addEventListener('click', (e) => {
+        e.preventDefault();
+        $('report-cta').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        track('診斷-跳到試聽');
+      });
+
+      $('btn-retake').addEventListener('click', () => {
+        track('診斷-重做');
+        state.idx = 0;
+        state.answers = {};
+        show('intro');
+      });
+
+      $('btn-last-report').addEventListener('click', () => {
+        const saved = loadSaved();
+        if (saved) renderReport(saved);
+      });
+
+      /* ---------- 初始化 ---------- */
+      $('intro-koko').innerHTML = Kit ? Kit.bearSVG('happy', 64) : '';
+      const saved = loadSaved();
+      if (saved) {
+        const d = new Date(saved.finishedAt || Date.now());
+        const btn = $('btn-last-report');
+        btn.textContent = `看上次的報告（${d.getMonth() + 1}/${d.getDate()}）`;
+        btn.hidden = false;
+      }
+      if (location.hash === '#report' && saved) renderReport(saved);
+      else show('intro');
+
+      // 讓 LINE ID 常數與畫面一致（避免改一處漏一處）
+      $('link-line-trial').href = 'https://line.me/R/ti/p/' + LINE_ID;
+    })();
+  </script>
+</body>
+</html>

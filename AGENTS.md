@@ -109,17 +109,21 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
 
 ## 1. 專案目標與架構
 
-- **定位**：國小分年級互動數學教育遊戲平台（純靜態網站），收錄 **低年級（3 單元）／中年級（6 單元）／高年級（6 單元）共 15 個原生單元**，由遊戲平台首頁（`index.html`）提供「可可校園 RPG 模式」與「分年級闖關清單」雙模式體驗，並附姚老師簡介與聯絡資訊（`yaomi7301@gmail.com`）。
+- **定位**：國小分年級互動數學教育遊戲平台（純靜態網站），收錄 **低年級 16／中年級 9／高年級 10 共 35 個互動單元**，另有低／中／高年級 3 間資優探險屋。首頁（`index.html`）提供「可可校園 RPG」與「分年級闖關清單」兩種玩法，加上 **家長入口（10 題小診斷 → 錯誤觀念報告 → LINE 約姚老師試聽）** 與姚老師聯絡資訊（LINE `@075dliso`、`yaomi7301@gmail.com`）。
+- **營運目標（2026-12-15 確認）**：網站是姚老師一對一線上數學家教的入口；先讓孩子願意學，再談遊戲化。首頁已拿掉「網站製作合作」，只保留姚老師家教。
 - **線上網址（GitHub Pages, `main` 分支根目錄）**：
   - 遊戲平台首頁：https://yaomi-teacher.github.io/math-classes/
   - 模式一｜可可校園 RPG 探險：https://yaomi-teacher.github.io/math-classes/campus.html
   - 模式二｜分年級闖關清單：https://yaomi-teacher.github.io/math-classes/list.html
+  - 家長專區｜10 題小診斷：https://yaomi-teacher.github.io/math-classes/diagnosis.html
 - **核心檔案結構**：
-  - `index.html`、`assets/home-bg.jpg`：Mobile-First 滿版手繪校園背景極簡入口首頁（超大白字標題與簡介、暖金實心與霧面玻璃雙模式大按鈕；頁尾貓頭鷹校長不時冒泡泡引導，點擊後顯示姚老師簡介與聯絡資訊）
+  - `index.html`、`assets/home-bg.jpg`：Mobile-First 滿版手繪校園背景極簡入口首頁（超大白字標題與簡介、暖金實心與霧面玻璃雙模式大按鈕、「給家長」10 題小診斷卡片；頁尾貓頭鷹校長不時冒泡泡引導，點擊後顯示姚老師簡介、LINE 與小診斷連結）
+  - `diagnosis.html`、`assets/diagnosis-mid.js`：家長專區 10 題小診斷（三、四年級分數 5 題＋小數 5 題）。每個錯誤選項以 `mis` 對應一個錯誤觀念，報告寫「孩子可能這樣想／在家這樣練／對應練習單元」，最後接「複製報告摘要」與「加姚老師 LINE 約試聽」。只在裝置本機運算，結果存 `yaomi_diagnosis_v1`
+  - `assets/answer-log.js`：全站作答紀錄（選了哪個答案、對不對、對應哪個錯誤觀念），存 `yaomi_answer_log_v1`，格式見 README
   - `campus.html`、`assets/village/*.webp`：以 **PixiJS v8 WebGL 引擎**驅動的 2.5D 手繪童話數學村莊大地圖 RPG（16 張與首頁 `home-bg.jpg` 同畫風手繪精靈、獨立鵝卵石步道、荷花池木橋廣場、三大聚落 15 棟木屋、陽光神光與風吹樹搖、即時小地圖雷達、正中央事件對話框與 Roblox 360° 動態搖桿）
-  - `list.html`：Mobile-First 分年級闖關清單模式與 15 單元勳章牆
+  - `list.html`：Mobile-First 分年級闖關清單模式與單元勳章牆
   - `assets/shared.css`、`assets/shared-kit.js`、`assets/visuals.js`：統一繪本風樣式、三花貓可可 SVG、Web Audio 音效、進度儲存與 8 種互動教具
-  - `assets/units-fractions.js`、`assets/units-decimals.js`、`assets/units-geometry.js`：14 個分數／小數／幾何題庫單元
+  - `assets/units-*.js`（early、low-arith、ops、fractions、decimals、geometry、circles）：35 個單元題庫
   - `units/play.html`、`units/middle-gifted.html`：單題焦點播放器與中年級資優 7 關 13 題冒險（含 `?from=campus`、`?from=list` 返回路由）
   - `.nojekyll`：停用 Jekyll 以直接提供靜態檔案
 
@@ -150,12 +154,17 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
 ### 原則四：技術相容與資料同步
 - 純靜態 HTML + CSS + Vanilla JS（無需建置工具）。
 - 使用 Tailwind CDN v3，**禁止使用 Tailwind v4 專屬 class**（如 `backdrop-blur-xs`、`shadow-xs` 等）。
-- 全站答題進度統一存於 `localStorage` 的 `yaomi_math_classes_progress_v1`；校園成就元資料存於 `yaomi_campus_meta_v1`；校園位置暫存於 `sessionStorage`。
+- 全站答題進度統一存於 `localStorage` 的 `yaomi_math_classes_progress_v1`；作答選項紀錄存於 `yaomi_answer_log_v1`；家長小診斷結果存於 `yaomi_diagnosis_v1`；校園成就元資料存於 `yaomi_campus_meta_v1`；校園位置暫存於 `sessionStorage`。
+
+### 原則五：家長診斷與孩子資料
+- 診斷題目、錯誤選項與對應的錯誤觀念，**上線或修改前都要請姚老師審題**。
+- 不蒐集孩子姓名或可識別資料；作答只存在裝置本機。分析事件只帶年級、題數、卡點名稱這類統計值。
+- 聯絡方式沿用網站既有的姚老師 LINE（`https://line.me/R/ti/p/@075dliso`），不要自行編造其他連結。
 
 ## 3. 驗收與交付標準（Verify Against Intent）
 
 每次修改或新增功能交付前，須依風險與變更範圍提出**可重現驗證證據**，不得只靠目測或自評宣稱完成：
-1. **程式與靜態檢查**：所有修改頁面的 inline `<script>` 通過 `new Function(...)` 語法驗證；驗證無禁用字（`小熊`、`🐻`、`馬上開工`）與無 Tailwind v4 專屬 class；確認 15 個 `unitId` 與連結路徑完整對應。
+1. **程式與靜態檢查**：所有修改頁面的 inline `<script>` 通過 `new Function(...)` 語法驗證；驗證無禁用字（`小熊`、`🐻`、`馬上開工`）與無 Tailwind v4 專屬 class；確認所有 `unitId` 與連結路徑完整對應；診斷題每題恰有一個正確選項，每個錯誤選項都對應到存在的錯誤觀念。
 2. **裝置與互動體驗檢核**：涉及 UI 或遊戲舞台變更時，檢查手機直式（375–390px）與桌機寬景是否遵守 Mobile-First 原則（零遮擋、零鍵盤位移、文字可讀）。
 3. **版本與自動發布（所有維護者與 AI 工具適用）**
    - 每次交付修改（含文件與教材）都要遞增網站版本。使用主版.次版.修訂版格式：一般修正增加修訂版、新增功能增加次版、不相容變更增加主版。以最新 `main` 的 `assets/site-version.js` 為基準；在同一次提交更新版本常數、所有 HTML 引用該腳本的 `?v=`，並更新有修改的靜態資產引用以避開舊快取。
@@ -166,7 +175,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
 
 ## 4. 跨 AI 接續 Checkpoint
 
-- **目前基準版本**：2026-12-10 v1.11.0（首頁貓頭鷹校長引導認識姚老師；含 v1.10.0 RPG 點擊對話／地圖放大／貓長老）
+- **目前基準版本**：2026-12-15 v1.27.0（首頁家長入口＋10 題小診斷與錯誤觀念報告＋LINE 約試聽，拿掉網站製作合作；作答選項紀錄 `answer-log.js`）。此版以分支＋PR 交付，題目經姚老師審過、專案所有者同意後才合併上線。
 - **已確認 RPG 沉浸式方向（2026-12-06 使用者確認，2026-12-10 對話互動調整）**：
  - 全螢幕 `100dvh` 邊到邊校園世界，移除多層工具列與重複按鈕，全畫面僅保留左上地點牌＋右上 `🎒 背包`（收納樓層／教室傳送／成就／音效／清單總站）。
  - **Roblox 風格行動操作模式（零方向按鈕）**：
