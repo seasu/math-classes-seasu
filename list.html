@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/shared.css?v=1.19.0" />
-  <script defer src="./assets/site-version.js?v=1.27.0"></script>
+  <script defer src="./assets/site-version.js?v=1.28.0"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-5">
@@ -98,6 +98,12 @@
 
     <footer class="text-center text-sm text-[#8A5A32] pt-2 pb-6">
       <p class="font-bold">🐱 可可數學探險學院・進度與校園 RPG 即時同步</p>
+      <p class="mt-2">
+        <a href="./progress-code.html" data-umami-event="進度碼-點入口" data-umami-event-來源="清單頁尾"
+          class="inline-flex items-center gap-1 min-h-[44px] px-4 rounded-full btn-cream text-[15px] font-extrabold">
+          📲 換手機或平板？用進度碼接著玩
+        </a>
+      </p>
     </footer>
   </div>
 
@@ -115,6 +121,8 @@
       <div id="badge-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
       <div class="flex items-center justify-between pt-3 border-t-2 border-[#F3E1C0] flex-wrap gap-2">
         <span id="badge-summary" class="text-sm font-extrabold text-[#7A3B08]"></span>
+        <a href="./progress-code.html" data-umami-event="進度碼-點入口" data-umami-event-來源="勳章牆"
+          class="btn-cream px-4 py-2 rounded-full text-sm font-extrabold">📲 換裝置接著玩</a>
         <button id="btn-clear-progress" type="button" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200 text-sm font-extrabold cursor-pointer">
           🔄 清除紀錄
         </button>
