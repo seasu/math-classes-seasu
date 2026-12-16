@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256">
+  <!-- 小青蛙｜大腳蹼 -->
+  <path d="M34 108 Q38 98 46 100 Q52 104 50 110 Z" fill="#65A30D" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M84 108 Q80 98 72 100 Q66 104 68 110 Z" fill="#65A30D" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 身體＋淡黃肚子 -->
+  <ellipse cx="59" cy="88" rx="25" ry="19" fill="#84CC16" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="59" cy="92" rx="16" ry="12" fill="#FEF9C3"/>
+  <ellipse cx="38" cy="88" rx="6" ry="5" fill="#84CC16" stroke="#4E290D" stroke-width="2.6"/>
+  <ellipse cx="80" cy="88" rx="6" ry="5" fill="#84CC16" stroke="#4E290D" stroke-width="2.6"/>
+  <!-- 寬寬的臉與頭頂大眼泡 -->
+  <ellipse cx="59" cy="60" rx="32" ry="20" fill="#84CC16" stroke="#4E290D" stroke-width="3.2"/>
+  <circle cx="42" cy="42" r="12" fill="#84CC16" stroke="#4E290D" stroke-width="3.2"/>
+  <circle cx="76" cy="42" r="12" fill="#84CC16" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="59" cy="52" rx="22" ry="8" fill="#84CC16"/>
+  <circle cx="42" cy="42" r="7.5" fill="#FFFFFF" stroke="#4E290D" stroke-width="2"/>
+  <circle cx="76" cy="42" r="7.5" fill="#FFFFFF" stroke="#4E290D" stroke-width="2"/>
+  <circle cx="43" cy="43" r="4.2" fill="#2B1808"/>
+  <circle cx="75" cy="43" r="4.2" fill="#2B1808"/>
+  <circle cx="41.6" cy="41.4" r="1.5" fill="#FFFFFF"/>
+  <circle cx="73.6" cy="41.4" r="1.5" fill="#FFFFFF"/>
+  <!-- 小紅蝴蝶結 -->
+  <path d="M70 28 L80 22 L80 34 Z M70 28 L60 22 L60 34 Z" fill="#F43F5E" stroke="#4E290D" stroke-width="2" stroke-linejoin="round" transform="translate(10 -2) rotate(18 70 28)"/>
+  <ellipse cx="36" cy="63" rx="5.4" ry="3.2" fill="#FDA4AF" opacity="0.8"/>
+  <ellipse cx="82" cy="63" rx="5.4" ry="3.2" fill="#FDA4AF" opacity="0.8"/>
+  <circle cx="55" cy="58" r="1.4" fill="#3F6212"/>
+  <circle cx="63" cy="58" r="1.4" fill="#3F6212"/>
+  <path d="M44 64 Q59 76 74 64" fill="none" stroke="#4E290D" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

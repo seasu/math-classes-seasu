@@ -36,7 +36,7 @@
     }
     .btn-line:hover { background: #05B34C; }
   </style>
-  <script defer src="./assets/site-version.js?v=1.28.0"></script>
+  <script defer src="./assets/site-version.js?v=1.29.0"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <div class="max-w-xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 pb-10 space-y-4 sm:space-y-5">
@@ -163,7 +163,7 @@
 
   <script src="./assets/shared-kit.js?v=1.26.5"></script>
   <script src="./assets/vendor/qrcode-generator-1.4.4.js?v=1.28.0"></script>
-  <script src="./assets/progress-code.js?v=1.28.0"></script>
+  <script src="./assets/progress-code.js?v=1.29.0"></script>
   <script>
     (() => {
       'use strict';
@@ -186,10 +186,11 @@
           ['答對題目', `${s.solved} 題`],
           ['完成單元', `${s.completedUnits} 個`],
           ['救援小貓', `${s.kittens} 隻`],
-          ['收服動物', `${s.animals} 隻`]
+          ['收服動物', `${s.animals} 隻`],
+          ['小訪客', `${s.visitors || 0} 位`]
         ];
-        return items.map(([k, v]) => `
-          <div class="stat-pill rounded-2xl px-3 py-2 text-center">
+        return items.map(([k, v], i) => `
+          <div class="stat-pill rounded-2xl px-3 py-2 text-center${items.length % 2 && i === items.length - 1 ? ' col-span-2' : ''}">
             <div class="text-sm font-extrabold text-[#8A5A32]">${k}</div>
             <div class="text-lg font-black text-amber-700 tabular-nums">${v}</div>
           </div>`).join('');

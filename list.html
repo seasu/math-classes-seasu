@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/shared.css?v=1.19.0" />
-  <script defer src="./assets/site-version.js?v=1.28.0"></script>
+  <script defer src="./assets/site-version.js?v=1.29.0"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-5">
@@ -82,6 +82,9 @@
       </div>
     </header>
 
+    <!-- 小訪客收集提示：清單玩家也知道校園 RPG 可以收集小動物（精簡一行，不擋單元清單） -->
+    <div id="list-visitor-promo"></div>
+
     <!-- 年級主分頁（大字體、好點擊） -->
     <section aria-label="年級切換" class="space-y-3">
       <div id="grade-tabs" class="grid grid-cols-4 gap-1.5 sm:gap-2.5"></div>
@@ -99,7 +102,7 @@
     <footer class="text-center text-sm text-[#8A5A32] pt-2 pb-6">
       <p class="font-bold">🐱 可可數學探險學院・進度與校園 RPG 即時同步</p>
       <p class="mt-2">
-        <a href="./progress-code.html" data-umami-event="進度碼-點入口" data-umami-event-來源="清單頁尾"
+        <a href="./progress-code.html" data-umami-event="進度碼-點入口" data-umami-event-source="清單頁尾"
           class="inline-flex items-center gap-1 min-h-[44px] px-4 rounded-full btn-cream text-[15px] font-extrabold">
           📲 換手機或平板？用進度碼接著玩
         </a>
@@ -121,7 +124,7 @@
       <div id="badge-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
       <div class="flex items-center justify-between pt-3 border-t-2 border-[#F3E1C0] flex-wrap gap-2">
         <span id="badge-summary" class="text-sm font-extrabold text-[#7A3B08]"></span>
-        <a href="./progress-code.html" data-umami-event="進度碼-點入口" data-umami-event-來源="勳章牆"
+        <a href="./progress-code.html" data-umami-event="進度碼-點入口" data-umami-event-source="勳章牆"
           class="btn-cream px-4 py-2 rounded-full text-sm font-extrabold">📲 換裝置接著玩</a>
         <button id="btn-clear-progress" type="button" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200 text-sm font-extrabold cursor-pointer">
           🔄 清除紀錄
@@ -139,9 +142,14 @@
   <script src="./assets/units-decimals.js?v=1.26.3"></script>
   <script src="./assets/units-geometry.js?v=1.26.4"></script>
   <script src="./assets/units-circles.js?v=1.26.4"></script>
+  <script src="./assets/visitor-friends.js?v=1.29.0"></script>
   <script>
     (function () {
       'use strict';
+
+      if (window.VisitorFriends) {
+        window.VisitorFriends.mountPromo(document.getElementById('list-visitor-promo'), { source: '清單頁', href: './campus.html', compact: true });
+      }
 
       document.getElementById('hero-bear').innerHTML = MathKit.bearSVG('happy', 68);
       const syncSoundIcon = () => {
@@ -410,7 +418,7 @@
                   </div>
                 </div>
 
-                <a href="${u.href}" data-umami-event="清單-進入單元" data-umami-event-單元="${u.title}" data-umami-event-年級="${u.grade === 'low' ? '低年級' : u.grade === 'mid' ? '中年級' : '高年級'}"
+                <a href="${u.href}" data-umami-event="清單-進入單元" data-umami-event-unit="${u.title}" data-umami-event-grade="${u.grade === 'low' ? '低年級' : u.grade === 'mid' ? '中年級' : '高年級'}"
                   class="${prog.completed ? 'btn-green-3d' : 'btn-amber-3d'} block w-full text-center py-3.5 rounded-full text-base sm:text-lg font-black">
                   ${prog.completed ? '✓ 再玩一次' : prog.solved > 0 ? '繼續闖關 →' : '開始闖關 →'}
                 </a>

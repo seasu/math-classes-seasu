@@ -1,5 +1,5 @@
 /* 可可數學探險學院｜進度碼：把這台裝置的闖關進度打包成一組碼（與 QR），換裝置貼上就能接著玩
- * - 只打包遊戲進度（單元答對題號、分數、校園解鎖與成就、救援小貓、收服動物），不含任何姓名、帳號或可識別個人的資料。
+ * - 只打包遊戲進度（單元答對題號、分數、校園解鎖與成就、救援小貓、收服動物、來訪與節日小動物），不含任何姓名、帳號或可識別個人的資料。
  * - 碼只在使用者自己複製、貼上或掃描時移動；網站不上傳、不保存到任何伺服器。
  * - 匯入採「合併」：只會增加進度，不會刪掉這台裝置原本的進度。
  */
@@ -11,7 +11,8 @@
     meta: 'yaomi_campus_meta_v1',
     kittens: 'yaomi_campus_kittens_v1',
     kittensPaused: 'yaomi_campus_kittens_paused_v1',
-    wild: 'yaomi_wild_companions_v1'
+    wild: 'yaomi_wild_companions_v1',
+    visitors: 'yaomi_visitor_friends_v1'
   };
   const PREFIX = 'KK1';
   const MAX_FOLLOWING = 5; // 與 wild-companions.js 的跟隨上限一致
@@ -30,6 +31,14 @@
 
   const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
   const strList = (v) => (Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string' && x))] : []);
+  const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const GRADES = ['low', 'mid', 'high'];
+  const cleanDay = (d) => (typeof d === 'string' && DAY_RE.test(d) ? d : '');
+  const cleanGrade = (g) => (GRADES.includes(g) ? g : '');
+  function localDay() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
 
   /** 讀出這台裝置的完整進度（標準格式） */
   function collect(store) {
@@ -44,7 +53,20 @@
       wild: {
         captured: strList(isObj(wild) ? wild.captured : []),
         following: strList(isObj(wild) ? wild.following : [])
-      }
+      },
+      visitors: readVisitors(store)
+    };
+  }
+
+  /** 來訪小動物（前 7 次來訪＋節日限定）：只記收服了誰、最後一次來訪是哪天、選的年級 */
+  function readVisitors(store) {
+    const v = readJSON(store, KEYS.visitors, {});
+    const o = isObj(v) ? v : {};
+    return {
+      caught: strList(o.caught),
+      holiday: strList(o.holiday),
+      lastDay: cleanDay(o.lastDay),
+      grade: cleanGrade(o.grade)
     };
   }
 
@@ -106,6 +128,10 @@
     if (data.kittens.length) c.k = data.kittens;
     if (data.kittensPaused.length) c.kp = data.kittensPaused;
     if (data.wild.captured.length) c.w = { c: data.wild.captured, f: data.wild.following };
+    const vf = data.visitors;
+    if (vf && (vf.caught.length || vf.holiday.length || vf.lastDay)) {
+      c.vf = { c: vf.caught, h: vf.holiday, d: vf.lastDay, g: vf.grade };
+    }
     return c;
   }
 
@@ -137,12 +163,14 @@
       };
     }
     const w = isObj(c.w) ? c.w : {};
+    const vf = isObj(c.vf) ? c.vf : {};
     return {
       progress,
       meta: safeMeta(c.m),
       kittens: safeIds(c.k),
       kittensPaused: safeIds(c.kp),
-      wild: { captured: safeIds(w.c), following: safeIds(w.f) }
+      wild: { captured: safeIds(w.c), following: safeIds(w.f) },
+      visitors: { caught: safeIds(vf.c), holiday: safeIds(vf.h), lastDay: cleanDay(vf.d), grade: cleanGrade(vf.g) }
     };
   }
 
@@ -261,7 +289,22 @@
       wild: {
         captured,
         following: following.filter(id => captured.includes(id)).slice(0, MAX_FOLLOWING)
-      }
+      },
+      visitors: mergeVisitors(local.visitors, incoming.visitors)
+    };
+  }
+
+  // 收服過的只增不減；「最後來訪日」取兩台較晚的一天（但不收未來的日期），避免同一天換裝置再領一次
+  function mergeVisitors(a, b) {
+    const x = a || { caught: [], holiday: [], lastDay: '', grade: '' };
+    const y = b || { caught: [], holiday: [], lastDay: '', grade: '' };
+    const today = localDay();
+    const days = [x.lastDay, y.lastDay].filter(d => d && d <= today).sort();
+    return {
+      caught: [...new Set(x.caught.concat(y.caught))],
+      holiday: [...new Set(x.holiday.concat(y.holiday))],
+      lastDay: days.length ? days[days.length - 1] : '',
+      grade: x.grade || y.grade
     };
   }
 
@@ -271,6 +314,12 @@
     store.setItem(KEYS.kittens, JSON.stringify(data.kittens));
     store.setItem(KEYS.kittensPaused, JSON.stringify(data.kittensPaused));
     store.setItem(KEYS.wild, JSON.stringify(data.wild));
+    if (data.visitors) {
+      const v = data.visitors;
+      if (v.caught.length || v.holiday.length || v.lastDay || v.grade) {
+        store.setItem(KEYS.visitors, JSON.stringify({ v: 1, caught: v.caught, holiday: v.holiday, lastDay: v.lastDay, grade: v.grade }));
+      }
+    }
   }
 
   /** 給畫面用的摘要數字 */
@@ -288,11 +337,12 @@
       units,
       completedUnits: done,
       kittens: data.kittens.length,
-      animals: data.wild.captured.length
+      animals: data.wild.captured.length,
+      visitors: data.visitors ? data.visitors.caught.length + data.visitors.holiday.length : 0
     };
   }
 
-  const isEmpty = (s) => !s.solved && !s.completedUnits && !s.kittens && !s.animals;
+  const isEmpty = (s) => !s.solved && !s.completedUnits && !s.kittens && !s.animals && !s.visitors;
 
   global.ProgressCode = {
     KEYS,

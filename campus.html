@@ -298,7 +298,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.28.0"></script>
+  <script defer src="./assets/site-version.js?v=1.29.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -351,6 +351,13 @@
         class="pointer-events-auto village-glass h-10 px-3.5 rounded-full text-sm font-black flex items-center gap-1.5 cursor-pointer border-2 border-[#FFD25A]/85 shadow-lg">
         <span>🎒 背包</span>
         <span id="hud-follow-count" class="px-2 py-0.5 rounded-full bg-[#FFD25A] text-[#2B1808] text-xs font-black tabular-nums">0</span>
+      </button>
+      <!-- 小訪客收集冊（前 7 次來訪＋節日限定）；今天有小動物可收服時會發光 -->
+      <button id="btn-visitors" type="button" title="打開小訪客收集冊" aria-label="打開小訪客收集冊"
+        class="pointer-events-auto village-glass h-11 pl-1.5 pr-3 rounded-full text-sm font-black flex items-center gap-1.5 cursor-pointer border-2 border-[#FFD25A]/85 shadow-lg">
+        <span id="hud-visitor-face" class="block w-8 h-8 rounded-full bg-[#FFF8E6] overflow-hidden" aria-hidden="true"></span>
+        <span>小訪客</span>
+        <span id="hud-visitor-count" class="px-2 py-0.5 rounded-full bg-[#FFD25A] text-[#2B1808] text-xs font-black tabular-nums">0/7</span>
       </button>
     </div>
 
@@ -470,7 +477,7 @@
         </button>
         <div class="flex items-center gap-2 flex-wrap">
           <a href="./index.html" class="btn-cream px-3.5 py-2 rounded-full text-sm font-extrabold">🏠 首頁</a>
-          <a href="./progress-code.html" data-umami-event="進度碼-點入口" data-umami-event-來源="校園背包" class="btn-cream px-3.5 py-2 rounded-full text-sm font-extrabold">📲 換裝置</a>
+          <a href="./progress-code.html" data-umami-event="進度碼-點入口" data-umami-event-source="校園背包" class="btn-cream px-3.5 py-2 rounded-full text-sm font-extrabold">📲 換裝置</a>
           <a id="list-link" href="./list.html#low" class="btn-cream px-3.5 py-2 rounded-full text-sm font-extrabold">📚 清單模式</a>
         </div>
       </div>
@@ -533,6 +540,8 @@
   <script src="./assets/stray-kittens.js?v=1.19.0"></script>
   <script src="./assets/wild-companions.js?v=1.26.3"></script>
   <script src="./assets/share-card.js?v=1.19.0"></script>
+  <script src="./assets/answer-log.js?v=1.27.0"></script>
+  <script src="./assets/visitor-friends.js?v=1.29.0"></script>
   <script>
     (async function () {
       'use strict';
@@ -2965,6 +2974,45 @@
         });
       }
 
+      // 小訪客收集冊：前 7 次來訪各收服一隻＋節日限定（每天第一次進校園自動打開一次）
+      const VF_API = window.VisitorFriends || null;
+      function syncVisitorBadge() {
+        const btn = document.getElementById('btn-visitors');
+        if (!btn) return;
+        if (!VF_API) { btn.hidden = true; return; }
+        const st = VF_API.status();
+        document.getElementById('hud-visitor-count').textContent = `${st.caughtCount}/${st.total}`;
+        const face = st.holidayAvailable ? st.activeHoliday : (st.next || st.caughtList[st.caughtList.length - 1]);
+        const sil = !st.anyAvailable && !!st.next;
+        document.getElementById('hud-visitor-face').innerHTML = face
+          ? `<img src="${VF_API.spriteUrl(face)}" width="32" height="32" alt="" draggable="false" style="${sil ? 'filter:brightness(0);opacity:.3' : ''}">`
+          : '';
+        btn.classList.toggle('vf-pulse', st.anyAvailable);
+        btn.setAttribute('aria-label', st.anyAvailable ? '有小訪客來找你，打開小訪客收集冊' : '打開小訪客收集冊');
+      }
+      function openVisitorBoard(source) {
+        if (!VF_API || puzzleModalOpen) return false;
+        puzzleModalOpen = true;
+        clearTapTarget();
+        resetTouchStick();
+        closeRpgDialog();
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
+        VF_API.openBoard({
+          source,
+          onCaught: () => { syncVisitorBadge(); if (Confetti && Confetti.launch) Confetti.launch(120); },
+          onClose: () => {
+            puzzleModalOpen = false;
+            if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
+            syncVisitorBadge();
+            updateHudAndProximity(true);
+          }
+        });
+        return true;
+      }
+      document.getElementById('btn-visitors').addEventListener('click', () => openVisitorBoard('圖示'));
+      syncVisitorBadge();
+
       // 8. 大氣層：陽光斜射神光光束、飄落櫻花瓣與最近 NPC 對話氣泡
       const sunShafts = new PIXI.Graphics();
       for (let i = 0; i < 6; i++) {
@@ -4499,6 +4547,17 @@
       if (veil) {
         veil.classList.add('done');
         setTimeout(() => veil.remove(), 500);
+      }
+
+      // 今天第一次進校園、又有小動物可以收服時，自動打開收集冊（其他視窗開著就晚點再試）
+      if (VF_API && VF_API.shouldAutoOpen()) {
+        let vfTries = 0;
+        const tryAutoVisitor = () => {
+          const bagOpen = !document.getElementById('bag-modal').classList.contains('hidden');
+          if (!dialogOpen && !puzzleModalOpen && !bagOpen && openVisitorBoard('自動')) { VF_API.markAutoShown(); return; }
+          if (++vfTries < 20) setTimeout(tryAutoVisitor, 1500);
+        };
+        setTimeout(tryAutoVisitor, 900);
       }
 
       app.ticker.add(() => {

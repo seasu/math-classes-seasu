@@ -51,7 +51,7 @@
     .btn-line:active { transform: translateY(3px); box-shadow: 0 1px 0 #04913D; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
-  <script defer src="./assets/site-version.js?v=1.28.0"></script>
+  <script defer src="./assets/site-version.js?v=1.29.0"></script>
 </head>
 <body class="min-h-[100dvh]">
   <div class="max-w-md sm:max-w-lg mx-auto min-h-[100dvh] px-4 sm:px-6 pt-[max(12px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] flex flex-col">
@@ -168,6 +168,9 @@
         10 題只能看出「可能」的卡點，不是正式測驗。孩子也可能只是一時看錯，姚老師試聽時會再確認。
       </p>
 
+      <!-- 給孩子的小提示：進可可校園可以收集小訪客（放在 LINE 約試聽之後，不搶主要按鈕） -->
+      <div id="report-visitor-promo"></div>
+
       <div class="grid grid-cols-2 gap-2.5 pb-4">
         <button id="btn-retake" type="button" class="btn-cream min-h-[48px] rounded-xl text-[15px] font-black">重新做一次</button>
         <a href="./index.html" class="btn-cream flex items-center justify-center min-h-[48px] rounded-xl text-[15px] font-black no-underline">回首頁</a>
@@ -178,6 +181,7 @@
   <script src="./assets/shared-kit.js?v=1.26.5"></script>
   <script src="./assets/answer-log.js?v=1.27.0"></script>
   <script src="./assets/diagnosis-mid.js?v=1.27.0"></script>
+  <script src="./assets/visitor-friends.js?v=1.29.0"></script>
   <script>
     (function () {
       'use strict';
@@ -344,6 +348,9 @@
       /* ---------- 報告 ---------- */
       function renderReport(saved) {
         const result = analyze(saved.answers, saved.grade);
+        if (window.VisitorFriends) {
+          window.VisitorFriends.mountPromo($('report-visitor-promo'), { source: '家長診斷', href: './campus.html' });
+        }
         const date = new Date(saved.finishedAt || Date.now());
         $('report-meta').textContent = `${GRADE_LABEL[saved.grade] || ''}・${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} 作答`;
 

@@ -130,7 +130,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.28.0"></script>
+  <script defer src="../assets/site-version.js?v=1.29.0"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -243,6 +243,7 @@
   <script src="../assets/units-decimals.js?v=1.26.3"></script>
   <script src="../assets/units-geometry.js?v=1.26.4"></script>
   <script src="../assets/units-circles.js?v=1.26.4"></script>
+  <script src="../assets/visitor-friends.js?v=1.29.0"></script>
   <script>
     (function () {
       'use strict';
@@ -646,6 +647,8 @@
       function renderVictory(card) {
         const done = solvedCount();
         const allDone = done === MISSIONS.length;
+        // 從清單或家長報告進來、不在校園裡的孩子，通關時提示：進校園可以收集小訪客
+        const showVisitorPromo = allDone && !isEmbed && !fromCampus && !!window.VisitorFriends;
         card.innerHTML = `
           <div class="text-center space-y-5 py-3 anim-slide">
             <div class="${allDone ? 'anim-bear-cheer' : ''}">
@@ -687,8 +690,12 @@
                 </button>
               `}
             </div>
+            ${showVisitorPromo ? '<div id="vic-visitor-promo" class="text-left max-w-md mx-auto pt-1"></div>' : ''}
           </div>
         `;
+        if (showVisitorPromo) {
+          window.VisitorFriends.mountPromo(document.getElementById('vic-visitor-promo'), { source: '單元通關', href: '../campus.html' });
+        }
         const cont = document.getElementById('btn-vic-cont');
         if (cont) {
           cont.addEventListener('click', () => {

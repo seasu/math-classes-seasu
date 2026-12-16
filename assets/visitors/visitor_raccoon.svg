@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256">
+  <!-- 小浣熊｜一圈一圈的條紋尾巴 -->
+  <path d="M78 96 Q106 96 108 72 Q106 64 98 68 Q96 84 76 86 Z" fill="#94A3B8" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M88 86 L92 95 M97 79 L104 86 M101 70 L107 73" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+  <!-- 腳與身體 -->
+  <ellipse cx="46" cy="106" rx="8.5" ry="5.6" fill="#334155" stroke="#4E290D" stroke-width="3"/>
+  <ellipse cx="72" cy="106" rx="8.5" ry="5.6" fill="#334155" stroke="#4E290D" stroke-width="3"/>
+  <ellipse cx="59" cy="88" rx="24" ry="19" fill="#94A3B8" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="59" cy="91" rx="15" ry="13" fill="#E2E8F0"/>
+  <!-- 抱著巧克力餅乾 -->
+  <circle cx="59" cy="92" r="9" fill="#F59E0B" stroke="#4E290D" stroke-width="2.6"/>
+  <circle cx="56" cy="89" r="1.6" fill="#78350F"/><circle cx="62" cy="91" r="1.6" fill="#78350F"/><circle cx="57" cy="95" r="1.6" fill="#78350F"/>
+  <ellipse cx="45" cy="91" rx="6" ry="4.8" fill="#334155" stroke="#4E290D" stroke-width="2.6" transform="rotate(-20 45 91)"/>
+  <ellipse cx="73" cy="91" rx="6" ry="4.8" fill="#334155" stroke="#4E290D" stroke-width="2.6" transform="rotate(20 73 91)"/>
+  <!-- 尖耳 -->
+  <polygon points="33,44 33,22 50,34" fill="#94A3B8" stroke="#4E290D" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="85,44 85,22 68,34" fill="#94A3B8" stroke="#4E290D" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="37,39 37,28 45,34" fill="#FFFDF7"/>
+  <polygon points="81,39 81,28 73,34" fill="#FFFDF7"/>
+  <!-- 圓臉＋招牌眼罩＋白口鼻 -->
+  <ellipse cx="59" cy="56" rx="28" ry="22" fill="#94A3B8" stroke="#4E290D" stroke-width="3.2"/>
+  <path d="M34 52 Q40 44 52 50 Q58 54 59 54 Q60 54 66 50 Q78 44 84 52 Q82 62 72 61 Q64 60 59 58 Q54 60 46 61 Q36 62 34 52 Z" fill="#334155"/>
+  <ellipse cx="59" cy="66" rx="13" ry="9" fill="#FFFDF7"/>
+  <circle cx="47" cy="54" r="4.4" fill="#FFFFFF"/>
+  <circle cx="71" cy="54" r="4.4" fill="#FFFFFF"/>
+  <circle cx="47" cy="54.5" r="3" fill="#2B1808"/>
+  <circle cx="71" cy="54.5" r="3" fill="#2B1808"/>
+  <ellipse cx="38" cy="66" rx="4.6" ry="2.8" fill="#FDA4AF" opacity="0.85"/>
+  <ellipse cx="80" cy="66" rx="4.6" ry="2.8" fill="#FDA4AF" opacity="0.85"/>
+  <ellipse cx="59" cy="62.5" rx="3.6" ry="2.6" fill="#2B1808"/>
+  <path d="M53 67.5 Q56 71 59 67 Q62 71 65 67.5" fill="none" stroke="#4E290D" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

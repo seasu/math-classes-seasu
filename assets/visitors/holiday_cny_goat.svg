@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256">
+  <!-- 新春小羊｜雲朵般的捲捲毛 -->
+  <g fill="#FFF7ED" stroke="#4E290D" stroke-width="3">
+    <circle cx="36" cy="80" r="10"/><circle cx="82" cy="80" r="10"/><circle cx="40" cy="96" r="10"/><circle cx="78" cy="96" r="10"/><circle cx="59" cy="100" r="11"/>
+  </g>
+  <ellipse cx="46" cy="108" rx="6.5" ry="4.8" fill="#5C3A1E" stroke="#4E290D" stroke-width="2.6"/>
+  <ellipse cx="72" cy="108" rx="6.5" ry="4.8" fill="#5C3A1E" stroke="#4E290D" stroke-width="2.6"/>
+  <!-- 紅色小背心＋金扣 -->
+  <path d="M40 74 Q59 70 78 74 L80 98 Q59 104 38 98 Z" fill="#DC2626" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M59 72 L59 102" stroke="#FBBF24" stroke-width="2.4"/>
+  <circle cx="59" cy="82" r="2.4" fill="#FBBF24" stroke="#92400E" stroke-width="1.2"/>
+  <circle cx="59" cy="92" r="2.4" fill="#FBBF24" stroke="#92400E" stroke-width="1.2"/>
+  <path d="M44 78 Q48 84 44 90 M74 78 Q70 84 74 90" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- 捧著小紅包 -->
+  <rect x="73" y="84" width="14" height="18" rx="2.5" fill="#EF4444" stroke="#4E290D" stroke-width="2.4" transform="rotate(12 80 93)"/>
+  <circle cx="80.5" cy="92" r="3.6" fill="#FBBF24" stroke="#92400E" stroke-width="1.4"/>
+  <!-- 彎彎羊角 -->
+  <path d="M40 38 Q26 28 22 40 Q20 50 30 50 Q34 48 32 44" fill="none" stroke="#D6A35C" stroke-width="6" stroke-linecap="round"/>
+  <path d="M78 38 Q92 28 96 40 Q98 50 88 50 Q84 48 86 44" fill="none" stroke="#D6A35C" stroke-width="6" stroke-linecap="round"/>
+  <!-- 垂耳 -->
+  <ellipse cx="30" cy="58" rx="9" ry="5" fill="#FFF7ED" stroke="#4E290D" stroke-width="3" transform="rotate(20 30 58)"/>
+  <ellipse cx="88" cy="58" rx="9" ry="5" fill="#FFF7ED" stroke="#4E290D" stroke-width="3" transform="rotate(-20 88 58)"/>
+  <!-- 圓臉＋頭頂捲毛瀏海 -->
+  <ellipse cx="59" cy="57" rx="25" ry="21" fill="#FFF7ED" stroke="#4E290D" stroke-width="3.2"/>
+  <g fill="#FFF7ED" stroke="#4E290D" stroke-width="2.6">
+    <circle cx="48" cy="37" r="7"/><circle cx="59" cy="33" r="8"/><circle cx="70" cy="37" r="7"/>
+  </g>
+  <!-- 喜氣小梅花 -->
+  <g transform="translate(70 34)">
+    <circle cx="0" cy="-3.6" r="2.8" fill="#F472B6"/><circle cx="3.4" cy="-1" r="2.8" fill="#F472B6"/><circle cx="2.1" cy="3" r="2.8" fill="#F472B6"/><circle cx="-2.1" cy="3" r="2.8" fill="#F472B6"/><circle cx="-3.4" cy="-1" r="2.8" fill="#F472B6"/><circle cx="0" cy="0" r="1.8" fill="#FDE047"/>
+  </g>
+  <circle cx="48" cy="56" r="4.4" fill="#2B1808"/>
+  <circle cx="70" cy="56" r="4.4" fill="#2B1808"/>
+  <circle cx="46.5" cy="54.4" r="1.6" fill="#FFFFFF"/>
+  <circle cx="68.5" cy="54.4" r="1.6" fill="#FFFFFF"/>
+  <ellipse cx="40" cy="64" rx="5" ry="3" fill="#FDA4AF" opacity="0.85"/>
+  <ellipse cx="78" cy="64" rx="5" ry="3" fill="#FDA4AF" opacity="0.85"/>
+  <ellipse cx="59" cy="63" rx="3.4" ry="2.3" fill="#F472B6"/>
+  <path d="M53 67.5 Q56 71 59 67 Q62 71 65 67.5" fill="none" stroke="#4E290D" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
